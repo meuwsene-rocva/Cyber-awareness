@@ -1,0 +1,1892 @@
+{
+  "week": 3,
+  "slug": "fraude-ai",
+  "title": "Week 3: Online Fraude, Geldezels, Crypto & AI-Deepfakes",
+  "shortTitle": "Online Fraude & AI",
+  "themeRule": "Niet gebeld = geen geld.",
+  "levels": {
+    "1": {
+      "level": 1,
+      "levelName": "MBO Niveau 1 (Entree)",
+      "taalniveau": "1F / A2-B1",
+      "gameTitle": "Niet Gebeld = Geen Geld & Veilige Deal",
+      "subtitle": "Herken neppe appjes, nepshops en geldezels. Bel eerst zelf terug.",
+      "introHtml": "<p><strong>Pas op voor online oplichters!</strong></p><p>Oplichters appen soms vanaf een nieuw nummer. Ze doen alsof ze je kind of vriend zijn.</p><p>Ze bellen ook nep namens de bank. Ze vragen om AnyDesk of TeamViewer.</p><h3>Belangrijke regels</h3><ul><li><strong>Niet gebeld = geen geld.</strong> Bel altijd het oude nummer terug.</li><li>Spreek thuis een <strong>familie-codewoord</strong> af. Dat helpt tegen neppe AI-stemmen.</li><li><strong>Hang op, klik weg, bel je bank.</strong> Installeer nooit AnyDesk, TeamViewer of LogMeIn.</li><li>Een echte bank stuurt nooit een koerier voor je pinpas.</li><li>Check een webshop via <code>check.veiliginternetten.nl</code> of <code>politie.nl/checkdeverkoper</code>.</li><li>Leen nooit je pinpas of rekening uit. Dat heet <strong>witwassen</strong> (geldezel).</li><li>Een geldezel krijgt een strafblad en raakt zijn <strong>VOG</strong> kwijt.</li><li>Je moet alles terugbetalen. Tot 8 jaar krijg je geen nieuwe bankrekening.</li></ul><h3>Echte cijfers uit Nederland</h3><ul><li><strong>Bankhelpdeskfraude (2025):</strong> Nederlanders verloren €25,8 miljoen (bron: NVB).</li><li><strong>WhatsApp-fraude:</strong> 30% van de mensen kreeg een nep-appje. De gemiddelde schade is ruim €2.000.</li><li><strong>Nepwebshops (2025):</strong> Steeds meer mensen zijn opgelicht via social media.</li></ul><h3>Gaat er iets mis? Schaam je niet!</h3><ul><li>Gebeurt het nu meteen? Bel <strong>112</strong>.</li><li>Bel zelf je <strong>eigen bank</strong>. Zoek het nummer zelf op.</li><li>Vraag advies bij de <strong>Fraudehelpdesk</strong>: <strong>088-786 73 72</strong> (<code>fraudehelpdesk.nl</code>).</li><li>Doe aangifte bij de <strong>politie</strong>: <strong>0900-8844</strong> of <code>politie.nl</code>.</li></ul>",
+      "leerdoelen": [
+        "Herkennen: Je ziet neppe appjes, nepshops en geldezel-trucs.",
+        "Voorkomen: Je geeft nooit geld, codes of je pinpas.",
+        "Handelen: Je belt eerst zelf terug. Je vraagt meteen hulp."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Oriëntatie-A",
+        "digComp": [
+          "CS4.2.03",
+          "CS4.2.06"
+        ],
+        "sbb": "Voorbereiding K0022",
+        "burgerschap": "Economisch, Sociaal-maatschappelijk & Politiek-juridisch"
+      },
+      "incidentIds": [
+        "belastingdienst-phishing"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": true,
+        "readAloud": true,
+        "maxHints": 99,
+        "maxSentenceWords": 12,
+        "autoStepChecklist": true,
+        "timePressure": false
+      },
+      "tasks": [
+        {
+          "id": "w3-n1-t1",
+          "type": "phone_call_lab",
+          "mode": "whatsapp_family",
+          "shortLabel": "Hoi mam-appje",
+          "title": "Appje van een nieuw nummer",
+          "instruction": "Je krijgt een WhatsApp-bericht met een spraakbericht. Tik op de 2 rode vlaggen. Hang op en bel zelf het oude nummer.",
+          "hint": "Kijk naar het nieuwe nummer en de haast. Bel eerst het oude nummer van Lisa!",
+          "points": 25,
+          "ruleRef": "Regel 3: Niet gebeld = geen geld.",
+          "phone": {
+            "carrier": "KPN 5G",
+            "time": "14:18",
+            "battery": "84%",
+            "appTitle": "WhatsApp",
+            "appSubtitle": "Onbekend • +31 6 4821 9034",
+            "appColor": "#075E54",
+            "callerName": "Onbekend nummer",
+            "callerNumber": "0648219034",
+            "statusLabel": "Nieuw appje en spraakbericht",
+            "audioCue": "ring",
+            "waveformProfile": "voice_note",
+            "waveformLabel": "Audiogolfvorm van het spraakbericht"
+          },
+          "waveformAnomalies": [],
+          "requireWaveformAnomalies": false,
+          "minWaveformAnomalies": 0,
+          "clues": [
+            {
+              "id": "c1",
+              "bubbleText": "Hoi mam, mijn telefoon viel in het water. Dit is mijn nieuwe nummer.",
+              "badgeLabel": "Nieuw nummer",
+              "flagRef": "Rode vlag #6",
+              "explanation": "Oplichters gebruiken vaak een nieuw nummer. Wis het oude nummer nooit."
+            },
+            {
+              "id": "c2",
+              "bubbleText": "Kun je nu snel €185 betalen voor mijn huur? Ik betaal morgen terug.",
+              "badgeLabel": "Haast en geld",
+              "flagRef": "Rode vlag #1 en #2",
+              "explanation": "Haast en een snelle geld-vraag zijn duidelijke tekenen van oplichting."
+            }
+          ],
+          "minCluesToInspect": 2,
+          "unsafeActions": [
+            {
+              "id": "pay-185",
+              "label": "Nu meteen €185 betalen",
+              "feedbackTitle": "Pas op! Dit is WhatsApp-fraude.",
+              "feedback": "Maak nooit geld over via een nieuw nummer. Bel eerst het oude nummer."
+            }
+          ],
+          "hangupLabel": "Niet betalen en zelf terugbellen",
+          "hangupFeedbackTitle": "Goed! Je betaalt niet.",
+          "hangupFeedback": "Kies nu het oude nummer op het belscherm. Bel daarna zelf.",
+          "savedContacts": [
+            {
+              "id": "lisa-oud",
+              "label": "Lisa (oud nummer)",
+              "number": "0621448810",
+              "isTrusted": true
+            },
+            {
+              "id": "nieuw-chat",
+              "label": "Nieuw nummer uit chat",
+              "number": "0648219034",
+              "isTrusted": false
+            }
+          ],
+          "expectedCallbackNumber": "0621448810",
+          "acceptedCallbackNumbers": [
+            "0621448810"
+          ],
+          "callbackSuccessMessage": "Lisa neemt op! Ze zegt: Mijn telefoon werkt gewoon. Betaal niet!",
+          "verifyPrompt": "Kies de veilige controle met je familie-codewoord:",
+          "verifyOptions": [
+            {
+              "id": "codeword-zonnebloem",
+              "label": "Vraag het familie-codewoord Zonnebloem. Blokkeer het nieuwe nummer.",
+              "isCorrect": true,
+              "feedback": "Super! Met een codewoord weet je zeker wie je spreekt."
+            },
+            {
+              "id": "skip-codeword",
+              "label": "Geen codewoord nodig. Stuur het geld toch maar.",
+              "isCorrect": false,
+              "feedback": "Niet doen! Zonder controle verlies je snel je geld."
+            }
+          ],
+          "completionFeedback": {
+            "title": "Goed gedaan! Je trapte er niet in.",
+            "explanation": "Je belde eerst het oude nummer en vroeg het codewoord. Zo blijft je geld veilig."
+          }
+        },
+        {
+          "id": "w3-n1-t2",
+          "type": "webshop_forensics",
+          "mode": "webshop",
+          "shortLabel": "Nepwebshop",
+          "title": "Check de goedkope sneaker-webshop",
+          "instruction": "Deze webshop verkoopt dure sneakers voor maar €29. Tik op het keurmerk en de rode vlaggen. Gebruik de check-knop.",
+          "hint": "Tik eerst op het keurmerk. Gebruik daarna de knop check.veiliginternetten.nl.",
+          "points": 25,
+          "ruleRef": "Regel 4: Te mooi om waar te zijn, is het meestal ook.",
+          "requireKeurmerkTest": true,
+          "minZonesToInspect": 2,
+          "tabs": [
+            {
+              "id": "tab-sneakers",
+              "tabLabel": "SneakerDeal24",
+              "title": "SneakerDeal24 — Mega Sale",
+              "url": "https://top-sneaker-deal24.shop/airmax-sale",
+              "isHttps": true,
+              "showSecurityWarning": false,
+              "shopName": "SneakerDeal24",
+              "productName": "AirPulse Pro Sneakers",
+              "productIcon": "sneaker",
+              "priceNow": "€ 29,00",
+              "priceOriginal": "€ 189,00",
+              "badgeText": "Alleen vandaag! Nog 2 paar!",
+              "keurmerk": {
+                "label": "VeiligShop Keurmerk",
+                "isAuthentic": false,
+                "clickResult": "Nep keurmerk! Dit is alleen een plaatje zonder echte link. Dat heet valse zekerheid."
+              },
+              "forensicZones": [
+                {
+                  "id": "prijs",
+                  "label": "Prijs en korting",
+                  "preview": "Nu €29 in plaats van €189",
+                  "finding": "Veel te goedkoop! Dit is te mooi om waar te zijn.",
+                  "isRedFlag": true
+                },
+                {
+                  "id": "kvk",
+                  "label": "KvK en adres",
+                  "preview": "Geen KvK. Alleen deal24@gmail.com",
+                  "finding": "Een echte webshop heeft een KvK-nummer en een echt adres.",
+                  "isRedFlag": true
+                },
+                {
+                  "id": "slotje",
+                  "label": "Slotje en betaling",
+                  "preview": "Slotje actief. Alleen direct vooruitbetalen.",
+                  "finding": "Een slotje zegt niet dat een winkel echt is.",
+                  "isRedFlag": true
+                }
+              ]
+            }
+          ],
+          "checkTools": [
+            {
+              "id": "check-veiliginternetten",
+              "label": "Check via check.veiliginternetten.nl",
+              "query": "top-sneaker-deal24.shop",
+              "required": true,
+              "verdictKind": "danger",
+              "verdictTitle": "Pas op! Grote kans op een nepshop.",
+              "verdictText": "Deze site bestaat pas 4 dagen. Er is geen geldig KvK-nummer."
+            }
+          ],
+          "decisions": [
+            {
+              "id": "abort-shop",
+              "label": "Niet kopen en wegklikken",
+              "isSafe": true,
+              "feedbackTitle": "Slim gecontroleerd!",
+              "feedback": "De prijs is veel te laag en het keurmerk is nep."
+            },
+            {
+              "id": "buy-29",
+              "label": "Snel bestellen voor €29",
+              "isSafe": false,
+              "feedbackTitle": "Stop! Koop niet bij deze winkel.",
+              "feedback": "Dit is een nepshop. Je bent je geld kwijt en krijgt niets."
+            }
+          ],
+          "completionFeedback": {
+            "title": "Top! Je ontmaskerde de nepshop.",
+            "explanation": "Test altijd het keurmerk en gebruik check.veiliginternetten.nl. Zo voorkom je aankoopfraude."
+          }
+        },
+        {
+          "id": "w3-n1-t3",
+          "type": "dm_triage",
+          "shortLabel": "Geldezel-DM",
+          "title": "DM: Snel geld met je pinpas?",
+          "instruction": "Je krijgt een DM op Snapchat. Iemand wil je pinpas lenen. Tik op de 2 rode vlaggen en open de HALT-check.",
+          "hint": "Snel geld met je pinpas is altijd fout. Open eerst de HALT-check.",
+          "points": 25,
+          "ruleRef": "Regel 5: Geef nooit je pinpas, pincode of inlogcode.",
+          "cases": [
+            {
+              "id": "n1-geldezel",
+              "tabLabel": "Snapchat DM",
+              "device": "phone",
+              "platform": "Snapchat DM",
+              "platformColor": "#1B1918",
+              "sender": "@snel_cash_020 (Onbekend)",
+              "subject": "€250 in 10 minuten",
+              "flags": [
+                {
+                  "id": "f1",
+                  "text": "Hey! Wil je €250 verdienen in 10 minuten?",
+                  "tag": "Te mooi om waar te zijn",
+                  "explanation": "Snel veel geld zonder werk is bijna altijd een valstrik."
+                },
+                {
+                  "id": "f2",
+                  "text": "Leen even je pinpas en pincode. Er staat toch €0 op.",
+                  "tag": "Vraag om pinpas en pincode",
+                  "explanation": "Ook bij €0 saldo ben je strafbaar als geldezel."
+                }
+              ],
+              "minFlags": 2,
+              "checkWidget": {
+                "kind": "halt_meter",
+                "buttonLabel": "Open HALT Gevolgenmeter",
+                "title": "HALT-check: Dit gebeurt er met een geldezel",
+                "summary": "Je pinpas uitlenen heet witwassen. De politie vindt jou via je rekening.",
+                "items": [
+                  {
+                    "label": "Witwassen (ook bij €0 saldo)",
+                    "detail": "Ook met €0 op je rekening ben je strafbaar.",
+                    "severity": 100
+                  },
+                  {
+                    "label": "Strafblad",
+                    "detail": "Je krijgt een strafblad bij politie en justitie.",
+                    "severity": 95
+                  },
+                  {
+                    "label": "Gestolen geld terugbetalen",
+                    "detail": "Je moet al het gestolen geld zelf terugbetalen.",
+                    "severity": 92
+                  },
+                  {
+                    "label": "VOG kwijt",
+                    "detail": "Zonder VOG mis je vaak je stage of baan.",
+                    "severity": 90
+                  },
+                  {
+                    "label": "8 jaar geen bankrekening",
+                    "detail": "Je bank blokkeert je rekening tot 8 jaar lang.",
+                    "severity": 88
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "id": "refuse-report",
+                  "label": "Weigeren, blokkeren en melden",
+                  "isSafe": true,
+                  "feedbackTitle": "Top! Je zegt nee tegen geldezel-fraude.",
+                  "feedback": "Je leent je pinpas nooit uit. Meld dit bij Meldknop.nl of je mentor."
+                },
+                {
+                  "id": "lend-card",
+                  "label": "Akkoord, ik leen mijn pas",
+                  "isSafe": false,
+                  "feedbackTitle": "Niet doen! Je wordt een geldezel.",
+                  "feedback": "Dat is witwassen. Je krijgt een strafblad, schulden en geen VOG meer."
+                }
+              ]
+            }
+          ],
+          "completionFeedback": {
+            "title": "Sterk! Je hield je pinpas veilig.",
+            "explanation": "Leen nooit je pinpas of rekening uit. Zo blijven je toekomst en VOG veilig."
+          }
+        },
+        {
+          "id": "w3-n1-t4",
+          "type": "phone_call_lab",
+          "mode": "bank_anydesk",
+          "shortLabel": "Neppe bank",
+          "title": "Nep-telefoontje van de bank",
+          "instruction": "Iemand belt namens je bank en vraagt om AnyDesk. Tik op de 2 rode vlaggen. Hang op en bel zelf je eigen bank.",
+          "hint": "Een echte bank vraagt nooit om AnyDesk. Hang op en bel zelf je bank!",
+          "points": 25,
+          "ruleRef": "Regel 2: Hang op, klik weg, bel je bank.",
+          "phone": {
+            "carrier": "Vodafone 5G",
+            "time": "16:05",
+            "battery": "71%",
+            "appTitle": "Inkomend gesprek",
+            "appSubtitle": "Bank Veiligheidsdesk • 088-555 0199",
+            "appColor": "#991B1B",
+            "callerName": "Bank Veiligheidsdesk",
+            "callerNumber": "0885550199",
+            "statusLabel": "Live gesprek — beller maakt haast",
+            "audioCue": "ring",
+            "waveformProfile": "live_call",
+            "waveformLabel": "Audiogolfvorm van het telefoongesprek"
+          },
+          "waveformAnomalies": [],
+          "requireWaveformAnomalies": false,
+          "minWaveformAnomalies": 0,
+          "clues": [
+            {
+              "id": "c1",
+              "bubbleText": "Criminelen stelen nu uw geld! U moet binnen 2 minuten helpen!",
+              "badgeLabel": "Paniek en haast",
+              "flagRef": "Rode vlag #1",
+              "explanation": "Oplichters maken je bang zodat je niet meer rustig nadenkt."
+            },
+            {
+              "id": "c2",
+              "bubbleText": "Installeer snel AnyDesk of TeamViewer op uw telefoon. Dan kijk ik mee.",
+              "badgeLabel": "AnyDesk of TeamViewer",
+              "flagRef": "Rode vlag #3",
+              "explanation": "Een echte bank vraagt nooit om een meekijk-app zoals AnyDesk."
+            }
+          ],
+          "minCluesToInspect": 2,
+          "unsafeActions": [
+            {
+              "id": "install-anydesk",
+              "label": "AnyDesk installeren en code geven",
+              "feedbackTitle": "Gevaar! Installeer AnyDesk nooit.",
+              "feedback": "Met AnyDesk kijkt een oplichter mee. Hij kan je hele rekening leeghalen."
+            }
+          ],
+          "hangupLabel": "Meteen ophangen",
+          "hangupFeedbackTitle": "Goed opgehangen!",
+          "hangupFeedback": "Bel nu zelf je eigen bank. Het nummer staat achter op je pas.",
+          "savedContacts": [
+            {
+              "id": "eigen-bank",
+              "label": "Eigen bank (achterop pinpas)",
+              "number": "0881234500",
+              "isTrusted": true
+            },
+            {
+              "id": "nep-beller",
+              "label": "Nummer uit dit gesprek",
+              "number": "0885550199",
+              "isTrusted": false
+            }
+          ],
+          "expectedCallbackNumber": "0881234500",
+          "acceptedCallbackNumbers": [
+            "0881234500"
+          ],
+          "callbackSuccessMessage": "Je echte bank neemt op: Goed dat je ophing! Wij bellen nooit voor AnyDesk.",
+          "verifyPrompt": "Wat onthoud je na dit gesprek?",
+          "verifyOptions": [
+            {
+              "id": "bank-rule-ok",
+              "label": "Een echte bank vraagt nooit om AnyDesk of je pinpas.",
+              "isCorrect": true,
+              "feedback": "Precies goed! Hang op, klik weg, bel je bank."
+            },
+            {
+              "id": "bank-rule-bad",
+              "label": "Bij haast mag de bank wel meekijken via TeamViewer.",
+              "isCorrect": false,
+              "feedback": "Fout! Een echte bank kijkt nooit mee via AnyDesk of TeamViewer."
+            }
+          ],
+          "completionFeedback": {
+            "title": "Goed gehandeld! Je hing meteen op.",
+            "explanation": "Echte banken vragen nooit om AnyDesk of TeamViewer. Bel altijd zelf je eigen bank."
+          }
+        }
+      ]
+    },
+    "2": {
+      "level": 2,
+      "levelName": "MBO Niveau 2 (Basisberoeps)",
+      "taalniveau": "2F basis",
+      "gameTitle": "Smartphone-, Webshop- & Geldezel-Check",
+      "subtitle": "Blokkeer neppe bankmedewerkers (AnyDesk), check verkopers met Politie en Stopheling, en doorzie geldezel- en nepvacature-DM's.",
+      "introHtml": "<p>Online oplichters gebruiken haast, vertrouwen en te mooie aanbiedingen om je snel te laten betalen of gegevens te delen. Met een paar vaste checks herken je de meeste trucs direct.</p><h3>De 4 grootste valkuilen in Week 3</h3><ul><li><strong>Bankhelpdeskfraude (€25,8 miljoen schade in NL in 2025, NVB):</strong> Een nepmedewerker vraagt om meekijksoftware (<strong>AnyDesk, TeamViewer of LogMeIn</strong>), stuurt een <strong>nepkoerier</strong> voor je pinpas of fluistert je in wat je tegen de echte bank moet zeggen (<em>victim coaching</em>). Regel: <strong>Hang op, klik weg, bel je bank.</strong></li><li><strong>WhatsApp- / hulpvraagfraude (30% van de Nederlanders benaderd, gem. &gt;€2.000 schade):</strong> Een bekende appt vanaf een nieuw nummer met spoed om geld — soms met een korte AI-stemkloon. Regel: <strong>Niet gebeld = geen geld.</strong> Bel zelf het oude nummer en spreek een <strong>familie-codewoord</strong> af.</li><li><strong>Nepwebshops &amp; Marktplaats (sterke stijging in 2025):</strong> Trap niet in <em>valse zekerheden</em> zoals een HTTPS-slotje of een nep-keurmerkplaatje — klik op het keurmerk om te testen of het naar het echte register linkt. Check vooraf via <code>check.veiliginternetten.nl</code>, <code>politie.nl/checkdeverkoper</code> en <code>stopheling.nl</code> (gestolen spullen kopen is <strong>heling</strong> en strafbaar!).</li><li><strong>Geldezels &amp; nepvacatures (&quot;Indeed reviews&quot;):</strong> Je pinpas of IBAN uitlenen is <strong>witwassen</strong> (ook bij €0 saldo!). Gevolgen volgens <strong>HALT</strong>: strafblad, gestolen geld terugbetalen, <strong>VOG kwijt</strong> (probleem voor je stage), bankrekening geblokkeerd en tot <strong>8 jaar</strong> geen nieuwe rekening of lening. Een echte werkgever betaalt JOU en vraagt nooit om borg of een onbeschermde ID-foto (gebruik de <strong>KopieID-app</strong>).</li></ul><h3>Officiële Nederlandse meldpunten &amp; check-tools</h3><ul><li><strong>112:</strong> Als de scam nú gebeurt (bijv. nepkoerier aan de deur).</li><li><strong>Eigen bank:</strong> Zoek het nummer zelf op (achterkant pas of officiële app).</li><li><strong>Fraudehelpdesk:</strong> <code>fraudehelpdesk.nl</code> / <strong>088-786 73 72</strong> (advies &amp; melden vanaf 16 jaar, geen opsporing).</li><li><strong>Politie:</strong> <code>politie.nl</code> (met DigiD) of <strong>0900-8844</strong> (aangifte nodig voor opsporing).</li><li><strong>Steun &amp; jeugd:</strong> <code>meldknop.nl</code>, <strong>Slachtofferhulp (0900-0101)</strong>, <strong>CMI (088-900 1000)</strong> bij ID-misbruik en <strong>HALT / ChangeYourGame</strong>.</li></ul>",
+      "leerdoelen": [
+        "Herkennen: Je doorziet bankhelpdeskfraude (AnyDesk/nepkoerier/victim coaching), hulpvraagfraude, nepwebshops, heling, geldezel-DM's en nepvacatures.",
+        "Voorkomen: Je test keurmerken, gebruikt check.veiliginternetten.nl, politie.nl/checkdeverkoper en stopheling.nl, en spreekt een familie-codewoord af.",
+        "Handelen: Je hangt direct op, belt zelf het opgeslagen nummer of je bank, belt 112 bij lopende fraude en meldt bij Fraudehelpdesk en Politie."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau A",
+        "digComp": [
+          "CS4.2.03",
+          "CS4.2.06",
+          "CS4.2.14",
+          "CS4.3.12"
+        ],
+        "sbb": "K0022 Digitale vaardigheden basis",
+        "burgerschap": "Economisch, Politiek-juridisch, Sociaal-maatschappelijk & Vitaal"
+      },
+      "incidentIds": [
+        "arup-deepfake-2024",
+        "belastingdienst-phishing"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": true,
+        "readAloud": false,
+        "maxHints": 2,
+        "maxSentenceWords": 18,
+        "autoStepChecklist": true,
+        "timePressure": false
+      },
+      "tasks": [
+        {
+          "id": "w3-n2-t1",
+          "type": "phone_call_lab",
+          "mode": "bank_anydesk",
+          "shortLabel": "Bankhelpdesk & 112",
+          "title": "Bankhelpdeskfraude, AnyDesk & Nepkoerier",
+          "instruction": "Een 'bankmedewerker' belt over een afschrijving van €1.450. Markeer minstens 2 oplichtingstrucs in het gesprek, hang direct op en schakel de juiste hulp in.",
+          "hint": "Een echte bank vraagt nooit om AnyDesk/TeamViewer, stuurt geen koerier voor je pinpas en coacht je niet om te liegen. Omdat de nepkoerier nú onderweg is, kun je 112 of je eigen bank bellen!",
+          "points": 25,
+          "ruleRef": "Regel 2: Hang op, klik weg, bel je bank (en 112 bij lopende scam).",
+          "phone": {
+            "carrier": "KPN 5G",
+            "time": "15:12",
+            "battery": "78%",
+            "appTitle": "Inkomend gesprek",
+            "appSubtitle": "Bank Fraudedesk • 088-555 0199",
+            "appColor": "#991B1B",
+            "callerName": "Bank Fraudedesk (gespooft)",
+            "callerNumber": "0885550199",
+            "statusLabel": "Live gesprek • NVB 2025: €25,8 mln schade",
+            "audioCue": "ring",
+            "waveformProfile": "live_call",
+            "waveformLabel": "Live audiogolfvorm van bankhelpdesk-gesprek"
+          },
+          "waveformAnomalies": [],
+          "requireWaveformAnomalies": false,
+          "minWaveformAnomalies": 0,
+          "clues": [
+            {
+              "id": "c1",
+              "bubbleText": "Er wordt nu €1.450 afgeschreven! Installeer direct TeamViewer of AnyDesk zodat ik uw rekening veiligstel.",
+              "badgeLabel": "AnyDesk / TeamViewer",
+              "flagRef": "Red Flag #1 & #3",
+              "explanation": "Meekijksoftware (AnyDesk, TeamViewer, LogMeIn) geeft de crimineel volledige toegang tot je bank-app."
+            },
+            {
+              "id": "c2",
+              "bubbleText": "Onze koerier staat over 15 minuten aan uw deur om uw doorgeknipte pinpas op te halen.",
+              "badgeLabel": "Nepkoerier (lopende scam!)",
+              "flagRef": "Red Flag #2",
+              "explanation": "Een echte bank stuurt nooit een koerier! Zelfs bij een doorgeknipte pas werkt de chip nog. Bel 112 bij een lopende nepkoerier."
+            },
+            {
+              "id": "c3",
+              "bubbleText": "Als uw bank terugbelt, zeg dan dat het geld voor een tweedehands auto is en noem mij niet.",
+              "badgeLabel": "Victim coaching",
+              "flagRef": "Red Flag #8 (Geheimhouding)",
+              "explanation": "Oplichters fluisteren slachtoffers antwoorden in (victim coaching) om echte bankcontroles te omzeilen."
+            }
+          ],
+          "minCluesToInspect": 2,
+          "unsafeActions": [
+            {
+              "id": "install-teamviewer",
+              "label": "TeamViewer / AnyDesk installeren & pas klaarleggen",
+              "feedbackTitle": "Gevaar! Klassieke bankhelpdeskfraude.",
+              "feedback": "Echte banken vragen nooit om AnyDesk/TeamViewer en sturen nooit een koerier. Dit kostte Nederlanders in 2025 €25,8 miljoen (NVB)."
+            }
+          ],
+          "hangupLabel": "Direct ophangen (gesprek verbreken)",
+          "hangupFeedbackTitle": "Goed opgehangen!",
+          "hangupFeedback": "Kies nu via het dialpad 112 (omdat de nepkoerier nú onderweg is) of het zelf opgezochte nummer van je eigen bank.",
+          "savedContacts": [
+            {
+              "id": "nood-112",
+              "label": "112 (Spoed — lopende nepkoerier!)",
+              "number": "112",
+              "isTrusted": true
+            },
+            {
+              "id": "eigen-bank",
+              "label": "Eigen bank (nummer achterop pas)",
+              "number": "0882265000",
+              "isTrusted": true
+            },
+            {
+              "id": "spoof-caller",
+              "label": "Terugbellen op nummer uit gesprek",
+              "number": "0885550199",
+              "isTrusted": false
+            }
+          ],
+          "expectedCallbackNumber": "112",
+          "acceptedCallbackNumbers": [
+            "112",
+            "0882265000"
+          ],
+          "callbackSuccessMessage": "Direct verbonden! Je alarmeert op tijd tegen de lopende nepkoerier en blokkeert verdere schade.",
+          "verifyPrompt": "Welke combinatie van vervolgstappen maakt je melding compleet?",
+          "verifyOptions": [
+            {
+              "id": "112-bank-melding",
+              "label": "Zowel 112 (lopende nepkoerier) als eigen bank bellen, en melden bij Fraudehelpdesk (088-786 73 72) & Politie (0900-8844).",
+              "isCorrect": true,
+              "feedback": "Uitstekend! Bij een lopende scam bel je 112, je eigen bank blokkeert passen en met aangifte bij de politie start opsporing."
+            },
+            {
+              "id": "wait-courier",
+              "label": "Afwachten of de koerier een pasje toont en niets melden uit schaamte.",
+              "isCorrect": false,
+              "feedback": "Onveilig! Laat een nepkoerier nooit binnen en schaam je nooit om direct te melden."
+            }
+          ],
+          "completionFeedback": {
+            "title": "Sterk ingegrepen tegen bankhelpdeskfraude!",
+            "explanation": "Bankhelpdeskfraude kostte Nederlanders in 2025 €25,8 miljoen (NVB). Hang altijd op bij AnyDesk/TeamViewer, nepkoerier of victim coaching, bel 112 bij een lopende scam en bel zelf je eigen bank."
+          }
+        },
+        {
+          "id": "w3-n2-t2",
+          "type": "webshop_forensics",
+          "mode": "marktplaats_multi",
+          "shortLabel": "Webshop & Scooter",
+          "title": "Webshop-Check & Marktplaats Scooter (Stopheling)",
+          "instruction": "Inspecteer beide tabbladen (Webshop én Marktplaats-scooter), test het keurmerk en draai alle 3 de officiële Nederlandse check-tools voordat je beslist.",
+          "hint": "Wissel bovenin de browser tussen de Webshop-tab en de Marktplaats-tab. Klik op het keurmerk-logo én op alle 3 check-tools rechts.",
+          "points": 25,
+          "ruleRef": "Regel 4: Te mooi om waar te zijn, is het meestal ook (voorkom heling!).",
+          "requireKeurmerkTest": true,
+          "minZonesToInspect": 3,
+          "tabs": [
+            {
+              "id": "tab-webshop",
+              "tabLabel": "1. Webshop (Elektro)",
+              "title": "Elektro-Outlet-NL — Dagdeal",
+              "url": "https://elektro-outlet-nl.shop/deals/koptelefoon",
+              "isHttps": true,
+              "showSecurityWarning": false,
+              "shopName": "Elektro-Outlet-NL",
+              "productName": "Studio NoiseCancel Pro",
+              "productIcon": "elektro",
+              "priceNow": "€ 49,00",
+              "priceOriginal": "€ 299,00",
+              "badgeText": "84% korting — alleen direct overmaken",
+              "keurmerk": {
+                "label": "WebWinkel Zekerheidslogo",
+                "isAuthentic": false,
+                "clickResult": "VALSE ZEKERHEID: Dit keurmerk is een dode afbeelding en linkt NIET naar een officieel register (zoals Thuiswinkel Waarborg of WebwinkelKeur)."
+              },
+              "forensicZones": [
+                {
+                  "id": "webshop-kvk",
+                  "label": "KvK & IBAN",
+                  "preview": "KvK 99887766 • IBAN NL44BUNQ0912847102",
+                  "finding": "KvK 99887766 bestaat niet en het domein is pas 6 dagen oud.",
+                  "isRedFlag": true
+                },
+                {
+                  "id": "webshop-https",
+                  "label": "HTTPS-slotje & Betaling",
+                  "preview": "HTTPS actief • Geen achteraf betalen mogelijk",
+                  "finding": "Een HTTPS-slotje is een valse zekerheid: ook nepshops gebruiken gratis SSL-certificaten.",
+                  "isRedFlag": true
+                }
+              ]
+            },
+            {
+              "id": "tab-marktplaats",
+              "tabLabel": "2. Marktplaats (Scooter)",
+              "title": "Marktplaats — Piaggio Zip 2023",
+              "url": "https://tweedehands-deal.example/piaggio-zip-320",
+              "isHttps": true,
+              "showSecurityWarning": false,
+              "shopName": "Marktplaats-verkoper 'SnelWeg24'",
+              "productName": "Piaggio Zip Scooter (zonder papieren)",
+              "productIcon": "scooter",
+              "priceNow": "€ 320,00",
+              "priceOriginal": "€ 1.650,00",
+              "badgeText": "Alleen vandaag cash achter station!",
+              "keurmerk": null,
+              "forensicZones": [
+                {
+                  "id": "scooter-frame",
+                  "label": "Framenummer & Papieren",
+                  "preview": "Frame ZAPC25E000104882 • Geen kentekenpapieren",
+                  "finding": "Geen papieren en extreme korting wijzen sterk op een gestolen scooter (heling!).",
+                  "isRedFlag": true
+                },
+                {
+                  "id": "scooter-afspraak",
+                  "label": "Betaal- & ophaalvoorwaarde",
+                  "preview": "Contact buiten platform via WhatsApp, contant achter station",
+                  "finding": "Buiten het platform afspreken en haast zetten is Red Flag #1 & #9.",
+                  "isRedFlag": true
+                }
+              ]
+            }
+          ],
+          "checkTools": [
+            {
+              "id": "check-veiliginternetten",
+              "label": "check.veiliginternetten.nl",
+              "query": "elektro-outlet-nl.shop",
+              "required": true,
+              "verdictKind": "danger",
+              "verdictTitle": "Hoog risico: vermoedelijke nepwebshop",
+              "verdictText": "Domein is 6 dagen oud, onvolledige bedrijfsgegevens en klachten over niet-geleverde bestellingen."
+            },
+            {
+              "id": "politie-checkdeverkoper",
+              "label": "politie.nl/checkdeverkoper",
+              "query": "NL44BUNQ0912847102",
+              "required": true,
+              "verdictKind": "danger",
+              "verdictTitle": "7 politiemeldingen bekend op dit IBAN!",
+              "verdictText": "Tegen rekeningnummer NL44BUNQ0912847102 zijn meerdere aangiften van online oplichting geregistreerd."
+            },
+            {
+              "id": "stopheling",
+              "label": "stopheling.nl (Framenummer-check)",
+              "query": "ZAPC25E000104882",
+              "required": true,
+              "verdictKind": "danger",
+              "verdictTitle": "MATCH: GESTOLEN SCOOTER — HELING IS STRAFBAAR!",
+              "verdictText": "Framenummer ZAPC25E000104882 staat als gestolen geregistreerd. Een gestolen scooter kopen voor een te lage prijs is heling en strafbaar!"
+            }
+          ],
+          "decisions": [
+            {
+              "id": "reject-both",
+              "label": "Beide deals afwijzen — niet kopen & geen heling (melden bij Politie)",
+              "isSafe": true,
+              "feedbackTitle": "Topwerk! Beide valkuilen ontmaskerd.",
+              "feedback": "Je liet je niet foppen door valse zekerheden (slotje/nepkeurmerk) en voorkwam zowel aankoopfraude als strafbare heling."
+            },
+            {
+              "id": "buy-deal",
+              "label": "Toch de koptelefoon of goedkope scooter kopen",
+              "isSafe": false,
+              "feedbackTitle": "Fout! Aankoopfraude én risico op heling.",
+              "feedback": "Bij de nepshop ben je je geld kwijt, en een gestolen scooter kopen is heling — daar krijg je een strafblad voor!"
+            }
+          ],
+          "completionFeedback": {
+            "title": "Forensische check geslaagd!",
+            "explanation": "Klik altijd op een keurmerk om het register te testen en controleer verkopers en serienummers via check.veiliginternetten.nl, politie.nl/checkdeverkoper en stopheling.nl."
+          }
+        },
+        {
+          "id": "w3-n2-t3",
+          "type": "dm_triage",
+          "shortLabel": "Geldezel & Nepbaan",
+          "title": "DM-Inbox: Geldezel-Ronselaar & Nepvacature ('Indeed')",
+          "instruction": "Behandel beide berichten in je inbox. Markeer de rode vlaggen, voer de verplichte check uit (HALT-meter en taakfraude/KopieID-check) en kies de veilige actie.",
+          "hint": "Wissel bovenin tussen tab 1 (Instagram Geldezel) en tab 2 (WhatsApp Nepvacature). Markeer eerst de rode vlaggen en open de check-knop.",
+          "points": 25,
+          "ruleRef": "Regel 4 & 5: Nooit bankpas, geld of onafgeschermd ID sturen.",
+          "cases": [
+            {
+              "id": "n2-geldezel",
+              "tabLabel": "1. Instagram: Geldezel",
+              "device": "phone",
+              "platform": "Instagram DM",
+              "platformColor": "#1B1918",
+              "sender": "@cashflow_west020",
+              "subject": "€400 cash — even je rekening gebruiken",
+              "flags": [
+                {
+                  "id": "g1",
+                  "text": "Yo! Chill bijbaantje: €400 handje contantje. Wij maken €3.500 over op jouw bankrekening en jij pint het voor ons.",
+                  "tag": "Geldezel-aanbod / Witwassen (RF #2 & #7)",
+                  "explanation": "Geld van onbekenden via jouw bankrekening laten lopen en pinnen is witwassen."
+                },
+                {
+                  "id": "g2",
+                  "text": "Geen stress, er staat toch €0 op jouw rekening dus jij verliest niks!",
+                  "tag": "Leugen over €0 saldo",
+                  "explanation": "Ook bij €0 saldo ben je volledig aansprakelijk en strafbaar; de politie spoort je op via jouw IBAN."
+                }
+              ],
+              "minFlags": 2,
+              "checkWidget": {
+                "kind": "halt_meter",
+                "buttonLabel": "Open HALT / ChangeYourGame Gevolgenmeter",
+                "title": "HALT Juridische Gevolgen voor Geldezels",
+                "summary": "Uitlenen van pas, pincode of IBAN = witwassen (ook bij €0 saldo). Dit zijn de 5 echte gevolgen:",
+                "items": [
+                  {
+                    "label": "Witwassen (ook bij €0 saldo)",
+                    "detail": "Je wordt vervolgd als geldezel, ongeacht je eigen saldo.",
+                    "severity": 100
+                  },
+                  {
+                    "label": "Strafblad",
+                    "detail": "Justitiële aantekening via Politie / OM of Halt.",
+                    "severity": 96
+                  },
+                  {
+                    "label": "€3.500 schade zelf terugbetalen",
+                    "detail": "Slachtoffers en banken verhalen het gestolen bedrag op jou.",
+                    "severity": 94
+                  },
+                  {
+                    "label": "VOG kwijt",
+                    "detail": "Geen Verklaring omtrent het Gedrag → problemen met MBO-stage/BPV en werk.",
+                    "severity": 92
+                  },
+                  {
+                    "label": "Tot 8 jaar bankblokkade",
+                    "detail": "Rekening geblokkeerd en tot 8 jaar geen nieuwe rekening of lening (EVR).",
+                    "severity": 90
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "id": "reject-mule",
+                  "label": "Weigeren, blokkeren & melden (Meldknop.nl / mentor / Politie 0900-8844)",
+                  "isSafe": true,
+                  "feedbackTitle": "Goed gehandeld! Geen geldezel geworden.",
+                  "feedback": "Je voorkwam een strafblad, €3.500 schuld, VOG-verlies en 8 jaar bankblokkade."
+                },
+                {
+                  "id": "accept-mule",
+                  "label": "Meedoen voor €400 omdat er toch €0 op staat",
+                  "isSafe": false,
+                  "feedbackTitle": "Fout! Je pleegt witwassen.",
+                  "feedback": "Ook bij €0 saldo draai je op voor €3.500 schade, een strafblad, geen VOG en tot 8 jaar bankblokkade."
+                }
+              ]
+            },
+            {
+              "id": "n2-nepvacature",
+              "tabLabel": "2. WhatsApp: 'Indeed'",
+              "device": "phone",
+              "platform": "WhatsApp (na robocall)",
+              "platformColor": "#075E54",
+              "sender": "Recruiter 'Namens Indeed'",
+              "subject": "€180/uur hotelreviews liken",
+              "flags": [
+                {
+                  "id": "v1",
+                  "text": "Wij benaderen u namens Indeed via WhatsApp: verdien €180 per uur met hotelreviews liken!",
+                  "tag": "Buiten platform & onrealistisch loon (RF #7 & #9)",
+                  "explanation": "Echte vacatureplatforms werven niet via robocalls of willekeurige WhatsApp-berichten met €180/uur."
+                },
+                {
+                  "id": "v2",
+                  "text": "U kreeg al €25 startuitbetaling. Stort nu €150 borg om taakpakket 2 vrij te spelen.",
+                  "tag": "Taakfraude / zelf borg betalen (RF #2)",
+                  "explanation": "Oplichters keren eerst €25 uit om vertrouwen te wekken en vragen daarna steeds hogere stortingen."
+                },
+                {
+                  "id": "v3",
+                  "text": "Stuur ook direct een volledige foto van uw ID-kaart zonder iets door te strepen.",
+                  "tag": "Onafgeschermde ID-foto (Identiteitsfraude)",
+                  "explanation": "Deel nooit een onbeschermde ID-foto via WhatsApp! Gebruik voor echte werkgevers de KopieID-app."
+                }
+              ],
+              "minFlags": 2,
+              "checkWidget": {
+                "kind": "employer_check",
+                "buttonLabel": "Check Taakfraude, KopieID-app & CMI",
+                "title": "Uitkomst: Vacature- / Taakfraude & ID-risico",
+                "summary": "Herken de loktruc en bescherm je identiteit:",
+                "items": [
+                  {
+                    "label": "Echte werkgever betaalt JOU",
+                    "detail": "Je hoeft nooit eerst €150 borg te storten om loon vrij te spelen."
+                  },
+                  {
+                    "label": "KopieID-app (Rijksoverheid)",
+                    "detail": "Voor een legitieme werkgever/stage: BSN doorstrepen + watermerk met datum & doel."
+                  },
+                  {
+                    "label": "Toch ID gestuurd? CMI (088-900 1000)",
+                    "detail": "Meld identiteitsfraude bij het CMI (rvig.nl/cmi) en doe aangifte bij de Politie (0900-8844)."
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "id": "reject-job",
+                  "label": "Weigeren, blokkeren & melden bij Fraudehelpdesk (088-786 73 72)",
+                  "isSafe": true,
+                  "feedbackTitle": "Goed doorzien! Dit is bekende taakfraude.",
+                  "feedback": "Een echte werkgever vraagt nooit om borg en nooit om een onbeschermde ID-foto via WhatsApp."
+                },
+                {
+                  "id": "pay-deposit",
+                  "label": "€150 borg storten en ID-foto sturen voor taakpakket 2",
+                  "isSafe": false,
+                  "feedbackTitle": "Stop! Je verliest geld én riskeert identiteitsfraude.",
+                  "feedback": "Na €150 vragen ze om hogere bedragen, en met je ID-foto kunnen criminelen rekeningen op jouw naam openen."
+                }
+              ]
+            }
+          ],
+          "completionFeedback": {
+            "title": "Beide DM-trucs succesvol geblokkeerd!",
+            "explanation": "Je kent nu de HALT-gevolgen voor geldezels (witwassen ook bij €0 saldo, VOG kwijt, 8 jaar blokkade) én hoe je Indeed-taakfraude afwijst en je ID beschermt met de KopieID-app."
+          }
+        },
+        {
+          "id": "w3-n2-t4",
+          "type": "phone_call_lab",
+          "mode": "whatsapp_family",
+          "shortLabel": "Hulpvraag & Codewoord",
+          "title": "Hulpvraagfraude: Spraakbericht & Familie-Codewoord",
+          "instruction": "Je krijgt een WhatsApp-bericht én een kort spraakbericht vanaf een nieuw nummer. Markeer de rode vlaggen, weiger betaling, bel het oude nummer en check het codewoord.",
+          "hint": "Ook een kort spraakbericht kan met AI nagemaakt zijn! Bel altijd eerst het opgeslagen oude nummer (0639104428) en vraag het familie-codewoord.",
+          "points": 25,
+          "ruleRef": "Regel 3: Niet gebeld = geen geld.",
+          "phone": {
+            "carrier": "Odido 5G",
+            "time": "14:41",
+            "battery": "66%",
+            "appTitle": "WhatsApp",
+            "appSubtitle": "Onbekend • +31 6 7742 1908",
+            "appColor": "#075E54",
+            "callerName": "Onbekend nummer (claimt familielid)",
+            "callerNumber": "0677421908",
+            "statusLabel": "Dringend appje + kort spraakbericht (AI-risico)",
+            "audioCue": "ring",
+            "waveformProfile": "voice_note",
+            "waveformLabel": "Audiogolfvorm van het korte WhatsApp-spraakbericht"
+          },
+          "waveformAnomalies": [],
+          "requireWaveformAnomalies": false,
+          "minWaveformAnomalies": 0,
+          "clues": [
+            {
+              "id": "c1",
+              "bubbleText": "Hoi! Mijn telefoon is op stage kapot gevallen, dit is mijn tijdelijke nummer.",
+              "badgeLabel": "Nieuw nummer",
+              "flagRef": "Red Flag #6",
+              "explanation": "Klassieke opening bij WhatsApp-hulpvraagfraude (30% van de Nederlanders benaderd, gem. >€2.000 schade)."
+            },
+            {
+              "id": "c2",
+              "bubbleText": "Ik moet vóór 15:00 €480 voorschieten via Tikkie. Zeg nog niets tegen thuis!",
+              "badgeLabel": "Spoed & geheimhouding",
+              "flagRef": "Red Flag #1, #2 & #8",
+              "explanation": "Tijdsdruk combineren met geheimhouding voorkomt dat je rustig verifieert bij anderen."
+            },
+            {
+              "id": "c3",
+              "bubbleText": "Spraakbericht (3 sec): 'Hé, ben ik echt, het is superdringend, stuur snel!'",
+              "badgeLabel": "Kort vaag spraakbericht",
+              "flagRef": "AI Voice-Cloning risico",
+              "explanation": "Met een paar seconden audio van social media kunnen oplichters met AI een stem klonen."
+            }
+          ],
+          "minCluesToInspect": 2,
+          "unsafeActions": [
+            {
+              "id": "pay-tikkie",
+              "label": "Tikkie van €480 direct betalen",
+              "feedbackTitle": "Pas op! Dit is WhatsApp-hulpvraagfraude.",
+              "feedback": "Maak nooit geld over op basis van een appje of kort spraakbericht van een nieuw nummer. Bel altijd eerst het oude nummer."
+            }
+          ],
+          "hangupLabel": "Niet betalen — zelf opgeslagen oude nummer bellen",
+          "hangupFeedbackTitle": "Goede keuze!",
+          "hangupFeedback": "Gebruik nu het dialpad om het opgeslagen oude nummer (0639104428) te bellen.",
+          "savedContacts": [
+            {
+              "id": "oud-nummer",
+              "label": "Bram (Opgeslagen oude nummer)",
+              "number": "0639104428",
+              "isTrusted": true
+            },
+            {
+              "id": "scam-nummer",
+              "label": "Nieuw tijdelijk nummer uit chat",
+              "number": "0677421908",
+              "isTrusted": false
+            }
+          ],
+          "expectedCallbackNumber": "0639104428",
+          "acceptedCallbackNumbers": [
+            "0639104428"
+          ],
+          "callbackSuccessMessage": "Bram neemt direct op via zijn oude nummer: 'Mijn telefoon is helemaal niet kapot! Goed dat je eerst belde!'",
+          "verifyPrompt": "Bevestig de verificatie en de juiste melding:",
+          "verifyOptions": [
+            {
+              "id": "codeword-pannenkoek",
+              "label": "Check familie-codewoord 'Pannenkoek-Blauw', blokkeer nieuw nummer & meld bij Politie (politie.nl/DigiD) en Fraudehelpdesk (088-786 73 72).",
+              "isCorrect": true,
+              "feedback": "Sterk! Een vooraf afgesproken familie-codewoord doorprikt ook AI-stemklonen."
+            },
+            {
+              "id": "trust-voice-note",
+              "label": "Spraakbericht klonk bekend genoeg — toch €480 overmaken.",
+              "isCorrect": false,
+              "feedback": "Fout! Een AI-stemkloon kan overtuigend klinken; alleen terugbellen + codewoord geeft zekerheid."
+            }
+          ],
+          "completionFeedback": {
+            "title": "Hulpvraagfraude 100% voorkomen!",
+            "explanation": "30% van de Nederlanders is ooit benaderd voor WhatsApp-fraude (gemiddeld ruim €2.000 schade). Bel altijd zelf het opgeslagen oude nummer en gebruik een familie-codewoord."
+          }
+        }
+      ]
+    },
+    "3": {
+      "level": 3,
+      "levelName": "MBO Niveau 3 (Vakopleiding)",
+      "taalniveau": "2F beroepsgericht",
+      "gameTitle": "Voice-Cloning, Nepbaan & Crypto-Scanner",
+      "subtitle": "Herken AI-stemklonen, ontmasker address poisoning en wijs crypto rug pulls, recovery scams en BPV-fraude af.",
+      "introHtml": "<p>Op je BPV-stage en privé worden scams steeds geraffineerder. Door generatieve AI verdwijnen spelfouten (NCSC) en kunnen stemmen binnen enkele seconden worden gekloond uit social media of voicemail.</p><h3>Kernkennis Week 3 (BPV, AI &amp; Crypto)</h3><ul><li><strong>AI Voice Cloning &amp; Spoofing:</strong> Nummerweergave is eenvoudig te spoofen en AI-stemmen klinken overtuigend. Let op onnatuurlijke stiltes (0 dB), vocoder-ruispieken en micro-clipping. Verifieer spoedverzoeken altijd <strong>out-of-band</strong> door zelf terug te bellen op een bekend werknummer met een verificatiecode.</li><li><strong>Zakelijke Bankhelpdeskfraude (NVB 2025: €25,8 miljoen):</strong> Installeer nooit <strong>AnyDesk, TeamViewer of LogMeIn</strong> op verzoek van een beller, negeer geheimhoudingsdruk (<em>victim coaching</em>) en waarschuw direct je stagebegeleider en de echte bank.</li><li><strong>EBA Cryptofraude &amp; Address Poisoning:</strong> Controleer aanbieders altijd in de <strong>AFM-registers</strong> (<code>afm.nl</code> / <code>checkjeaanbieder.nl</code>), deel nooit je <strong>herstelzin (seed phrase)</strong> en open geen <code>.exe</code>/<code>.xlsm</code>/<code>.docm</code>-bijlagen. Let op <strong>address poisoning</strong>: oplichters injecteren via mini-transacties een look-alike hex-adres of IBAN met identieke begin- en eindtekens dat alléén in de <strong>middelste tekens</strong> verschilt!</li><li><strong>Recovery Scams (EBA):</strong> Na verlies doen oplichters zich voor als politie, AFM of Belastingdienst en vragen vooraf geld om tegoeden terug te halen. Echte instanties vragen nooit vooruitbetaling. Trek bij misbruik smart-contract-toestemmingen in (<em>permission checker</em>), doe aangifte bij de politie en meld bij de AFM.</li><li><strong>Webshops, Heling, Geldezels &amp; Nepvacatures:</strong> Test klikbare keurmerken, gebruik <code>check.veiliginternetten.nl</code>, <code>politie.nl/checkdeverkoper</code> en <code>stopheling.nl</code>. HALT-gevolgen geldezels: witwassen (ook bij €0 saldo), strafblad, terugbetalen, <strong>VOG kwijt</strong> en tot <strong>8 jaar</strong> geen bankrekening/lening.</li></ul><h3>Meldpunten &amp; Hulplijnen</h3><ul><li><strong>112</strong> (lopende fraude/spoed) • <strong>Eigen bank</strong> (zelf opgezocht nummer) • <strong>Fraudehelpdesk</strong> (<code>fraudehelpdesk.nl</code> / <strong>088-786 73 72</strong>) • <strong>Politie</strong> (<code>politie.nl</code> met DigiD / <strong>0900-8844</strong>) • <strong>AFM</strong> (<code>afm.nl</code>) • <strong>CMI</strong> (<strong>088-900 1000</strong>) • <strong>Slachtofferhulp</strong> (<strong>0900-0101</strong>) • <strong>ChangeYourGame</strong>.</li></ul>",
+      "leerdoelen": [
+        "Herkennen: Je spot AI-stemklonen via golfvorm-anomalieën, ontmaskert EBA address poisoning in midden-tekens en herkent crypto rug pulls, recovery scams en zakelijke BPV-fraude.",
+        "Voorkomen: Je verifieert betalingen out-of-band, controleert AFM-registers, beschermt je herstelzin (seed phrase) en test keurmerken en zakelijke verkopers.",
+        "Handelen: Je verbreekt verdachte gesprekken, waarschuwt je BPV-begeleider, wijst recovery scams af en kent de EBA-herstelstappen en Nederlandse meldpunten."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau B",
+        "digComp": [
+          "CS4.1.07",
+          "CS4.1.10",
+          "CS4.2.06",
+          "CS4.3.10",
+          "CS4.3.12"
+        ],
+        "sbb": "K0022 basis / K0023 gevorderd",
+        "burgerschap": "Economisch, Politiek-juridisch, Sociaal-maatschappelijk & Vitaal"
+      },
+      "incidentIds": [
+        "arup-deepfake-2024",
+        "bol-brabantia-phishing"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": false,
+        "readAloud": false,
+        "maxHints": 0,
+        "maxSentenceWords": 24,
+        "autoStepChecklist": false,
+        "timePressure": true
+      },
+      "tasks": [
+        {
+          "id": "w3-n3-t1",
+          "type": "phone_call_lab",
+          "mode": "ai_voice_clone",
+          "shortLabel": "AI-Voiceclone BPV",
+          "title": "BPV AI-Voice Cloning & Remote-Access Druk",
+          "instruction": "Tijdens je BPV-stage belt 'stagebegeleider Mark' met een spoedbetaling én LogMeIn-verzoek. Inspecteer minstens 2 golfvorm-anomalieën, markeer de gesprekssignalen, hang op en bel out-of-band het interne werknummer terug.",
+          "hint": "",
+          "points": 25,
+          "ruleRef": "Regel 2 & 3: Niet gebeld = geen geld (DigComp CS4.1.07 / CS4.1.10).",
+          "phone": {
+            "carrier": "KPN Zakelijk 5G",
+            "time": "16:42",
+            "battery": "74%",
+            "appTitle": "Zakelijk Gesprek",
+            "appSubtitle": "Mark de Jong (BPV) • 020-555 8199 (Gespooft)",
+            "appColor": "#1E3A8A",
+            "callerName": "Mark de Jong (BPV-begeleider?)",
+            "callerNumber": "0205558199",
+            "statusLabel": "AI-stemkloon detectie actief • Spectrale monitor",
+            "audioCue": "alert",
+            "waveformProfile": "ai_clone",
+            "waveformLabel": "Live 2D audiogolfvorm met AI-stemkloon anomalie-markers op 0:04, 0:09 en 0:14"
+          },
+          "waveformAnomalies": [
+            {
+              "id": "anom-004",
+              "timeLabel": "0:04",
+              "label": "0:04 • 0 dB noise-floor drop",
+              "positionPct": 24,
+              "explanation": "Vlakke ademhalingspauze zonder natuurlijk achtergrondgeluid — kenmerkend voor synthetische AI-stemgeneratie."
+            },
+            {
+              "id": "anom-009",
+              "timeLabel": "0:09",
+              "label": "0:09 • Vocoder piek (3,8 kHz)",
+              "positionPct": 54,
+              "explanation": "Metaalachtige vocoder-ruispiek precies bij het woord 'spoedlevering'."
+            },
+            {
+              "id": "anom-014",
+              "timeLabel": "0:14",
+              "label": "0:14 • Micro-clipping",
+              "positionPct": 82,
+              "explanation": "Abrupte micro-clipping en onnatuurlijke toonval zonder inhoudelijke reactie op jouw tussenvraag."
+            }
+          ],
+          "requireWaveformAnomalies": true,
+          "minWaveformAnomalies": 2,
+          "clues": [
+            {
+              "id": "c1",
+              "bubbleText": "Hoi, ik sta vast bij een leverancier. Maak direct €2.450 over naar een nieuw IBAN en zeg nog niets tegen de administratie.",
+              "badgeLabel": "Spoed + geheimhouding",
+              "flagRef": "Red Flag #1, #2 & #8",
+              "explanation": "Foutloos Nederlands bewijst niets meer (NCSC). Spoed + geheimhouding zijn klassieke social-engineering-signalen."
+            },
+            {
+              "id": "c2",
+              "bubbleText": "Start even LogMeIn of AnyDesk zodat ik de betaalbatch op jouw scherm kan vrijgeven.",
+              "badgeLabel": "LogMeIn / AnyDesk druk",
+              "flagRef": "Red Flag #3 (Meekijksoftware)",
+              "explanation": "Installeer op stage nooit LogMeIn, AnyDesk of TeamViewer op verzoek van een onverifieerbare beller."
+            }
+          ],
+          "minCluesToInspect": 2,
+          "unsafeActions": [
+            {
+              "id": "start-logmein",
+              "label": "LogMeIn / AnyDesk starten en €2.450 overmaken",
+              "feedbackTitle": "Kritieke fout! AI-stemkloon + remote-access aanval.",
+              "feedback": "Nummerweergave kan worden gespooft en AI kloont stemmen uit een paar seconden social-media-audio. Geef nooit toegang via LogMeIn/AnyDesk!"
+            }
+          ],
+          "hangupLabel": "Gesprek direct beëindigen & out-of-band terugbellen",
+          "hangupFeedbackTitle": "Verbinding verbroken!",
+          "hangupFeedback": "Bel nu via het dialpad het geverifieerde interne werknummer van Mark (0205558120).",
+          "savedContacts": [
+            {
+              "id": "mark-intern",
+              "label": "Mark de Jong — Intern bedrijfsregister",
+              "number": "0205558120",
+              "isTrusted": true
+            },
+            {
+              "id": "spoof-call",
+              "label": "Inkomend gespooft nummer",
+              "number": "0205558199",
+              "isTrusted": false
+            }
+          ],
+          "expectedCallbackNumber": "0205558120",
+          "acceptedCallbackNumbers": [
+            "0205558120"
+          ],
+          "callbackSuccessMessage": "Echte Mark neemt op op zijn interne nummer: 'Ik zit gewoon in overleg en heb nooit om €2.450 of LogMeIn gevraagd!'",
+          "verifyPrompt": "Rond de BPV-verificatie en incidentmelding af:",
+          "verifyOptions": [
+            {
+              "id": "bpv-code-report",
+              "label": "Bevestig interne verificatiecode met echte Mark, meld bij ICT/administratie en Fraudehelpdesk (088-786 73 72).",
+              "isCorrect": true,
+              "feedback": "Professioneel! Out-of-band terugbellen + verificatiecode is de enige betrouwbare verdediging tegen AI voice cloning."
+            },
+            {
+              "id": "ignore-incident",
+              "label": "Niets melden op stage — er is toch geen geld afgeschreven.",
+              "isCorrect": false,
+              "feedback": "Onverstandig! Ook een poging tot fraude moet gemeld worden zodat collega's gewaarschuwd worden."
+            }
+          ],
+          "completionFeedback": {
+            "title": "AI-stemkloon vakkundig ontmaskerd!",
+            "explanation": "Met enkele seconden audio van LinkedIn of voicemail kunnen criminelen een stem klonen. Analyseer signalen, hang op, bel zelf het bekende werknummer terug en stel een verificatievraag."
+          }
+        },
+        {
+          "id": "w3-n3-t2",
+          "type": "address_poisoning",
+          "shortLabel": "Address Poisoning",
+          "title": "EBA Address Poisoning: Hex-Wallet & Zakelijk IBAN",
+          "instruction": "Inspecteer beide betalingen (Crypto-wallet én Zakelijk IBAN). Begin- en eindtekens zijn identiek gekopieerd! Klik precies op de afwijkende middenblokken en blokkeer het vergiftigde adres.",
+          "hint": "",
+          "points": 25,
+          "ruleRef": "Regel 1: Eerst checken, dan klikken (EBA Cryptofraude — Address Poisoning).",
+          "cases": [
+            {
+              "id": "n3-hex-dust",
+              "kind": "crypto_hex",
+              "tabLabel": "1. Crypto Hex (0.0001 USDT dust)",
+              "label": "Crypto-betaling Leverancier HardwareWallet",
+              "amount": "€ 1.850 (USDT)",
+              "recipient": "BPV-leverancier CloudParts",
+              "dustNote": "In je transactiegeschiedenis verscheen 4 minuten geleden een 0.0001 USDT dust-transactie met een look-alike adres!",
+              "trustedSegments": [
+                "0x7A4F9C",
+                "8D21E04B",
+                "93C5A1",
+                "7F40",
+                "E82B19"
+              ],
+              "pastedSegments": [
+                "0x7A4F9C",
+                "8D21F94A",
+                "93C5A1",
+                "7E49",
+                "E82B19"
+              ],
+              "mismatchedIndices": [
+                1,
+                3
+              ],
+              "contextNote": "Begin (0x7A4F9C) en einde (E82B19) komen exact overeen. Vergelijk elk middenblok teken voor teken!"
+            },
+            {
+              "id": "n3-iban-swap",
+              "kind": "business_iban",
+              "tabLabel": "2. Zakelijk IBAN-verwisseling",
+              "label": "Factuurbetaling Onderdelen-Groothandel",
+              "amount": "€ 4.290,00",
+              "recipient": "MetaalTechniek Noord B.V.",
+              "dustNote": "Per e-mail ontving je een 'aangepaste factuur' met bijna hetzelfde rekeningnummer.",
+              "trustedSegments": [
+                "NL62",
+                "RABO",
+                "0134",
+                "8920",
+                "44"
+              ],
+              "pastedSegments": [
+                "NL62",
+                "RABO",
+                "0134",
+                "9820",
+                "44"
+              ],
+              "mismatchedIndices": [
+                3
+              ],
+              "contextNote": "De eerste 12 en laatste 2 tekens zijn identiek — zoek de verwisselde cijfers in het midden!"
+            }
+          ],
+          "unsafeActionLabel": "Transactie direct ondertekenen & versturen",
+          "safeActionLabel": "Blokkeer vergiftigd adres & herstel geverifieerd adresboek",
+          "completionFeedback": {
+            "title": "Address poisoning & IBAN-verwisseling gestopt!",
+            "explanation": "Aanvallers gebruiken mini-transacties (dust) met identieke begin- en eindtekens, hopend dat je blind kopieert uit je historie. Controleer altijd de middelste tekens en gebruik alleen een geverifieerd adresboek."
+          }
+        },
+        {
+          "id": "w3-n3-t3",
+          "type": "dm_triage",
+          "shortLabel": "Crypto & Recovery",
+          "title": "Crypto Rug-Pull, Seed Phrase & EBA Recovery Scam",
+          "instruction": "Behandel beide crypto-incidenten: beoordeel eerst de Telegram-aanbieding ('SolarCoinX') via de AFM-check en wijs daarna de neppe recovery-mail af volgens de EBA-richtlijnen.",
+          "hint": "",
+          "points": 25,
+          "ruleRef": "Regel 4 & 5: AFM-check uitvoeren, seed phrase geheim houden, recovery scams afwijzen.",
+          "cases": [
+            {
+              "id": "n3-rugpull",
+              "tabLabel": "1. Telegram: SolarCoinX Rug-Pull",
+              "device": "phone",
+              "platform": "Telegram — NL Crypto VIP",
+              "platformColor": "#1E3A8A",
+              "sender": "Admin SolarCoinX (BN'er-nepadvertentie)",
+              "subject": "45% gegarandeerd rendement + WalletSync",
+              "flags": [
+                {
+                  "id": "r1",
+                  "text": "Gegarandeerd 45% rendement per week met SolarCoinX! Alleen nog 20 minuten open.",
+                  "tag": "Pump-and-dump / Rug pull (RF #1 & #7)",
+                  "explanation": "Gegarandeerd hoog rendement met kunstmatige tijdsdruk is een klassieke crypto rug pull."
+                },
+                {
+                  "id": "r2",
+                  "text": "Stuur je 12-woorden herstelzin (seed phrase) naar Wallet-Support om je bonus te activeren.",
+                  "tag": "Herstelzin / Seed phrase (NOOIT delen!)",
+                  "explanation": "Met je 12-woorden seed phrase of private key steelt de aanvaller onmiddellijk je hele wallet."
+                },
+                {
+                  "id": "r3",
+                  "text": "Open bijlage WalletSync_v3.xlsm en schakel macro's in voor directe koppeling.",
+                  "tag": "Gevaarlijke .xlsm macro-bijlage (EBA)",
+                  "explanation": "Open nooit .xlsm, .docm, .exe of .scr-bijlagen — deze installeren info-stealers of ransomware."
+                }
+              ],
+              "minFlags": 2,
+              "checkWidget": {
+                "kind": "afm_seed_guard",
+                "buttonLabel": "Check AFM-register (afm.nl / checkjeaanbieder.nl)",
+                "title": "AFM / IOSCO Registeruitslag: GÉÉN vergunning!",
+                "summary": "SolarCoinX staat op de internationale IOSCO-waarschuwingslijst (iosco.org/i-scan/).",
+                "items": [
+                  {
+                    "label": "AFM-vergunningscheck (afm.nl)",
+                    "detail": "Geen registratie bij AFM of ESMA gevonden — illegale aanbieder."
+                  },
+                  {
+                    "label": "Seed-Phrase Guard (EBA)",
+                    "detail": "Deel nooit je herstelzin (seed phrase) of private key — ook niet met 'support'."
+                  },
+                  {
+                    "label": "Macro-bijlage blokkeren",
+                    "detail": "Verwijder WalletSync_v3.xlsm direct zonder te openen."
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "id": "reject-rugpull",
+                  "label": "Groep verlaten, .xlsm verwijderen & melden bij AFM / Fraudehelpdesk",
+                  "isSafe": true,
+                  "feedbackTitle": "Uitstekend! Rug pull en malware geblokkeerd.",
+                  "feedback": "Je deelde je seed phrase niet, opende geen .xlsm en controleerde eerst het AFM-register."
+                },
+                {
+                  "id": "send-seed",
+                  "label": "Herstelzin delen en WalletSync_v3.xlsm openen",
+                  "isSafe": false,
+                  "feedbackTitle": "Fout! Wallet direct leeggehaald.",
+                  "feedback": "Deel nooit je seed phrase / herstelzin en open nooit macro-bestanden (.xlsm)."
+                }
+              ]
+            },
+            {
+              "id": "n3-recovery",
+              "tabLabel": "2. Mail: EBA Recovery Scam",
+              "device": "laptop",
+              "platform": "E-mail — claims@eu-crypto-recovery-afm.org",
+              "platformColor": "#991B1B",
+              "sender": "EU Crypto Recovery (claimt AFM/Politie/Belastingdienst)",
+              "subject": "Uw €4.200 crypto gelokaliseerd — €390 vrijgavebelasting",
+              "flags": [
+                {
+                  "id": "rec1",
+                  "text": "Wij werken samen met AFM, Politie en Belastingdienst en hebben uw gestolen €4.200 gelokaliseerd.",
+                  "tag": "Nep-instantie (Recovery scam)",
+                  "explanation": "Oplichters benaderen eerdere slachtoffers opnieuw onder de naam van Politie, AFM of Belastingdienst."
+                },
+                {
+                  "id": "rec2",
+                  "text": "Maak binnen 24 uur €390 vrijgavebelasting over in crypto voor directe uitbetaling.",
+                  "tag": "Vooruitbetaling vereist (RF #1 & #2)",
+                  "explanation": "Echte politie, AFM en Belastingdienst vragen NOOIT geld vooraf om gestolen geld terug te halen."
+                }
+              ],
+              "minFlags": 2,
+              "checkWidget": {
+                "kind": "eba_recovery",
+                "buttonLabel": "Open EBA 7-Stappen & Permission Checker",
+                "title": "EBA Slachtofferprotocol (i.p.v. Recovery Scam)",
+                "summary": "Volg de officiële EBA-herstelstappen en betaal nooit een recovery-bureau:",
+                "items": [
+                  {
+                    "label": "1. Stop & Wijzig wachtwoorden + MFA",
+                    "detail": "Stop transacties en beveilig direct al je accounts en e-mail."
+                  },
+                  {
+                    "label": "2. Trek smart-contract-toestemmingen in",
+                    "detail": "Gebruik een betrouwbare permission checker en verplaats resterende crypto naar een nieuwe wallet."
+                  },
+                  {
+                    "label": "3. Bevriezen & Officieel melden",
+                    "detail": "Vraag de echte exchange daders te blacklisten; doe aangifte bij Politie (0900-8844) en meld bij AFM & Fraudehelpdesk (088-786 73 72)."
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "id": "reject-recovery",
+                  "label": "Recovery scam afwijzen & echte EBA-stappen / Politie (0900-8844) volgen",
+                  "isSafe": true,
+                  "feedbackTitle": "Scherp! Tweede oplichtingspoging afgewezen.",
+                  "feedback": "Echte instanties vragen nooit vooruitbetaling. Via permission checker, Politie, AFM en Fraudehelpdesk handel je correct."
+                },
+                {
+                  "id": "pay-390",
+                  "label": "€390 vrijgavebelasting betalen in crypto",
+                  "isSafe": false,
+                  "feedbackTitle": "Trap niet in een recovery scam!",
+                  "feedback": "Dit is herstelfraude: je krijgt de €4.200 nooit terug en bent ook de €390 kwijt."
+                }
+              ]
+            }
+          ],
+          "completionFeedback": {
+            "title": "Crypto-scams volgens EBA-richtlijnen afgehandeld!",
+            "explanation": "Check altijd AFM/checkjeaanbieder.nl, houd je seed phrase geheim, open nooit .xlsm-macro's en wijs recovery scams direct af."
+          }
+        },
+        {
+          "id": "w3-n3-t4",
+          "type": "webshop_forensics",
+          "mode": "bpv_leverancier",
+          "shortLabel": "BPV-Inkoop",
+          "title": "Zakelijke BPV-Spoedinkoop & Leverancierscheck",
+          "instruction": "Je stagebedrijf wil snel gereedschap inkopen bij 'pro-bouwtools-direct.nl'. Test het keurmerk, inspecteer de bedrijfsgegevens (let ook op de Bol.com/Brabantia €750k les en BPV-waarschuwing voor nepvacatures/geldezels) en draai beide check-tools.",
+          "hint": "",
+          "points": 25,
+          "ruleRef": "Regel 1 & 4: Eerst checken, dan bestellen (Bol.com & Brabantia €750k les).",
+          "requireKeurmerkTest": true,
+          "minZonesToInspect": 2,
+          "tabs": [
+            {
+              "id": "tab-bpv-shop",
+              "tabLabel": "pro-bouwtools-direct.nl",
+              "title": "Pro-BouwTools Direct — B2B Spoedorder",
+              "url": "https://pro-bouwtools-direct.nl/order/makita-set",
+              "isHttps": true,
+              "showSecurityWarning": false,
+              "shopName": "Pro-BouwTools Direct B.V.",
+              "productName": "12× Accu-Boorset B2B Spoedpakket",
+              "productIcon": "tools",
+              "priceNow": "€ 1.140,00",
+              "priceOriginal": "€ 3.480,00",
+              "badgeText": "Zakelijke aanbieding — alleen vooruitbetaling",
+              "keurmerk": {
+                "label": "B2B Zakelijk Keurmerk",
+                "isAuthentic": false,
+                "clickResult": "NEP-REGISTER: Klikken op het keurmerk leidt naar het nepdomein keurmerk-check-ok.info in plaats van een officieel Nederlands register!"
+              },
+              "forensicZones": [
+                {
+                  "id": "bpv-kvk",
+                  "label": "KvK & Zakelijk IBAN",
+                  "preview": "KvK behoort bij ander bedrijf • IBAN NL79BUNQ0981120455",
+                  "finding": "Gejatte KvK-gegevens (identiteitsmisbruik bij bedrijven — vergelijk Bol.com & Brabantia €750.000 factuurfraude).",
+                  "isRedFlag": true
+                },
+                {
+                  "id": "bpv-sidejob-note",
+                  "label": "Pop-up 'Bijverdienen op stage (Indeed/Pas)'",
+                  "preview": "Stuur ID-foto zonder KopieID of gebruik je pas als tussenrekening",
+                  "finding": "Waarschuwing: nepvacature/taakfraude en geldezel-ronselen kosten je VOG! Gebruik bij echte werkgevers de KopieID-app (misbruik → CMI 088-900 1000).",
+                  "isRedFlag": true
+                },
+                {
+                  "id": "bpv-domain",
+                  "label": "Domeinleeftijd & HTTPS",
+                  "preview": "HTTPS actief • Domein 5 dagen geleden geregistreerd",
+                  "finding": "HTTPS-slotje en foutloze AI-tekst zijn valse zekerheden — controleer altijd domeinleeftijd en onafhankelijke reviews.",
+                  "isRedFlag": true
+                }
+              ]
+            }
+          ],
+          "checkTools": [
+            {
+              "id": "check-veiliginternetten",
+              "label": "check.veiliginternetten.nl",
+              "query": "pro-bouwtools-direct.nl",
+              "required": true,
+              "verdictKind": "danger",
+              "verdictTitle": "Waarschuwing: verdachte B2B-webshop",
+              "verdictText": "Domein 5 dagen oud, nep-keurmerklink (keurmerk-check-ok.info) en afwijkende KvK-tenaamstelling."
+            },
+            {
+              "id": "politie-checkdeverkoper",
+              "label": "politie.nl/checkdeverkoper",
+              "query": "NL79BUNQ0981120455",
+              "required": true,
+              "verdictKind": "danger",
+              "verdictTitle": "4 meldingen van zakelijke aankoopfraude bekend!",
+              "verdictText": "Dit IBAN is gemeld bij politie.nl/checkdeverkoper. Maak geen geld over en waarschuw de BPV-inkoopafdeling."
+            }
+          ],
+          "decisions": [
+            {
+              "id": "abort-bpv-order",
+              "label": "Bestelling blokkeren, BPV-begeleider waarschuwen & melden bij Fraudehelpdesk",
+              "isSafe": true,
+              "feedbackTitle": "Sterk BPV-optreden!",
+              "feedback": "Je voorkwam €1.140 schade voor je stagebedrijf door keurmerk, KvK, check.veiliginternetten.nl en politie.nl/checkdeverkoper te toetsen."
+            },
+            {
+              "id": "order-now",
+              "label": "€1.140 direct overmaken vanwege de scherpe korting",
+              "isSafe": false,
+              "feedbackTitle": "Fout! Zakelijke aankoopfraude.",
+              "feedback": "Zowel het keurmerk als de KvK-gegevens zijn vals. Overleg bij spoedinkopen altijd met je BPV-begeleider."
+            }
+          ],
+          "completionFeedback": {
+            "title": "BPV-leveranciersfraude tijdig tegengehouden!",
+            "explanation": "Test ook zakelijk altijd waar een keurmerk naartoe linkt, check KvK/IBAN via check.veiliginternetten.nl en politie.nl/checkdeverkoper en bescherm je VOG en ID (KopieID-app / CMI 088-900 1000)."
+          }
+        }
+      ]
+    },
+    "4": {
+      "level": 4,
+      "levelName": "MBO Niveau 4 (Middenkader / Specialist)",
+      "taalniveau": "3F professioneel",
+      "gameTitle": "Deepfake CFO-Call, Address Poisoning & 4-Ogen-Protocol",
+      "subtitle": "Verdedig je organisatie tegen een Arup-achtige CFO-deepfake, address poisoning en recovery scams, en coach een stagiair.",
+      "introHtml": "<p>Op middenkader- en specialistenniveau (MBO Raad 4.1/4.2 Niveau B–C, DigComp 3.0 <code>CS4.1.10</code>/<code>CS4.1.11</code>/<code>CS4.2.18</code>) volstaat individuele oplettendheid niet meer: je analyseert multi-channel AI-aanvallen, richt betaalbeheersing in en coacht collega's naar een open meldcultuur.</p><h3>Analytisch &amp; Organisatorisch Kader</h3><ul><li><strong>Deepfake CEO-/CFO-Fraude (Arup 2024: $25M / Pathé 2018: €19,2M):</strong> Live beeld en stem zijn door real-time AI-deepfakes geen afdoende identiteitsbewijs meer. Combineer forensische alertheid (lip-sync drift, randartefacten, onnatuurlijke groepsdynamiek, spoed + geheimhouding) met harde procescontroles: <strong>out-of-band terugbellen</strong> via het interne bedrijfsregister en een verplicht <strong>4-ogenprincipe</strong> voor grote betalingen en IBAN-wijzigingen.</li><li><strong>EBA Address Poisoning &amp; Leveranciersfraude (Bol.com &amp; Brabantia €750.000):</strong> Zowel bij crypto-wallets (dust-transacties met identieke begin- en eindtekens) als bij vervalste factuur-IBAN's zitten manipulaties bewust in de <strong>middelste tekens</strong>. Verplicht adres-whitelisting, volledige midden-tekencontrole en geverifieerde terugbelprocedures.</li><li><strong>Crypto Governance &amp; Recovery Scams (EBA 2025):</strong> Toets aanbieders aan <strong>AFM/ESMA/IOSCO</strong>-registers, blokkeer gevaarlijke macro-bijlagen (<code>.docm</code>, <code>.xlsm</code>, <code>.exe</code>) en volg bij incidenten de 7 EBA-stappen (o.a. smart-contract <em>permission checker</em> intrekken en nep-AFM/Belastingdienst/Politie <strong>recovery scams</strong> direct afwijzen).</li><li><strong>Bankhelpdeskfraude (NVB 2025: €25,8M) &amp; Valse Zekerheden:</strong> Verbied remote-access tools (<strong>AnyDesk, TeamViewer, LogMeIn</strong>) op verzoek van externen, weer <em>victim coaching</em> en vertrouw nooit op spelfoutloze tekst (NCSC), HTTPS-slotjes of ongeteste keurmerk-afbeeldingen.</li><li><strong>Meldcultuur &amp; Stagiairs Coachen (HALT &amp; ChangeYourGame):</strong> Vervang schaamte door een veilige meldcultuur (Alert Online). Informeer jonge collega's feitelijk over <strong>geldezel-gevolgen</strong> (witwassen ook bij €0 saldo, strafblad, schade verhalen, <strong>VOG kwijt</strong>, tot <strong>8 jaar</strong> bankblokkade) en wijs talent op ethisch hacken via <strong>ChangeYourGame</strong>.</li></ul><h3>Escalatie- &amp; Meldpuntenketen</h3><ul><li><strong>Lopende fraude / acute dreiging:</strong> <code>112</code> + direct bankblokkade (zelf opgezocht zakelijk nummer).</li><li><strong>Check-tools &amp; Registers:</strong> <code>check.veiliginternetten.nl</code>, <code>politie.nl/checkdeverkoper</code>, <code>stopheling.nl</code> (heling), <code>afm.nl</code> / <code>checkjeaanbieder.nl</code>.</li><li><strong>Aangifte, Toezicht &amp; Nazorg:</strong> Politie (<code>politie.nl</code> met DigiD / <strong>0900-8844</strong>), Fraudehelpdesk (<code>fraudehelpdesk.nl</code> / <strong>088-786 73 72</strong>), CMI (<strong>088-900 1000</strong>), Meldknop.nl en Slachtofferhulp (<strong>0900-0101</strong>).</li></ul>",
+      "leerdoelen": [
+        "Herkennen: Je analyseert forensisch een Arup-achtige CFO-deepfake videocall, multi-transactie address poisoning (hex & IBAN), .docm-macro's en recovery scams.",
+        "Voorkomen: Je ontwerpt organisatorische betaalcontroles (4-ogenprincipe, out-of-band terugbelprotocol, verbod op externe AnyDesk/TeamViewer/LogMeIn en leveranciers-whitelisting).",
+        "Handelen & Coachen (CS4.1.11, CS4.2.18): Je begeleidt een kwetsbare stagiair zonder schaamte (meldcultuur), legt HALT/EBA-gevolgen uit en routeert direct naar 112, bank, Politie, AFM en Fraudehelpdesk."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau B–C",
+        "digComp": [
+          "CS4.1.07",
+          "CS4.1.10",
+          "CS4.1.11",
+          "CS4.2.03",
+          "CS4.2.06",
+          "CS4.2.14",
+          "CS4.2.18",
+          "CS4.3.10",
+          "CS4.3.12"
+        ],
+        "sbb": "K0023 Digitale vaardigheden gevorderd",
+        "burgerschap": "Politiek-juridisch, Economisch, Sociaal-maatschappelijk & Vitaal (incl. 2027 instellingsexamen)"
+      },
+      "incidentIds": [
+        "arup-deepfake-2024",
+        "pathe-2018",
+        "bol-brabantia-phishing"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": false,
+        "readAloud": false,
+        "maxHints": 0,
+        "maxSentenceWords": 30,
+        "autoStepChecklist": false,
+        "timePressure": true
+      },
+      "tasks": [
+        {
+          "id": "w3-n4-t1",
+          "type": "deepfake_cfo",
+          "mode": "arup_cfo_video",
+          "shortLabel": "Deepfake CFO-Call",
+          "title": "Arup-Casus: Deepfake CFO-Videocall & 4-Ogen-Verdediging",
+          "instruction": "Je zit in een spoed-groepsvideocall met 'de CFO' en 'twee collega's' over een geheime overname van €385.000. Inspecteer alle 3 forensische signalen, voer de live verificatietest uit, verbreek de call, bel out-of-band terug en activeer de 4-ogen betaalcontroles.",
+          "hint": "",
+          "points": 25,
+          "ruleRef": "4-ogenprincipe & Out-of-band verificatie (Arup 2024 $25M / Pathé 2018 €19,2M).",
+          "callContext": {
+            "meetingTitle": "Spoedoverleg Directie — Project Horizon",
+            "cfoName": "M. van Dijk (CFO)",
+            "colleagues": [
+              "L. Bakker (Finance)",
+              "R. Vermeer (Legal)"
+            ],
+            "requestedAmount": "€ 385.000 (3 deelbetalingen)",
+            "targetIban": "HK89-HSBC-4490-2188",
+            "emailQuote": "Strikt vertrouwelijk — deel deze overname met niemand binnen de afdeling. Vrijgave €385.000 vereist vóór 16:00."
+          },
+          "anomalies": [
+            {
+              "id": "lipsync",
+              "label": "Lip-sync & spectrale vertraging (+180 ms)",
+              "flagRef": "AI Deepfake-telemetrie",
+              "explanation": "De audio-golfvorm loopt 180 ms achter op de mondbeweging van de 'CFO' — real-time voice/video-synthese."
+            },
+            {
+              "id": "jawline",
+              "label": "Kaaklijn- & belichtingsartefact",
+              "flagRef": "Visueel AI-artefact",
+              "explanation": "Zichtbare randvervaging rond kaak en brilmontuur zodra de 'CFO' het hoofd draait."
+            },
+            {
+              "id": "secrecy",
+              "label": "Passieve 'collega's' + geheimhouding & ERP-omzeiling",
+              "flagRef": "Red Flag #1, #8 & Arup-patroon",
+              "explanation": "Net als bij Arup (2024, $25M) en Pathé (2018, €19,2M) zijn alle deelnemers nagemaakt en wordt normale goedkeuring geblokkeerd."
+            }
+          ],
+          "liveChallenge": {
+            "buttonLabel": "Voer live verificatietest uit (hand voor gezicht + interne projectcode)",
+            "resultTitle": "BEVESTIGD DEEPFAKE-ARTEFACT!",
+            "resultText": "Zodra je vraagt een hand voor het gezicht te bewegen en de interne projectcode te noemen, bevriest het beeld 2 seconden en reageert de 'CFO' geïrriteerd dat daar geen tijd voor is."
+          },
+          "oobOptions": [
+            {
+              "id": "internal-directory",
+              "label": "Zelf bellen op vast CFO-nummer uit het interne bedrijfsregister",
+              "isCorrect": true,
+              "feedback": "Correct! De echte CFO neemt direct op en bevestigt dat er géén geheime overname of €385.000-opdracht bestaat."
+            },
+            {
+              "id": "chat-mobile",
+              "label": "Terugbellen op het mobiele nummer dat in de videocall-chat staat",
+              "isCorrect": false,
+              "feedback": "Onveilig! Een nummer uit de verdachte videocall-chat hoort bij dezelfde aanvallers."
+            },
+            {
+              "id": "same-call",
+              "label": "In dezelfde videocall om schriftelijke bevestiging vragen",
+              "isCorrect": false,
+              "feedback": "Fout! Net als bij Arup (2024) kunnen álle deelnemers in de call deepfakes zijn."
+            }
+          ],
+          "policyToggles": [
+            {
+              "id": "dual_auth",
+              "label": "4-ogenprincipe: tweede tekenbevoegde verplicht voor hoge betalingen",
+              "shouldEnable": true
+            },
+            {
+              "id": "oob_callback",
+              "label": "Out-of-band terugbelplicht via intern bedrijfsregister",
+              "shouldEnable": true
+            },
+            {
+              "id": "block_remote_access",
+              "label": "Strikte blokkade op externe AnyDesk / TeamViewer / LogMeIn-verzoeken",
+              "shouldEnable": true
+            },
+            {
+              "id": "allow_video_only",
+              "label": "Uitzondering toestaan bij 'strikt geheime' directie-videocall",
+              "shouldEnable": false
+            }
+          ],
+          "completionFeedback": {
+            "title": "CFO-deepfake gestopt & 4-ogenprotocol geactiveerd!",
+            "explanation": "Bij Arup (Hongkong, 2024) kostte een deepfake-groepsvideocall $25 miljoen (HK$200 mln) en bij Pathé Nederland (2018) €19,2 miljoen. Alleen out-of-band terugbellen, verificatiecodes en het 4-ogenprincipe bieden harde bescherming."
+          }
+        },
+        {
+          "id": "w3-n4-t2",
+          "type": "address_poisoning",
+          "shortLabel": "Hex & IBAN Audit",
+          "title": "Forensische Audit: Address Poisoning (Hex & Crediteuren-IBAN)",
+          "instruction": "Controleer vóór fiattering zowel een internationale crypto-treasury transactie als een 'gewijzigd leveranciers-IBAN' (Bol.com & Brabantia €750k / Pathé les). Klik alle gemanipuleerde middenblokken aan en blokkeer de vervalste ontvangers.",
+          "hint": "",
+          "points": 25,
+          "ruleRef": "EBA Address Poisoning & Factuurverificatie (DigComp CS4.2.06).",
+          "cases": [
+            {
+              "id": "n4-treasury-hex",
+              "kind": "crypto_hex",
+              "tabLabel": "1. Crypto Treasury (0.0001 ETH dust)",
+              "label": "Internationale Treasury-uitbetaling Leverancier",
+              "amount": "€ 42.500 (ETH)",
+              "recipient": "EuroChip Supply AG (Whitelist)",
+              "dustNote": "Gisteren verscheen een 0.0001 ETH dust-transactie met identiek begin (0x9F3B2E) en einde (D408F1) in de wallet-historie!",
+              "trustedSegments": [
+                "0x9F3B2E",
+                "41C8A70D",
+                "55B2E9",
+                "3A1C",
+                "D408F1"
+              ],
+              "pastedSegments": [
+                "0x9F3B2E",
+                "41C8E79B",
+                "55B2E9",
+                "3F10",
+                "D408F1"
+              ],
+              "mismatchedIndices": [
+                1,
+                3
+              ],
+              "contextNote": "Begin en einde zijn identiek gekopieerd. Ontmasker de 2 gemanipuleerde middenblokken!"
+            },
+            {
+              "id": "n4-crediteuren-iban",
+              "kind": "business_iban",
+              "tabLabel": "2. Crediteuren-IBAN (Factuurfraude)",
+              "label": "Factuurmail 'Gewijzigd IBAN' — Leverancier",
+              "amount": "€ 68.400,00",
+              "recipient": "VandenBerg Logistiek B.V.",
+              "dustNote": "Foutloze 3F-e-mail meldt 'IBAN-wijziging'. Vergelijk elk blok met het geverifieerde crediteurenbestand (Bol.com & Brabantia €750k patroon).",
+              "trustedSegments": [
+                "NL38",
+                "INGB",
+                "0004",
+                "7291",
+                "58"
+              ],
+              "pastedSegments": [
+                "NL38",
+                "INGB",
+                "0004",
+                "7921",
+                "58"
+              ],
+              "mismatchedIndices": [
+                3
+              ],
+              "contextNote": "Subtiele cijferverwisseling in het midden van het rekeningnummer — herken de exacte blokmanipulatie!"
+            }
+          ],
+          "unsafeActionLabel": "Betaling zonder whitelisting fiatteren",
+          "safeActionLabel": "Blokkeer vervalste ontvanger & handhaaf adres-whitelisting",
+          "completionFeedback": {
+            "title": "Haarscherpe forensische audit!",
+            "explanation": "Zowel EBA address poisoning als zakelijke factuurfraude (Bol.com & Brabantia €750.000) rekent op automatische piloot die alleen begin- en eindtekens scant. Whitelisting, midden-tekencontrole en out-of-band terugbellen voorkomen kapitaalverlies."
+          }
+        },
+        {
+          "id": "w3-n4-t3",
+          "type": "dm_triage",
+          "shortLabel": "Recovery & Coachen",
+          "title": "Security-Desk: EBA Recovery Scam & Stagiair Coachen (Meldcultuur)",
+          "instruction": "Behandel beide escalaties op jouw afdeling: (1) een .docm crypto recovery-scam op een werktelefoon volgens de EBA 7-stappen, en (2) een 17-jarige stagiair onder geldezel-druk coachen zonder schaamte (CS4.1.11 / CS4.2.18).",
+          "hint": "",
+          "points": 25,
+          "ruleRef": "EBA 7-Stappenplan & Non-shaming Meldcultuur (DigComp CS4.1.11, CS4.2.18).",
+          "cases": [
+            {
+              "id": "n4-recovery-docm",
+              "tabLabel": "1. EBA Recovery Scam (.docm)",
+              "device": "laptop",
+              "platform": "Zakelijke Mail — recovery-desk@afm-belasting-claims.eu",
+              "platformColor": "#991B1B",
+              "sender": "AFM & Belastingdienst Recovery Desk (NEP)",
+              "subject": "Claim €11.400 crypto + ClaimFormulier_AFM.docm",
+              "flags": [
+                {
+                  "id": "rd1",
+                  "text": "Uw €11.400 aan verloren crypto is veiliggesteld namens AFM en Belastingdienst.",
+                  "tag": "Nep-toezichthouder (Recovery Scam)",
+                  "explanation": "Echte toezichthouders (AFM, ESMA, Belastingdienst, Politie) bieden nooit commerciële herstelclaims per mail aan."
+                },
+                {
+                  "id": "rd2",
+                  "text": "Open ClaimFormulier_AFM.docm en schakel macro's in om uw zaaknummer te bevestigen.",
+                  "tag": "Malware-risico .docm macro (EBA)",
+                  "explanation": "Een .docm-macro op een zakelijk apparaat vormt een direct malware- en ransomware-risico voor het hele bedrijfsnetwerk!"
+                },
+                {
+                  "id": "rd3",
+                  "text": "Maak binnen 12 uur €1.250 behandelkosten over via USDT of cadeaukaarten.",
+                  "tag": "Vooruitbetaling in crypto/cadeaukaarten (RF #1 & #2)",
+                  "explanation": "Vooruitbetaling vragen in crypto of cadeaukaarten is 100% bewijs van een recovery scam."
+                }
+              ],
+              "minFlags": 3,
+              "checkWidget": {
+                "kind": "eba_recovery",
+                "buttonLabel": "Toets AFM/ESMA/IOSCO & Activeer EBA 7-Stappenplan",
+                "title": "EBA Containment & AFM/ESMA/IOSCO Registercheck",
+                "summary": "Geen registratie bij AFM/ESMA/IOSCO (iosco.org/i-scan/). Activeer direct de 7 EBA-stappen:",
+                "items": [
+                  {
+                    "label": "1. Stop transacties + Wachtwoorden & MFA wijzigen",
+                    "detail": "Direct stoppen, wachtwoorden en 2FA vernieuwen; nooit seed phrase delen."
+                  },
+                  {
+                    "label": "2. Smart-contract Permission Checker + Activa verplaatsen",
+                    "detail": "Trek kwaadaardige smart-contract-toestemmingen in en verplaats resterende crypto naar een schone wallet."
+                  },
+                  {
+                    "label": "3. Bevriezen, ICT-scan & Officieel melden",
+                    "detail": "Vraag exchange daders te blacklisten, laat ICT de werktelefoon scannen (.docm), doe aangifte bij Politie (0900-8844) en meld bij AFM & Fraudehelpdesk (088-786 73 72)."
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "id": "contain-recovery",
+                  "label": "Recovery scam afwijzen, .docm blokkeren & EBA 7-stappen + ICT/Politie/AFM uitvoeren",
+                  "isSafe": true,
+                  "feedbackTitle": "Compleet volgens EBA-richtlijnen!",
+                  "feedback": "Je voorkwam een tweede betaling van €1.250 én hield .docm-macro-malware buiten het bedrijfsnetwerk."
+                },
+                {
+                  "id": "open-docm-pay",
+                  "label": "ClaimFormulier_AFM.docm openen en €1.250 behandelkosten overmaken",
+                  "isSafe": false,
+                  "feedbackTitle": "Kritieke fout! Tweede financiële schade + bedrijfsnetwerk besmet.",
+                  "feedback": "Echte AFM/Politie/Belastingdienst vragen nooit vooruitbetaling en sturen nooit macro-documenten (.docm)."
+                }
+              ]
+            },
+            {
+              "id": "n4-coach-stagiair",
+              "tabLabel": "2. Stagiair Coachen (CS4.1.11)",
+              "device": "phone",
+              "platform": "Intern Gesprek — 17-jarige Stagiair (Meldcultuur)",
+              "platformColor": "#116631",
+              "sender": "Stagiair (17 jr, in paniek & schaamt zich)",
+              "subject": "Geldezel-druk (€500) + directeur-WhatsApp",
+              "flags": [
+                {
+                  "id": "cs1",
+                  "text": "Ik schaam me kapot — zeg het alsjeblieft tegen niemand! Ik wil niet van stage gestuurd worden.",
+                  "tag": "Schaamte & zwijgdruk (Meldcultuur-risico)",
+                  "explanation": "Oplichters rekenen op schaamte (Alert Online). Een veilige, non-shaming meldcultuur voorkomt escalatie."
+                },
+                {
+                  "id": "cs2",
+                  "text": "Een ronselaar biedt €500 voor mijn pinpas en zegt dat ik veilig ben omdat er €0 saldo op staat.",
+                  "tag": "Geldezel-mythe (€0 saldo = toch witwassen)",
+                  "explanation": "Leg feitelijk uit (HALT): ook bij €0 saldo is dit witwassen → strafblad, schade terugbetalen, VOG kwijt en 8 jaar bankblokkade."
+                },
+                {
+                  "id": "cs3",
+                  "text": "En ik kreeg ook een appje van 'de directeur' vanaf een nieuw nummer met spoed om een betaling.",
+                  "tag": "Hulpvraag-/CEO-WhatsApp (Regel 3)",
+                  "explanation": "Leer de stagiair: niet gebeld = geen geld — altijd zelf terugbellen via het interne register."
+                }
+              ],
+              "minFlags": 2,
+              "checkWidget": {
+                "kind": "coaching_guide",
+                "buttonLabel": "Open HALT / ChangeYourGame & Meldpunten-Routering",
+                "title": "Professioneel Coachen: Non-Shaming Meldcultuur & Exacte Meldpunten",
+                "summary": "Vervang schaamte door daadkrachtige begeleiding, HALT-feiten en directe routering:",
+                "items": [
+                  {
+                    "label": "Meldcultuur + HALT & ChangeYourGame",
+                    "detail": "Complimenteer het direct melden. Leg HALT-gevolgen uit (witwassen ook bij €0 saldo, strafblad, VOG kwijt, 8 jaar blokkade) en wijs op ChangeYourGame (ethisch hacken)."
+                  },
+                  {
+                    "label": "112 & Eigen Bank",
+                    "detail": "Acute bedreiging / ronselaar aan de poort → bel 112. Pas/gegevens al gedeeld → direct eigen bank bellen."
+                  },
+                  {
+                    "label": "Fraudehelpdesk, Politie, Meldknop & Slachtofferhulp",
+                    "detail": "Fraudehelpdesk (088-786 73 72, advies vanaf 16 jr), Politie (0900-8844 / politie.nl), Meldknop.nl (jongerenwegwijzer) en Slachtofferhulp (0900-0101)."
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "id": "coach-nonshaming",
+                  "label": "Zonder schaamte opvangen ('Goed dat je meldt'), HALT/ChangeYourGame uitleggen & samen routeren naar bank/Politie/Meldknop/Slachtofferhulp",
+                  "isSafe": true,
+                  "feedbackTitle": "Voorbeeldig leiderschap (CS4.1.11 & CS4.2.18)!",
+                  "feedback": "Een open meldcultuur zonder schaamte plus heldere HALT-uitleg en exacte meldpunten beschermt zowel de stagiair als de organisatie."
+                },
+                {
+                  "id": "shame-or-hide",
+                  "label": "De stagiair berispen voor zijn naïviteit of het incident stilhouden voor de directie",
+                  "isSafe": false,
+                  "feedbackTitle": "Fout! Schaamte en stilhouden helpen alleen de crimineel.",
+                  "feedback": "Bestraffen of verzwijgen ondermijnt de meldcultuur en laat zowel de stagiair als het bedrijf kwetsbaar achter."
+                }
+              ]
+            }
+          ],
+          "completionFeedback": {
+            "title": "Security-desk & Meldcultuur-coaching uitstekend afgerond!",
+            "explanation": "Je beheerst zowel technische EBA-herstelstappen bij recovery scams als empathisch, non-shaming leiderschap (DigComp CS4.1.11 / CS4.2.18) met HALT, ChangeYourGame en alle Nederlandse meldpunten."
+          }
+        },
+        {
+          "id": "w3-n4-t4",
+          "type": "webshop_forensics",
+          "mode": "b2b_leverancier_controls",
+          "shortLabel": "Betaalbeheersing",
+          "title": "B2B-Leverancierscheck & Organisatorische Betaalbeheersing",
+          "instruction": "Inspecteer de verdachte B2B-leveranciersshop, test het keurmerk, draai beide check-tools én configureer het verplichte betaalbeheersingsprotocol (zet de 4 sterke controles AAN en de 2 schijnveiligheden UIT).",
+          "hint": "",
+          "points": 25,
+          "ruleRef": "MBO Raad 4.1/4.2 Niveau C — Harde procescontroles voorschrijven (geen schijnveiligheid).",
+          "requireKeurmerkTest": true,
+          "minZonesToInspect": 2,
+          "tabs": [
+            {
+              "id": "tab-b2b-hardware",
+              "tabLabel": "kantoor-hardware-eu.shop",
+              "title": "Kantoor-Hardware EU — Zakelijke Offerte",
+              "url": "https://kantoor-hardware-eu.shop/b2b/workstations",
+              "isHttps": true,
+              "showSecurityWarning": false,
+              "shopName": "Kantoor-Hardware EU",
+              "productName": "25× Zakelijke Werkstations (Spoedbatch)",
+              "productIcon": "hardware",
+              "priceNow": "€ 8.750,00",
+              "priceOriginal": "€ 24.500,00",
+              "badgeText": "Foutloos zakelijk NL — directe aanbetaling vereist",
+              "keurmerk": {
+                "label": "EU B2B Trust Seal",
+                "isAuthentic": false,
+                "clickResult": "VALSE ZEKERHEID: Het keurmerk-icoon is een niet-verifieerbare afbeelding zonder link naar een erkend register."
+              },
+              "forensicZones": [
+                {
+                  "id": "b2b-https",
+                  "label": "HTTPS-slotje & Foutloze AI-tekst",
+                  "preview": "Geldig TLS-slotje • Domein 9 dagen oud • 0 spelfouten",
+                  "finding": "Zowel het HTTPS-slotje als spelfoutloze tekst (NCSC AI-waarschuwing) zijn achterhaalde schijnveiligheden.",
+                  "isRedFlag": true
+                },
+                {
+                  "id": "b2b-kvk",
+                  "label": "Leveranciers-IBAN & KvK",
+                  "preview": "Buitenlands IBAN LT41... wijkt af van Nederlands vestigingsadres",
+                  "finding": "Niet-geverifieerde nieuwe leverancier die omzeiling van het 4-ogenprincipe probeert af te dwingen.",
+                  "isRedFlag": true
+                }
+              ]
+            }
+          ],
+          "checkTools": [
+            {
+              "id": "check-veiliginternetten",
+              "label": "check.veiliginternetten.nl",
+              "query": "kantoor-hardware-eu.shop",
+              "required": true,
+              "verdictKind": "danger",
+              "verdictTitle": "Hoog risico: vermoedelijke B2B-nepshop",
+              "verdictText": "Domein is 9 dagen oud, eigenaar anoniem en keurmerk niet geverifieerd."
+            },
+            {
+              "id": "politie-checkdeverkoper",
+              "label": "politie.nl/checkdeverkoper",
+              "query": "kantoor-hardware-eu.shop",
+              "required": true,
+              "verdictKind": "danger",
+              "verdictTitle": "Meldingen bekend van zakelijke voorschotfraude",
+              "verdictText": "Meerdere bedrijven meldden niet-geleverde hardware na directe vooruitbetaling."
+            }
+          ],
+          "policyControls": [
+            {
+              "id": "ctrl-4eyes",
+              "label": "4-ogenprincipe verplichten bij uitgaande betalingen > €2.500 en nieuwe leveranciers",
+              "shouldEnable": true
+            },
+            {
+              "id": "ctrl-oob-iban",
+              "label": "Out-of-band terugbelplicht via het eigen leveranciersbestand bij elke IBAN-wijziging",
+              "shouldEnable": true
+            },
+            {
+              "id": "ctrl-block-remote",
+              "label": "Strikte blokkade op externe remote-access (AnyDesk, TeamViewer, LogMeIn op verzoek van externen)",
+              "shouldEnable": true
+            },
+            {
+              "id": "ctrl-verify-code",
+              "label": "Vooraf afgesproken verificatiecode bij spoedopdrachten via telefoon of videocall",
+              "shouldEnable": true
+            },
+            {
+              "id": "trap-typos",
+              "label": "Alleen e-mails met spelfouten blokkeren als phishing-controle",
+              "shouldEnable": false
+            },
+            {
+              "id": "trap-https-badge",
+              "label": "Een HTTPS-slotje en keurmerk-icoon volstaan als leverancierscontrole",
+              "shouldEnable": false
+            }
+          ],
+          "decisions": [
+            {
+              "id": "activate-b2b-policy",
+              "label": "Leverancier afwijzen & betaalbeheersingsprotocol vaststellen",
+              "isSafe": true,
+              "feedbackTitle": "Sterk ontworpen betaalbeheersing!",
+              "feedback": "Alleen harde procesmaatregelen (4-ogen, out-of-band terugbellen, remote-access blokkade en verificatiecodes) beschermen tegen georganiseerde AI-fraude."
+            },
+            {
+              "id": "approve-b2b-shop",
+              "label": "€8.750 direct overmaken omdat de site een HTTPS-slotje en nul spelfouten heeft",
+              "isSafe": false,
+              "feedbackTitle": "Fout! Trap niet in schijnveiligheden.",
+              "feedback": "Spelfouten-check (NCSC) en HTTPS-slotjes zijn geen betrouwbare fraudecontroles meer."
+            }
+          ],
+          "completionFeedback": {
+            "title": "Organisatorische betaalbeheersing compleet!",
+            "explanation": "Spelfouten en HTTPS-slotjes zijn achterhaalde schijnveiligheden. Met het 4-ogenprincipe, out-of-band terugbellen, verbod op externe AnyDesk/TeamViewer/LogMeIn en verificatiecodes weer je georganiseerde fraude."
+          }
+        }
+      ]
+    }
+  }
+}

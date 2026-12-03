@@ -1,0 +1,32 @@
+# Teamwork & agent metadata (MUST NEVER be committed)
+.agents/
+
+# Python caches & test artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / JS dependencies
+node_modules/
+
+# Playwright / local test run outputs
+test-results/
+playwright-report/
+
+# Temporary & swap files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

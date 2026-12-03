@@ -1,0 +1,1022 @@
+{
+  "week": 2,
+  "slug": "accounts",
+  "title": "Week 2: Accounts, Wachtwoorden, 2FA & KopieID",
+  "shortTitle": "Accounts, 2FA & KopieID",
+  "themeRule": "Deel nooit je bankgegevens, identiteitsbewijs, wachtwoorden of inlogcodes.",
+  "levels": {
+    "1": {
+      "level": 1,
+      "levelName": "MBO Niveau 1 (Entree)",
+      "taalniveau": "1F / A2-B1",
+      "gameTitle": "Wachtwoord-Kluis & School-PC Veilig",
+      "subtitle": "Maak een sterke wachtwoordzin. Zet 2FA aan. Bescherm je ID-kaart.",
+      "introHtml": "<p>Hackers raden makkelijke wachtwoorden heel snel. Gebruik daarom een lange wachtwoordzin.</p><p>Zet 2FA aan als extra slot op je account. Log uit op een schoolcomputer.</p><p>Maak je een kopie van je ID? Scherm je BSN af met KopieID.</p>",
+      "leerdoelen": [
+        "Herkennen: je ziet wanneer een wachtwoord te makkelijk is.",
+        "Voorkomen: je maakt een sterke zin en zet 2FA aan.",
+        "Handelen: je vergrendelt je schoolcomputer en beschermt je BSN."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Oriëntatie-A",
+        "digComp": [
+          "CS4.1.04",
+          "CS4.2.01"
+        ],
+        "sbb": "Voorbereiding K0022 Digitale vaardigheden basis",
+        "burgerschap": "Politiek-juridisch & Sociaal-maatschappelijk"
+      },
+      "incidentIds": [
+        "hof-van-twente-2020"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": true,
+        "readAloud": true,
+        "maxHints": 99,
+        "maxSentenceWords": 12
+      },
+      "tasks": [
+        {
+          "id": "w2-n1-password-lab",
+          "type": "password_lab",
+          "stepLabel": "1. Wachtwoord-Lab",
+          "title": "Bouw een sterke wachtwoordzin",
+          "instruction": "Test eerst Welkom2020 op het scherm. Klik daarna op 3 of meer losse woorden.",
+          "ncscWarning": "Typ nooit je echte wachtwoord. Gebruik alleen oefenwoorden in dit lab.",
+          "minChars": 18,
+          "minWords": 3,
+          "presets": [
+            {
+              "label": "Test Welkom2020",
+              "value": "Welkom2020",
+              "note": "Dit wachtwoord ging mis bij Hof van Twente."
+            },
+            {
+              "label": "Test Sanne2007",
+              "value": "Sanne2007",
+              "note": "Naam en geboortejaar zijn heel makkelijk te raden."
+            }
+          ],
+          "wordTiles": [
+            { "word": "Koffie" },
+            { "word": "Fietsbel" },
+            { "word": "Trommel" },
+            { "word": "Regenjas" },
+            { "word": "Kompas" },
+            { "word": "Maanlicht" },
+            { "word": "Vuurtoren" },
+            { "word": "Schildpad" },
+            { "word": "Ankers" }
+          ],
+          "hints": [
+            "Klik op 3 losse woorden zoals Koffie, Fietsbel en Maanlicht.",
+            "Maak de zin minstens 18 tekens lang. Klik op Controleer."
+          ],
+          "successTitle": "Sterke wachtwoordzin vergrendeld!",
+          "successExplanation": "Goed gedaan. Een lange zin met losse woorden is bijna niet te kraken.",
+          "ruleRef": "Basisregel 5: Deel nooit je wachtwoorden."
+        },
+        {
+          "id": "w2-n1-mfa-defense",
+          "type": "mfa_defense",
+          "stepLabel": "2. 2FA-Slot",
+          "title": "Zet 2FA aan en stop valse meldingen",
+          "instruction": "2FA is een extra slot op je account. Kies twee verschillende soorten sleutels.",
+          "phoneSubtitle": "Extra slot (2FA)",
+          "pairingCode": "482917",
+          "factors": [
+            {
+              "id": "pw",
+              "label": "Wachtwoordzin",
+              "category": "weet",
+              "detail": "Iets wat je weet."
+            },
+            {
+              "id": "pin",
+              "label": "Pincode",
+              "category": "weet",
+              "detail": "Ook iets wat je weet."
+            },
+            {
+              "id": "app",
+              "label": "Authenticator-app op telefoon",
+              "category": "hebt",
+              "detail": "Iets wat je hebt."
+            },
+            {
+              "id": "finger",
+              "label": "Vingerafdruk op telefoon",
+              "category": "bent",
+              "detail": "Iets wat je bent."
+            }
+          ],
+          "prompts": [
+            {
+              "id": "n1-mfa-1",
+              "app": "ROCvA Canvas",
+              "time": "Nu (10:15)",
+              "location": "Amsterdam (jouw lokaal)",
+              "device": "Jouw school-laptop",
+              "trigger": "Jij logde net zelf in.",
+              "message": "Wil jij nu inloggen op ROCvA Canvas?",
+              "inspectItems": [
+                { "key": "loc", "label": "Check plaats", "detail": "Amsterdam. Dat is jouw eigen school." },
+                { "key": "who", "label": "Check wie inlogt", "detail": "Jij typte net zelf je wachtwoord in." }
+              ],
+              "correctAction": "approve",
+              "okFeedback": "Goed zo. Jij logde zelf in op school. Dan mag je goedkeuren.",
+              "wrongFeedback": "Kijk goed. Jij logde net zelf in op school. Deze melding is echt."
+            },
+            {
+              "id": "n1-mfa-2",
+              "app": "Nep-Helpdesk Belletje",
+              "time": "22:40",
+              "location": "Onbekend nummer",
+              "device": "Telefoonoproep",
+              "trigger": "Jij bent niet aan het inloggen.",
+              "message": "Geef snel jouw 6-cijferige inlogcode voor je account!",
+              "inspectItems": [
+                { "key": "loc", "label": "Check wie belt", "detail": "Onbekend nummer. Een echte helpdesk vraagt nooit jouw code." },
+                { "key": "who", "label": "Check wat ze vragen", "detail": "Ze vragen spoed en jouw geheime 2FA-code." }
+              ],
+              "correctAction": "hangup",
+              "okFeedback": "Slim gehandeld. Geef nooit een inlogcode door via telefoon of app.",
+              "wrongFeedback": "Fout. Geef nooit een 2FA-code door. Hang direct op."
+            }
+          ],
+          "hints": [
+            "Kies Wachtwoordzin (weet) samen met Authenticator-app (hebt) of Vingerafdruk (bent).",
+            "Klik eerst op Check plaats of Check wie belt. Kies daarna de veilige knop."
+          ],
+          "successTitle": "2FA-slot werkt veilig!",
+          "successExplanation": "Super. Met 2FA en nooit codes delen blijft jouw account goed dicht.",
+          "ruleRef": "Basisregel 5: Deel nooit je inlogcodes."
+        },
+        {
+          "id": "w2-n1-pc-hygiene",
+          "type": "pc_hygiene",
+          "stepLabel": "3. School-PC uitloggen",
+          "title": "Maak de schoolcomputer pauzeklaar",
+          "instruction": "Je gaat lunchen. Klik op de 3 rode punten. Los ze op.",
+          "sceneLabel": "Gedeelde schoolcomputer op bureau bij ROCvA Westpoort",
+          "clockTime": "12:15",
+          "hazards": [
+            {
+              "id": "browser-save",
+              "label": "Browser-melding: Wachtwoord opslaan?",
+              "x": 420,
+              "y": 68,
+              "w": 268,
+              "h": 104,
+              "statusTitle": "Browser vraagt om wachtwoord op te slaan",
+              "safeActionLabel": "Nooit opslaan op schoolcomputer",
+              "safeFeedback": "Goed zo. Sla op een gedeelde computer nooit wachtwoorden op.",
+              "trapActionLabel": "Ja, wachtwoord opslaan",
+              "trapFeedback": "Onveilig. De volgende student kan dan direct in jouw account."
+            },
+            {
+              "id": "active-session",
+              "label": "Open Canvas en Schoolmail",
+              "x": 96,
+              "y": 108,
+              "w": 308,
+              "h": 156,
+              "statusTitle": "Canvas en e-mail staan nog open",
+              "safeActionLabel": "Netjes uitloggen bij alle accounts",
+              "safeFeedback": "Prima. Nu kan niemand meer in jouw mail of Canvas.",
+              "trapActionLabel": "Alleen het tabblad dichtklikken",
+              "trapFeedback": "Let op. Een tabblad sluiten logt je vaak niet echt uit."
+            },
+            {
+              "id": "screen-lock",
+              "label": "Scherm vergrendelen (Win + L)",
+              "x": 96,
+              "y": 276,
+              "w": 592,
+              "h": 74,
+              "statusTitle": "Het scherm staat nog open voor de pauze",
+              "safeActionLabel": "Scherm op slot zetten (Win + L)",
+              "safeFeedback": "Keurig. Met Windows-toets plus L gaat je scherm meteen op slot.",
+              "trapActionLabel": "Scherm open laten voor 5 minuten",
+              "trapFeedback": "Niet veilig. In vijf minuten kan iemand al iets versturen."
+            }
+          ],
+          "hints": [
+            "Klik op de rode vlakken links. Of kies een stap rechts.",
+            "Sla geen wachtwoord op. Log echt uit. Zet het scherm op slot."
+          ],
+          "successTitle": "Schoolcomputer is helemaal veilig!",
+          "successExplanation": "Top gedaan. Jij bent uitgelogd en het scherm zit op slot.",
+          "ruleRef": "HALT School-PC regel: altijd uitloggen en vergrendelen."
+        },
+        {
+          "id": "w2-n1-kopieid",
+          "type": "kopieid",
+          "stepLabel": "4. KopieID & BSN",
+          "title": "Bescherm je ID met KopieID",
+          "instruction": "Je sportschool vraagt een kopie van je ID. Scherm BSN, documentnummer en onderste strook af.",
+          "scenarioContext": "Je BSN is een geheim nummer op je ID. Laat alleen je naam zichtbaar. Zet ook een watermerk op de kopie.",
+          "card": {
+            "holderName": "DE VRIES",
+            "firstNames": "Samira",
+            "birthDate": "14 MRT 2007",
+            "nationality": "Nederlandse",
+            "docNumber": "SPECI2026",
+            "bsn": "9999 00 123",
+            "validUntil": "14 MRT 2036"
+          },
+          "requiredRedact": ["bsn", "docNumber", "mrz"],
+          "mustKeepVisible": ["holderName"],
+          "defaultDate": "02-12-2026",
+          "watermarkPresets": [
+            { "label": "Geen watermerk", "purpose": "", "date": "", "safe": false },
+            { "label": "Mijn ID", "purpose": "Mijn ID", "date": "", "safe": false },
+            { "label": "Sportschool — 02-12-2026", "purpose": "Kopie Sportschool", "date": "02-12-2026", "safe": true }
+          ],
+          "hints": [
+            "Klik op de kaart op BSN, Documentnummer en de onderste MRZ-strook.",
+            "Kies het watermerk met Sportschool en de datum. Laat je naam zichtbaar."
+          ],
+          "successTitle": "Veilige KopieID is klaar!",
+          "successExplanation": "Geweldig. Je BSN is zwart gemaakt en het watermerk staat erop.",
+          "ruleRef": "Basisregel 5 & KopieID-app van de Rijksoverheid."
+        }
+      ]
+    },
+    "2": {
+      "level": 2,
+      "levelName": "MBO Niveau 2 (Basisberoeps)",
+      "taalniveau": "2F basis",
+      "gameTitle": "Kraak-Lab, 2FA & KopieID-Werkbank",
+      "subtitle": "Doorbreek wachtwoordhergebruik met een wachtwoordmanager, stop 2FA-code-scams, beveilig je stage-Chromebook en scherm je ID af met KopieID.",
+      "introHtml": "<p>Een kort of hergebruikt wachtwoord zoals <code>Welkom2020</code> wordt door aanvallers binnen seconden gekraakt. Door datalekken en <em>credential stuffing</em> zijn hergebruikte wachtwoorden extra gevaarlijk.</p><p>In deze praktijkgame test je wachtwoorden in het lokale kraak-lab, koppel je echte 2FA-factoren (<em>weet / hebt / bent</em>), blokkeer je neppe code-verzoeken en maak je een afgeschermde KopieID met BSN-masker en watermerk.</p>",
+      "leerdoelen": [
+        "Herkennen: zwakke/hergebruikte wachtwoorden, 2FA-codescams en risico's van ID uitlenen herkennen.",
+        "Voorkomen: een sterke wachtwoordzin (≥24 tekens) en unieke wachtwoorden in een wachtwoordmanager gebruiken en 2FA veilig koppelen.",
+        "Handelen: je stage-pc opschonen, een veilige KopieID met BSN-afscherming en watermerk maken en weten wanneer je CMI of Politie meldt."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau A",
+        "digComp": [
+          "CS4.1.04",
+          "CS4.2.01",
+          "CS4.2.08"
+        ],
+        "sbb": "K0022 Digitale vaardigheden basis",
+        "burgerschap": "Politiek-juridisch & Sociaal-maatschappelijk"
+      },
+      "incidentIds": [
+        "hof-van-twente-2020",
+        "ggd-coronit-2021"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": true,
+        "readAloud": false,
+        "maxHints": 2
+      },
+      "tasks": [
+        {
+          "id": "w2-n2-password-lab",
+          "type": "password_lab",
+          "stepLabel": "1. Kraak-Lab & Kluis",
+          "title": "Kraak-Lab & Wachtwoordmanager (stop hergebruik)",
+          "instruction": "Test eerst hoe snel Welkom2020 kraakt. Bouw daarna een wachtwoordzin van minstens 24 tekens (4 losse woorden, vermijd valkuil-tegels) én maak alle 3 accounts uniek in de wachtwoordmanager.",
+          "ncscWarning": "NCSC-veiligheidsregel: typ NOOIT je echte wachtwoord in onbekende online sterkte-checkers. Dit kraak-lab draait 100% lokaal met oefenwoorden.",
+          "minChars": 24,
+          "minWords": 4,
+          "presets": [
+            {
+              "label": "Welkom2020 (Hof van Twente)",
+              "value": "Welkom2020",
+              "note": "Gelekt beheerderswachtwoord — in < 1 seconde gekraakt."
+            },
+            {
+              "label": "Stage2026!",
+              "value": "Stage2026!",
+              "note": "Woord + jaartal + uitroepteken staat bovenaan woordenboeklijsten."
+            }
+          ],
+          "wordTiles": [
+            { "word": "Koffie" },
+            { "word": "Fietsbel" },
+            { "word": "Trommel" },
+            { "word": "Regenjas" },
+            { "word": "Kompas" },
+            { "word": "Spijker" },
+            { "word": "Maanlicht" },
+            { "word": "Vuurtoren" },
+            { "word": "Schildpad" },
+            { "word": "Welkom2020", "trap": true, "trapReason": "Gelekt wachtwoord van Hof van Twente (2020)!" },
+            { "word": "Geboortejaar2007", "trap": true, "trapReason": "Persoonlijk geboortejaar is direct te raden uit profielen." }
+          ],
+          "reuseAccounts": [
+            { "id": "canvas", "name": "School / Canvas", "oldPw": "Welkom2020 (HERGEBRUIKT)", "newPw": "krijt-kompas-wolk-schuur-41!" },
+            { "id": "insta", "name": "Instagram", "oldPw": "Welkom2020 (HERGEBRUIKT)", "newPw": "tulp-anker-bakkie-schip-73!" },
+            { "id": "bank", "name": "Bank-app", "oldPw": "Welkom2020 (HERGEBRUIKT)", "newPw": "storm-gitaar-klok-spoor-92!" }
+          ],
+          "hints": [
+            "Kies 4 losse woorden zonder valkuil-tegels (zoals Koffie, Fietsbel, Maanlicht, Vuurtoren) zodat je ≥24 tekens haalt.",
+            "Klik bij alle 3 accounts onderaan op 'Maak uniek in wachtwoordmanager' (zoals KeePass of 1Password) tegen credential stuffing."
+          ],
+          "successTitle": "Wachtwoordzin & wachtwoordkluis op orde!",
+          "successExplanation": "Sterk werk! Met een lange wachtwoordzin én een uniek wachtwoord per account voorkom je dat één datalek via credential stuffing al je andere accounts opent.",
+          "ruleRef": "NCSC wachtwoordrichtlijn & Checkjehack.nl"
+        },
+        {
+          "id": "w2-n2-mfa-defense",
+          "type": "mfa_defense",
+          "stepLabel": "2. 2FA & Code-Scam",
+          "title": "Koppel 2FA (Weet / Hebt / Bent) & blokkeer code-scams",
+          "instruction": "Combineer eerst twee verschillende soorten authenticatiefactoren en bevestig de 6-cijferige code. Beoordeel daarna 3 inkomende inlog- en oproepmeldingen.",
+          "phoneSubtitle": "2FA Authenticator • Basisberoeps",
+          "pairingCode": "482917",
+          "factors": [
+            { "id": "pw", "label": "Wachtwoordzin", "category": "weet", "detail": "Factor: iets wat je WEET." },
+            { "id": "pin", "label": "Pincode (4 cijfers)", "category": "weet", "detail": "Factor: ook iets wat je WEET (let op!)." },
+            { "id": "app", "label": "Authenticator-app (telefoon)", "category": "hebt", "detail": "Factor: iets wat je HEBT." },
+            { "id": "passkey", "label": "FIDO2-sleutel / Passkey", "category": "hebt", "detail": "Factor: iets wat je HEBT (phishing-bestendig)." },
+            { "id": "bio", "label": "Vingerafdruk / FaceID", "category": "bent", "detail": "Factor: iets wat je BENT." }
+          ],
+          "prompts": [
+            {
+              "id": "n2-mfa-1",
+              "app": "ROCvA Stage-Portaal",
+              "time": "14:10 (zojuist)",
+              "location": "Amsterdam-Westpoort (NL)",
+              "device": "Stage-Chromebook (ChromeOS)",
+              "trigger": "Eigen inlogpoging tijdens stage",
+              "message": "Goedkeuringsverzoek voor jouw eigen login op het stage-portaal.",
+              "inspectItems": [
+                { "key": "loc", "label": "Inspecteer locatie & IP", "detail": "Amsterdam-Westpoort (NL) — komt overeen met jouw stageplek." },
+                { "key": "dev", "label": "Inspecteer apparaat", "detail": "Stage-Chromebook waar jij net op inlogde." }
+              ],
+              "correctAction": "approve",
+              "okFeedback": "Correct! Locatie, tijdstip en apparaat kloppen met jouw eigen inlogactie.",
+              "wrongFeedback": "Kijk naar de inspectiegegevens: dit is jouw eigen inlogactie in Amsterdam op je stage-Chromebook."
+            },
+            {
+              "id": "n2-mfa-2",
+              "app": "Microsoft 365 Account",
+              "time": "02:14 vannacht",
+              "location": "Boekarest (Roemenië) — IP 89.33.14.9",
+              "device": "Onbekende Windows-pc",
+              "trigger": "Geen eigen inlogactie",
+              "message": "Iemand probeert in te loggen op jouw schoolmail vanaf een onbekende pc.",
+              "inspectItems": [
+                { "key": "loc", "label": "Inspecteer locatie & IP", "detail": "Boekarest (Roemenië) om 02:14 — jij bent in Nederland." },
+                { "key": "dev", "label": "Inspecteer apparaat", "detail": "Onbekende Windows-pc die jij niet bezit." }
+              ],
+              "correctAction": "block",
+              "okFeedback": "Uitstekend geblokkeerd! Omdat iemand jouw wachtwoord kennelijk kent, moet je daarna direct je wachtwoord wijzigen.",
+              "wrongFeedback": "Gevaarlijk! Keur nooit een onverwachte buitenlandse inlogmelding goed. Weiger en blokkeer direct."
+            },
+            {
+              "id": "n2-mfa-3",
+              "app": "WhatsApp-oproep — 'ICT-Servicedesk'",
+              "time": "15:42",
+              "location": "Onbekend 06-nummer",
+              "device": "Inkomende spraakoproep (onbekend nr)",
+              "trigger": "Beller vraagt telefonisch om je 6-cijferige 2FA-code",
+              "message": "\"Hoi, je spreekt met ICT-Servicedesk! Wegens een storing moet je nu snel je 6-cijferige inlogcode voorlezen, anders wordt je account gewist.\"",
+              "inspectItems": [
+                { "key": "loc", "label": "Inspecteer beller", "detail": "Onbekend 06-nummer; de echte ICT-servicedesk belt NOOIT via WhatsApp om 2FA-codes op te vragen." },
+                { "key": "dev", "label": "Inspecteer rode vlaggen", "detail": "Rode vlag 1 (spoed/dreiging) + Rode vlag 2 (vraag om inlogcode)." }
+              ],
+              "correctAction": "hangup",
+              "okFeedback": "Precies goed! Hang direct op en deel nooit een 2FA-code via telefoon, WhatsApp of sms — ook niet als iemand zich voordoet als ICT of bank.",
+              "wrongFeedback": "Hang direct op! Een 2FA-code is strikt persoonlijk. Zodra je die voorleest of deelt aan de telefoon, neemt de oplichter je account over."
+            }
+          ],
+          "hints": [
+            "Twee keer 'weet' (wachtwoord + pincode) is géén 2FA. Combineer verschillende categorieën.",
+            "Inspecteer altijd eerst locatie, apparaat en afzender voordat je goedkeurt of weigert."
+          ],
+          "successTitle": "2FA correct ingericht & code-scams gestopt!",
+          "successExplanation": "Goed gehandeld! Door twee verschillende factoren te koppelen en nooit inlogcodes te delen, blijft je account veilig tegen gestolen wachtwoorden en social engineering.",
+          "ruleRef": "Basisregel 5 & DTC 2FA-factsheet (weet / hebt / bent)"
+        },
+        {
+          "id": "w2-n2-pc-hygiene",
+          "type": "pc_hygiene",
+          "stepLabel": "3. Stage-Chromebook",
+          "title": "Beveilig de gedeelde stage-Chromebook",
+          "instruction": "Je loopt even weg van de gedeelde stagebalie. Inspecteer alle 4 risico's op het bureau (inclusief de gele post-it op de monitor!) en los ze veilig op.",
+          "sceneLabel": "Gedeelde stage-Chromebook op baliebureau met gele wachtwoord-post-it",
+          "clockTime": "12:30",
+          "hazards": [
+            {
+              "id": "browser-save",
+              "label": "Browser-popup: Wachtwoord opslaan?",
+              "x": 420,
+              "y": 68,
+              "w": 268,
+              "h": 104,
+              "statusTitle": "Chrome vraagt: wachtwoord opslaan voor stageportaal?",
+              "safeActionLabel": "Nooit opslaan in gedeelde browser",
+              "safeFeedback": "Juist! Op een gedeelde Chromebook slaat een browser wachtwoorden anders op voor de volgende gebruiker.",
+              "trapActionLabel": "Opslaan zodat ik morgen sneller inlog",
+              "trapFeedback": "Onveilig! Iedereen die deze stage-Chromebook gebruikt kan dan zonder wachtwoord inloggen."
+            },
+            {
+              "id": "active-session",
+              "label": "Open webmail & klantsysteem",
+              "x": 96,
+              "y": 108,
+              "w": 308,
+              "h": 156,
+              "statusTitle": "Webmail en stageportaal hebben actieve sessies",
+              "safeActionLabel": "Uitloggen bij alle webapps",
+              "safeFeedback": "Top! Alle sessiecookies zijn afgesloten; collega's of klanten kunnen niet meelezen.",
+              "trapActionLabel": "Alleen het browsertabblad sluiten",
+              "trapFeedback": "Fout! Alleen een tabblad sluiten beëindigt je inlogsessie meestal niet."
+            },
+            {
+              "id": "sticky-note",
+              "label": "Gele post-it op monitorrand (Stage2026!)",
+              "x": 684,
+              "y": 172,
+              "w": 100,
+              "h": 96,
+              "statusTitle": "Gele post-it met 'Stage2026!' op de rand van het scherm",
+              "safeActionLabel": "Post-it verwijderen & versnipperen",
+              "safeFeedback": "Sterk! Plak nooit wachtwoorden op je monitor — gebruik een beveiligde wachtwoordmanager.",
+              "trapActionLabel": "Laten hangen voor de volgende stagiair",
+              "trapFeedback": "Gevaarlijk! Bezoekers en voorbijgangers kunnen het wachtwoord letterlijk fotograferen."
+            },
+            {
+              "id": "screen-lock",
+              "label": "Scherm vergrendelen (Win + L)",
+              "x": 96,
+              "y": 276,
+              "w": 592,
+              "h": 74,
+              "statusTitle": "Werkstation staat nog ontgrendeld tijdens pauze",
+              "safeActionLabel": "Direct vergrendelen (Win + L)",
+              "safeFeedback": "Goed gewerkt! Ook bij een korte pauze altijd direct het scherm vergrendelen.",
+              "trapActionLabel": "Open laten staan, ik ben zo terug",
+              "trapFeedback": "Risicovol! Ook in 2 minuten kan iemand klantgegevens inzien of mail versturen op jouw naam."
+            }
+          ],
+          "hints": [
+            "Vergeet de gele post-it aan de rechterrand van de monitor niet!",
+            "Log altijd echt uit (niet alleen tabblad sluiten) en vergrendel het scherm met Win + L."
+          ],
+          "successTitle": "Stage-Chromebook volledig beveiligd!",
+          "successExplanation": "Uitstekend! Zonder opgeslagen browserwachtwoorden, zonder post-it en met uitgelogde sessies + vergrendeld scherm voorkom je accountmisbruik op stage.",
+          "ruleRef": "HALT School-/stage-pc hygiëne & clean desk"
+        },
+        {
+          "id": "w2-n2-kopieid",
+          "type": "kopieid",
+          "stepLabel": "4. KopieID & HALT",
+          "title": "KopieID-Werkbank & Nee tegen ID uitlenen",
+          "instruction": "Een scooterverhuurder vraagt een ID-kopie. Scherm BSN, documentnummer en MRZ-strook af, typ een eigen doel + datum als watermerk op de kaart én reageer op het DM-verzoek van een klasgenoot.",
+          "scenarioContext": "Laat je naam zichtbaar zodat de verhuurder je identiteit kan controleren, maar bescherm gevoelige nummers met KopieID.",
+          "card": {
+            "holderName": "BAKKER",
+            "firstNames": "Youssef",
+            "birthDate": "08 NOV 2006",
+            "nationality": "Nederlandse",
+            "docNumber": "SPECI2026",
+            "bsn": "9999 00 456",
+            "validUntil": "08 NOV 2036"
+          },
+          "requiredRedact": ["bsn", "docNumber", "mrz"],
+          "mustKeepVisible": ["holderName"],
+          "defaultDate": "02-12-2026",
+          "watermarkExample": "Scooterverhuur Westpoort",
+          "extraCheck": {
+            "kind": "id_loan",
+            "title": "Extra DM van klasgenoot:",
+            "message": "\"Yo, mag ik zaterdag even jouw echte ID-kaart lenen? We lijken op elkaar en ik ben de mijne kwijt!\"",
+            "refuseLabel": "Weigeren — nooit je ID uitlenen (HALT / RPS)",
+            "lendLabel": "Even uitlenen aan goede vriend",
+            "okFeedback": "Juist! Je ID uitlenen (ook aan vrienden of familie) is strafbaar: Halt-straf, boete én opname in het Register paspoortsignaleringen (RPS)!",
+            "wrongFeedback": "NOOIT doen! ID uitlenen is strafbaar. Je riskeert een Halt-interventie, boete en het Register paspoortsignaleringen (RPS): jarenlang geen nieuw paspoort en niet buiten Europa reizen."
+          },
+          "hints": [
+            "Klik op de ID-kaart op BSN, Documentnummer en MRZ onderaan. Vul daarna zowel Doel als Datum in voor het watermerk.",
+            "Weiger altijd het verzoek om je echte ID-kaart uit te lenen (ook aan vrienden!)."
+          ],
+          "successTitle": "Veilige KopieID gemaakt & ID-uitlenen geweigerd!",
+          "successExplanation": "Keurig! Met afgeschermd BSN/documentnummer/MRZ, een doel+datum watermerk (zoals in de KopieID-app) en het weigeren van ID-uitlenen voorkom je identiteitsfraude en RPS-signalering. Bij misbruik meld je bij CMI (088-900 1000) en Politie (0900-8844).",
+          "ruleRef": "Basisregel 5, KopieID-app, HALT (RPS) & CMI 088-900 1000"
+        }
+      ]
+    },
+    "3": {
+      "level": 3,
+      "levelName": "MBO Niveau 3 (Vakopleiding)",
+      "taalniveau": "2F beroepsgericht (BPV)",
+      "gameTitle": "Account-Herstel, 2FA & KopieID BPV",
+      "subtitle": "Ontmasker citaat-valkuilen in wachtwoorden, stop MFA-fatigue push-bombing, herstel een gekaapt BPV-account (sessies, doorstuurregels & checkjehack.nl) en pas KopieID + CMI toe.",
+      "introHtml": "<p>Op je BPV-stage kan één gecompromitteerd account een hele organisatie raken — zoals bij het <strong>Politie Nederland M365-datalek (2024)</strong>. Aanvallers testen korte complexe wachtwoorden én bekende citaten, en gebruiken <em>MFA-fatigue</em> (push-bombing) om je toch op 'Goedkeuren' te laten klikken.</p><p>In deze praktijkgame bouw je een ≥30-tekens NCSC-wachtwoordzin, stop je push-bombing met Passkeys, ruim je een gekaapt account op via <code>checkjehack.nl</code> (onbekende sessies intrekken en kwaadaardige doorstuurregels verwijderen) en lever je een veilige BPV-KopieID aan.</p>",
+      "leerdoelen": [
+        "Herkennen: korte complexiteit, bekende citaat-valkuilen, MFA push-bombing, vreemde actieve sessies en kwaadaardige e-maildoorstuurregels signaleren.",
+        "Voorkomen: een ≥30-tekens wachtwoordzin bouwen, overstappen op Number-Matching/Passkeys (FIDO2) en pasfoto + BSN/docnr/MRZ afschermen via KopieID.",
+        "Handelen: een gekaapt account systematisch herstellen (checkjehack.nl, sessies, doorstuurregels, herstelmail) en ID-misbruik melden bij CMI (088-900 1000) en Politie (0900-8844)."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau B",
+        "digComp": [
+          "CS4.1.04",
+          "CS4.1.08",
+          "CS4.2.07",
+          "CS4.2.08",
+          "CS4.2.09"
+        ],
+        "sbb": "K0022 basis / K0023 gevorderd",
+        "burgerschap": "Politiek-juridisch & Sociaal-maatschappelijk"
+      },
+      "incidentIds": [
+        "hof-van-twente-2020",
+        "ggd-coronit-2021",
+        "politie-m365-2024"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": false,
+        "readAloud": false,
+        "maxHints": 0
+      },
+      "tasks": [
+        {
+          "id": "w2-n3-password-lab",
+          "type": "password_lab",
+          "stepLabel": "1. Kraak-Lab (30t)",
+          "title": "Lengte verslaat complexiteit & vermijd citaat-valkuilen",
+          "instruction": "Vergelijk eerst kort-complex (P@s1!w0rd) en een bekend citaat met een echte NCSC-wachtwoordzin van minstens 30 tekens uit 4+ ongerelateerde woorden (zonder valkuil-tegels).",
+          "ncscWarning": "NCSC-waarschuwing: voer NOOIT echte privé- of BPV-wachtwoorden in op online sterkte-checkers. Deze simulator werkt 100% lokaal.",
+          "minChars": 30,
+          "minWords": 4,
+          "presets": [
+            {
+              "label": "P@s1!w0rd (kort + tekens)",
+              "value": "P@s1!w0rd",
+              "note": "Korte 'l33tspeak'-complexiteit wordt door GPU-regels binnen seconden gekraakt."
+            },
+            {
+              "label": "Welkom2020 (Hof van Twente)",
+              "value": "Welkom2020",
+              "note": "Leidde in 2020 tot >€4 mln schade en ~2 jaar heropbouw."
+            },
+            {
+              "label": "LangZalZeLeven (citaat)",
+              "value": "LangZalZeLeven",
+              "note": "Bekende lied- en boekcitaten staan in aanvalslijsten!"
+            }
+          ],
+          "wordTiles": [
+            { "word": "Kompasnaald" },
+            { "word": "Vuurtoren" },
+            { "word": "Trommel" },
+            { "word": "Regenjas" },
+            { "word": "Schildpad" },
+            { "word": "Maanlicht" },
+            { "word": "Fietsbel" },
+            { "word": "Spijker" },
+            { "word": "Koffiepot" },
+            { "word": "LangZalZeLeven", "trap": true, "trapReason": "Bekend liedcitaat — staat in veel kraakwoordenboeken!" },
+            { "word": "Welkom2020", "trap": true, "trapReason": "Gelekt beheerderswachtwoord uit Hof van Twente (2020)!" }
+          ],
+          "hints": [],
+          "successTitle": "NCSC-wachtwoordzin (≥30 tekens) gevalideerd!",
+          "successExplanation": "Uitstekend! Je ziet op het kraak-canvas dat een lange wachtwoordzin van ≥30 tekens uit losse woorden exponentieel sterker is dan een kort complex wachtwoord of een bekend citaat.",
+          "ruleRef": "NCSC FS-2015-02: lengte verslaat korte complexiteit"
+        },
+        {
+          "id": "w2-n3-mfa-defense",
+          "type": "mfa_defense",
+          "stepLabel": "2. MFA-Fatigue & Passkey",
+          "title": "Stop MFA Push-Bombing & upgrade naar Passkey",
+          "instruction": "Koppel eerst twee verschillende factoren (bevestig de 6-cijfercode). Handel daarna 3 BPV-authenticatieverzoeken af (inclusief MFA-fatigue om 23:40) en upgrade de beveiliging naar Number-Matching/Passkey.",
+          "phoneSubtitle": "BPV Authenticator • MFA-Fatigue Defense",
+          "pairingCode": "482917",
+          "factors": [
+            { "id": "pw", "label": "Unieke wachtwoordzin (30t)", "category": "weet", "detail": "Factor: iets wat je WEET." },
+            { "id": "pin", "label": "Herstelpincode", "category": "weet", "detail": "Factor: ook iets wat je WEET (geen 2e factor!)." },
+            { "id": "passkey", "label": "FIDO2-Passkey / Hardware Key", "category": "hebt", "detail": "Factor: iets wat je HEBT (phishing-bestendig)." },
+            { "id": "app", "label": "Authenticator-app (TOTP)", "category": "hebt", "detail": "Factor: iets wat je HEBT." },
+            { "id": "bio", "label": "Biometrie (FaceID / vingerafdruk)", "category": "bent", "detail": "Factor: iets wat je BENT." }
+          ],
+          "prompts": [
+            {
+              "id": "n3-mfa-1",
+              "app": "BPV Microsoft 365",
+              "time": "09:05 (nu)",
+              "location": "Amsterdam-Westpoort (NL)",
+              "device": "Stage-laptop (Windows 11 — vertrouwd)",
+              "trigger": "Eigen login voor BPV-ochtendoverleg",
+              "message": "Inlogverzoek Microsoft 365 met number-matching code op jouw eigen werkplek.",
+              "inspectItems": [
+                { "key": "loc", "label": "Inspecteer locatie & netwerk", "detail": "Bedrijfsnetwerk Amsterdam-Westpoort — exact jouw huidige locatie." },
+                { "key": "dev", "label": "Inspecteer apparaat", "detail": "Vertrouwde stage-laptop waar jij net inlogde." }
+              ],
+              "correctAction": "approve",
+              "okFeedback": "Correct goedgekeurd: eigen apparaat, eigen locatie en direct op jouw eigen aanvraag.",
+              "wrongFeedback": "Let op: inspectie bevestigt dat dit jouw eigen BPV-login in Amsterdam is."
+            },
+            {
+              "id": "n3-mfa-2",
+              "app": "BPV VPN — PUSH-BOMBING!",
+              "time": "23:40 (4 meldingen in 60 sec)",
+              "location": "Warschau (PL) — IP 185.107.56.14",
+              "device": "Onbekende Linux-client",
+              "trigger": "MFA-Fatigue: aanvaller spamt push-meldingen",
+              "urgentBanner": "4/4 MELDINGEN IN 1 MINUUT — MFA PUSH-BOMBING!",
+              "message": "Vierde push-melding op rij terwijl je slaapt! De aanvaller hoopt dat je uit irritatie op Goedkeuren tikt.",
+              "inspectItems": [
+                { "key": "loc", "label": "Inspecteer aanvalspatroon", "detail": "4 herhaalde push-meldingen om 23:40 vanaf buitenlands IP (MFA-fatigue)." },
+                { "key": "dev", "label": "Inspecteer implicatie", "detail": "Jouw wachtwoord is al gelekt! Goedkeuren geeft volledige toegang." }
+              ],
+              "correctAction": "block",
+              "okFeedback": "Briljant geweigerd! MFA-fatigue misbruikt vermoeidheid. Blokkeer altijd en vervang direct je wachtwoord.",
+              "wrongFeedback": "Fout! Bij MFA push-bombing heeft de aanvaller je wachtwoord al. Goedkeuren betekent directe accountovername."
+            },
+            {
+              "id": "n3-mfa-3",
+              "app": "Telefoon — 'Microsoft Support'",
+              "time": "23:43",
+              "location": "Gespooft NL-nummer",
+              "device": "Inkomende spraakoproep",
+              "trigger": "Beller vraagt naar je 6-cijferige TOTP-code",
+              "message": "\"We zien vreemde logins op uw BPV-account. Lees uw 6-cijferige code voor zodat wij de hacker blokkeren!\"",
+              "inspectItems": [
+                { "key": "loc", "label": "Inspecteer werkwijze", "detail": "Klassieke opvolgscam na push-bombing: de beller IS de aanvaller." },
+                { "key": "dev", "label": "Inspecteer rode vlaggen", "detail": "Spoed + vraag om eenmalige 2FA-code (Rode vlag 1 & 2)." }
+              ],
+              "correctAction": "hangup",
+              "okFeedback": "Perfect! De beller probeerde je 2FA-code los te praten nadat push-bombing mislukte.",
+              "wrongFeedback": "Fout! Deel nooit een 2FA-code aan de telefoon. Hang op en bel zelf de interne ICT-servicedesk."
+            }
+          ],
+          "upgradeOptions": [
+            { "id": "number_matching", "label": "Schakel over naar Passkey / Number-Matching (stopt blind goedkeuren)" },
+            { "id": "report_ict", "label": "Meld push-bombing bij ICT-servicedesk & roteer wachtwoord direct" }
+          ],
+          "hints": [],
+          "successTitle": "MFA push-bombing gestopt & Passkey actief!",
+          "successExplanation": "Professioneel opgelost! Number-Matching en FIDO2-Passkeys neutraliseren MFA-fatigue en phishing, terwijl directe melding bij ICT verdere laterale beweging stopt (les Politie M365 2024).",
+          "ruleRef": "NCSC 2FA-factsheet & Politie NL M365 (2024)"
+        },
+        {
+          "id": "w2-n3-account-cleanup",
+          "type": "account_cleanup",
+          "stepLabel": "3. Account-Herstel",
+          "title": "Gekaapt BPV-account opschonen (Stap 4 Incidentplan)",
+          "instruction": "Je BPV-account vertoont sporen van overname. Voer een Checkjehack.nl-scan uit, trek alléén de vreemde sessies in, verwijder alléén de kwaadaardige doorstuurregel en vreemde herstelmail, en roteer je wachtwoord + 2FA.",
+          "accountEmail": "s.devries@westpoort-stage.nl",
+          "breaches": [
+            { "source": "Webshop-Datalek 2024", "year": "2024", "exposed": "E-mail + zwak gehasht wachtwoord (credential stuffing!)" },
+            { "source": "Forum-Leak 2023", "year": "2023", "exposed": "E-mail + gebruikersnaam" }
+          ],
+          "sessions": [
+            {
+              "id": "sess-local",
+              "device": "Chromebook ROCvA — Chrome",
+              "location": "Amsterdam, NL (Huidige sessie)",
+              "ip": "145.28.14.22",
+              "time": "Nu actief",
+              "rogue": false,
+              "feedbackKeep": "Goed — dit is je eigen huidige sessie.",
+              "feedbackRevoke": "Let op: dat is je eigen huidige sessie in Amsterdam! Laat je legitieme sessie actief."
+            },
+            {
+              "id": "sess-moscow",
+              "device": "Windows 11 — Chrome 128",
+              "location": "Moskou, RU",
+              "ip": "185.220.101.4",
+              "time": "03:14 vannacht",
+              "rogue": true,
+              "feedbackKeep": "Onbekende nachtelijke sessie uit Moskou is nog actief!",
+              "feedbackRevoke": "Vreemde sessie uit Moskou direct ingetrokken."
+            },
+            {
+              "id": "sess-vpn",
+              "device": "Onbekende Android-app",
+              "location": "Buitenland VPN",
+              "ip": "41.58.22.9",
+              "time": "03:19 vannacht",
+              "rogue": true,
+              "feedbackKeep": "Vreemde Android VPN-sessie heeft nog toegang!",
+              "feedbackRevoke": "Vreemde Android VPN-sessie direct ingetrokken."
+            }
+          ],
+          "rules": [
+            {
+              "id": "rule-bpv",
+              "label": "Map-filter: Onderwerp bevat 'Stageverslag' → verplaats naar map 'BPV'",
+              "target": "Interne map BPV",
+              "rogue": false,
+              "feedbackKeep": "Legitieme eigen mappenregel blijft behouden.",
+              "feedbackDelete": "Pas op! Dit is je eigen legitieme BPV-mappenfilter. Verwijder alleen kwaadaardige doorstuurregels."
+            },
+            {
+              "id": "rule-exfil",
+              "label": "Doorstuurregel: Alle mail met 'factuur' of 'wachtwoord' → sync99@dropmail.example",
+              "target": "Extern adres: sync99@dropmail.example",
+              "rogue": true,
+              "feedbackKeep": "De aanvaller leest nog steeds mee via een geheime doorstuurregel!",
+              "feedbackDelete": "Kwaadaardige doorstuurregel naar sync99@dropmail.example verwijderd!"
+            }
+          ],
+          "rogueRecovery": {
+            "email": "recovery-admin88@temp-box.example",
+            "addedAt": "Vannacht 03:21 toegevoegd zonder jouw toestemming"
+          },
+          "hints": [],
+          "successTitle": "Gekaapt BPV-account volledig opgeschoond!",
+          "successExplanation": "Top gedaan! Alleen een wachtwoord wijzigen is niet genoeg bij accountovername: je moet ook actieve sessies verbreken, geheime doorstuurregels en hersteladressen wissen, 2FA aanzetten en via checkjehack.nl controleren waar je adres gelekt is.",
+          "ruleRef": "Incidentplan Stap 4, Checkjehack.nl & Politie NL M365 (2024)"
+        },
+        {
+          "id": "w2-n3-kopieid",
+          "type": "kopieid",
+          "stepLabel": "4. KopieID BPV & CMI",
+          "title": "KopieID voor BPV-toegangspas & meldroute ID-fraude",
+          "instruction": "Je stagebedrijf vraagt een ID-kopie voor een bezoekers-/toegangspas (pasfoto en BSN zijn NIET wettelijk nodig). Scherm BSN, documentnummer, MRZ én pasfoto af, plaats een BPV-watermerk met datum en kies de 2 officiële meldinstanties bij ID-misbruik.",
+          "scenarioContext": "Volgens dataminimalisatie mag je bij een gewone toegangspas óók je pasfoto afschermen, zolang je naam zichtbaar blijft voor registratie.",
+          "card": {
+            "holderName": "VAN DIJK",
+            "firstNames": "Luka Noah",
+            "birthDate": "22 MEI 2005",
+            "nationality": "Nederlandse",
+            "docNumber": "SPECI2026",
+            "bsn": "9999 00 789",
+            "validUntil": "22 MEI 2035"
+          },
+          "requiredRedact": ["bsn", "docNumber", "mrz", "photo"],
+          "mustKeepVisible": ["holderName"],
+          "defaultDate": "02-12-2026",
+          "watermarkExample": "BPV-toegangspas Westpoort",
+          "extraCheck": {
+            "kind": "report_route",
+            "title": "Noodgeval: een collega stuurde eerder een onafgeschermde ID-kopie naar een oplichter. Welke 2 instanties schakel je direct in?",
+            "options": [
+              { "id": "cmi", "label": "CMI — Centraal Meldpunt Identiteitsfraude (088-900 1000 / rvig.nl/cmi)", "required": true },
+              { "id": "politie", "label": "Politie — aangifte identiteitsfraude (0900-8844 / politie.nl)", "required": true },
+              { "id": "ignore", "label": "Niets doen en afwachten of er een rekening komt", "required": false },
+              { "id": "social", "label": "Alleen een waarschuwing op sociale media posten", "required": false }
+            ]
+          },
+          "hints": [],
+          "successTitle": "BPV KopieID & CMI/Politie-meldroute volledig correct!",
+          "successExplanation": "Sterk werk! Bij onnodige gegevens (BSN, documentnummer, MRZ, pasfoto) pas je direct afscherming + watermerk toe via de KopieID-app. Bij misbruik combineer je altijd melding bij CMI (088-900 1000) én aangifte bij de Politie (0900-8844).",
+          "ruleRef": "KopieID-app, CMI (088-900 1000) & Politie (0900-8844)"
+        }
+      ]
+    },
+    "4": {
+      "level": 4,
+      "levelName": "MBO Niveau 4 (Middenkader)",
+      "taalniveau": "3F professioneel",
+      "gameTitle": "IAM-Audit, M365/RDP-Hardening & Least Privilege",
+      "subtitle": "Voer een professionele IAM-audit uit: ontwerp NCSC-wachtwoordbeleid, sluit open RDP-3389 & hard Microsoft 365 (Hof van Twente/Politie NL), snoei een GGD-stijl RBAC-matrix terug naar least privilege en pas AVG 72u-meldplicht toe.",
+      "introHtml": "<p>Bij <strong>Gemeente Hof van Twente (2020)</strong> leidde een open internet-RDP-poort met het zwakke wachtwoord <code>Welkom2020</code> zonder MFA tot >€4 miljoen schade. Bij <strong>GGD CoronIT (2021)</strong> hadden ~26.000 medewerkers te brede exportrechten op gegevens van ~6,5 miljoen Nederlanders, en bij <strong>Politie Nederland (2024)</strong> legde één gehackt M365-account de Global Address List van ~63.000 medewerkers bloot.</p><p>In deze MBO-4 praktijkgame pas je <strong>least privilege</strong> (minimale rechten), <strong>RBAC</strong>-rechtenbeheer, <strong>RDP/M365-hardening</strong>, phishing-bestendige <strong>FIDO2/Passkey-MFA</strong> (les DNC-hack) en <strong>AVG dataminimalisatie + 72-uursmeldplicht AP</strong> direct toe.</p>",
+      "leerdoelen": [
+        "Herkennen: structurele IAM-zwaktes zoals open RDP, zwak wachtwoordbeleid (Welkom2020), over-brede RBAC-exportrechten (GGD) en ontbrekende M365-hardening (Politie NL) identificeren.",
+        "Voorkomen: NCSC-wachtwoordbeleid (≥30 tekens + kluis + FIDO2), VPN/jump-host RDP-hardening, GAL-beperking en minimale rechten (least privilege) inrichten.",
+        "Handelen: AVG-dataminimalisatie via KopieID borgen en de wettelijke 72-uursmeldplicht bij de Autoriteit Persoonsgegevens (AP) plus CMI/Politie toepassen."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau B–C",
+        "digComp": [
+          "CS4.1.04",
+          "CS4.1.08",
+          "CS4.2.07",
+          "CS4.2.08",
+          "CS4.2.09",
+          "CS4.1.11"
+        ],
+        "sbb": "K0023 Digitale vaardigheden gevorderd",
+        "burgerschap": "Politiek-juridisch & Sociaal-maatschappelijk"
+      },
+      "incidentIds": [
+        "hof-van-twente-2020",
+        "ggd-coronit-2021",
+        "politie-m365-2024",
+        "dnc-hack-vs"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": false,
+        "readAloud": false,
+        "maxHints": 0
+      },
+      "tasks": [
+        {
+          "id": "w2-n4-password-lab",
+          "type": "password_lab",
+          "stepLabel": "1. IAM-Beleid & Kraak-Lab",
+          "title": "Enterprise wachtwoordbeleid & ≥30t beheer-wachtwoordzin",
+          "instruction": "Analyseer Welkom2020 op het GPU-kraakcanvas, vervang het verouderde 30-dagen-rotatiebeleid door NCSC-beleid én genereer een unieke beheerders-wachtwoordzin van minstens 30 tekens (4+ ongerelateerde woorden).",
+          "ncscWarning": "NCSC FS-2015-02: test nooit productie- of privéwachtwoorden op externe websites. Alle berekeningen draaien 100% client-side offline.",
+          "minChars": 30,
+          "minWords": 4,
+          "presets": [
+            {
+              "label": "Welkom2020 (Hof van Twente)",
+              "value": "Welkom2020",
+              "note": "Rechter (2023) & gerechtshof (2025): eigen juridische aansprakelijkheid bij zwak beheerwachtwoord."
+            },
+            {
+              "label": "P@s1!w0rd (verplicht 8t rotatie)",
+              "value": "P@s1!w0rd",
+              "note": "Verplichte 30-dagen rotatie leidt tot voorspelbare patronen zoals Winter2025! -> Lente2026!."
+            }
+          ],
+          "wordTiles": [
+            { "word": "Kompasnaald" },
+            { "word": "Vuurtoren" },
+            { "word": "Trommel" },
+            { "word": "Regenjas" },
+            { "word": "Schildpad" },
+            { "word": "Maanlicht" },
+            { "word": "Fietsbel" },
+            { "word": "Ankerketting" },
+            { "word": "Koffiepot" },
+            { "word": "Welkom2020", "trap": true, "trapReason": "Directe woordenboekhit (Hof van Twente 2020)!" },
+            { "word": "ToBeOrNotToBe", "trap": true, "trapReason": "Bekend literair citaat — uitgesloten door NCSC-richtlijn!" }
+          ],
+          "policyToggles": [
+            {
+              "id": "legacy_rotate_30d",
+              "label": "Legacy: Elke 30 dagen verplicht 8-teken wachtwoord wijzigen",
+              "initial": true,
+              "required": false,
+              "whyWrong": "Verplichte periodieke rotatie van korte wachtwoorden verzwakt beveiliging (voorspelbare patronen); NCSC raadt dit af!"
+            },
+            {
+              "id": "ncsc_passphrase_30",
+              "label": "NCSC-beleid: Unieke wachtwoordzin ≥30 tekens + wachtwoordkluis",
+              "initial": false,
+              "required": true,
+              "whyWrong": "Activeer het NCSC-beleid voor unieke ≥30-tekens wachtwoordzinnen en een beheerde wachtwoordkluis."
+            },
+            {
+              "id": "fido2_mfa_admins",
+              "label": "Phishing-bestendige MFA (FIDO2 / Passkey) verplicht voor alle accounts",
+              "initial": false,
+              "required": true,
+              "whyWrong": "Zonder phishing-bestendige MFA (FIDO2/Passkeys) blijft spearphishing (DNC-hack) tot accountovername leiden."
+            }
+          ],
+          "hints": [],
+          "successTitle": "IAM-wachtwoordbeleid & beheer-wachtwoordzin gehard!",
+          "successExplanation": "Uitstekende architectuurkeuze! Door verouderde korte rotatie uit te zetten en ≥30-tekens wachtwoordzinnen + wachtwoordkluis + FIDO2-MFA af te dwingen, elimineer je credential stuffing en spearphishing-overname.",
+          "ruleRef": "NCSC FS-2015-02, Hof van Twente (2020) & DNC-hack"
+        },
+        {
+          "id": "w2-n4-enterprise-hardening",
+          "type": "enterprise_hardening",
+          "stepLabel": "2. RDP & M365-Hardening",
+          "title": "Hard RDP (3389), Microsoft 365 & Offline Back-ups",
+          "instruction": "Analyseer de kwetsbare netwerktopologie links. Schakel de 4 noodzakelijke hardening-maatregelen IN en houd de 2 onveilige kostenbesparings-valkuilen UIT.",
+          "switches": [
+            {
+              "id": "rdp_vpn",
+              "node": "rdp",
+              "title": "Directe internet-RDP (poort 3389) sluiten → VPN + jump host",
+              "detail": "Verwijdert directe RDP-blootstelling vanaf internet zodat brute-force op beheerpoorten stopt.",
+              "requiredOn": true,
+              "incidentRef": "Hof van Twente (2020)",
+              "feedbackIfWrong": "Directe internet-RDP (poort 3389) moet dicht! Dit was de hoofdingang bij Gemeente Hof van Twente (2020)."
+            },
+            {
+              "id": "admin_passphrase_backup",
+              "node": "backup",
+              "title": "Welkom2020 vervangen + offline/immutable back-ups borgen",
+              "detail": "Unieke ≥30t beheerwachtwoordzin én onveranderlijke offline back-ups die ransomware niet kan wissen.",
+              "requiredOn": true,
+              "incidentRef": "Hof van Twente (2020)",
+              "feedbackIfWrong": "Zonder sterke beheerwachtwoordzin én offline/immutable back-ups kunnen aanvallers (zoals bij Hof van Twente) ook back-ups vernietigen."
+            },
+            {
+              "id": "m365_fido2",
+              "node": "m365",
+              "title": "M365: FIDO2/Passkey MFA verplichten & legacy-auth blokkeren",
+              "detail": "Stopt spearphishing-overname en oude protocollen die MFA omzeilen.",
+              "requiredOn": true,
+              "incidentRef": "Politie NL (2024) & DNC",
+              "feedbackIfWrong": "Blokkeer legacy-authenticatie en verplicht phishing-bestendige FIDO2-MFA in Microsoft 365."
+            },
+            {
+              "id": "gal_hardening",
+              "node": "m365",
+              "title": "M365 Global Address List (GAL) bulk-export beperken & advies opvolgen",
+              "detail": "Voorkomt dat één gehackt account direct contactgegevens van alle medewerkers kan oogsten.",
+              "requiredOn": true,
+              "incidentRef": "Politie NL M365 (2024)",
+              "feedbackIfWrong": "Bij Politie Nederland (2024) werden werkcontactgegevens van ~63.000 medewerkers via de M365 GAL buitgemaakt na onvolledige opvolging van beveiligingsadvies."
+            },
+            {
+              "id": "disable_audit_log",
+              "node": "backup",
+              "title": "Audit-logging uitschakelen om opslagkosten te besparen",
+              "detail": "Bespaart opslag- en beheerkosten door uitgebreide toegangs- en audit-logging uit te schakelen.",
+              "requiredOn": false,
+              "incidentRef": "GGD (2021) & Politie NL (2024)",
+              "feedbackIfWrong": "Valkuil! Schakel audit-logging NOOIT uit: zonder logs detecteer je geen insider-exports of accountovername."
+            },
+            {
+              "id": "shared_admin",
+              "node": "rdp",
+              "title": "Eén gedeeld beheerdersaccount voor het hele ICT-team",
+              "detail": "Gebruik één gezamenlijk beheerdersaccount voor snelle overdracht binnen het ICT-team.",
+              "requiredOn": false,
+              "incidentRef": "Least Privilege & Accountability",
+              "feedbackIfWrong": "Valkuil! Gedeelde beheerdersaccounts breken accountability en audit-sporen. Gebruik persoonlijke JIT-beheeraccounts."
+            }
+          ],
+          "hints": [],
+          "successTitle": "RDP, Microsoft 365 & Back-ups enterprise-gehard!",
+          "successExplanation": "Uitstekend! Open RDP sluiten, FIDO2/GAL-hardening doorvoeren, offline immutable back-ups borgen én audit-logging actief houden pakt precies de kernoorzaken van Hof van Twente (2020), Politie NL (2024) en DNC aan.",
+          "ruleRef": "Hof van Twente (2020), Politie NL M365 (2024) & DNC-hack"
+        },
+        {
+          "id": "w2-n4-rbac-audit",
+          "type": "rbac_audit",
+          "stepLabel": "3. RBAC Least-Privilege",
+          "title": "Least-Privilege RBAC-Audit (GGD CoronIT 2021)",
+          "instruction": "In dit testportaal hebben bijna alle rollen brede BSN-inzage en bulk-CSV-exportrechten — net als bij GGD CoronIT (2021). Schakel overbodige rechten UIT (least privilege / minimale rechten) maar behoud de noodzakelijke taakrechten per rol.",
+          "columns": [
+            { "id": "own_task", "label": "Eigen taak / dossier", "shortLabel": "Eigen taak" },
+            { "id": "all_bsn", "label": "Alle BSN's & regio's", "shortLabel": "Alle BSN's" },
+            { "id": "bulk_export", "label": "Bulk-CSV exporteren", "shortLabel": "Bulk-export" },
+            { "id": "audit_ap", "label": "Audit-logs & AP-72u", "shortLabel": "Audit-logs" }
+          ],
+          "roles": [
+            {
+              "id": "balie",
+              "name": "Balie-stagiair",
+              "duty": "Verwerkt uitsluitend eigen ingeplande aanmeldingen aan de balie.",
+              "initial": { "own_task": true, "all_bsn": true, "bulk_export": true, "audit_ap": false },
+              "target": { "own_task": true, "all_bsn": false, "bulk_export": false, "audit_ap": false }
+            },
+            {
+              "id": "callcenter",
+              "name": "Callcenter-medewerker",
+              "duty": "Handelt alleen het eigen actieve klantgesprek/ticket af.",
+              "initial": { "own_task": true, "all_bsn": true, "bulk_export": true, "audit_ap": false },
+              "target": { "own_task": true, "all_bsn": false, "bulk_export": false, "audit_ap": false }
+            },
+            {
+              "id": "fg",
+              "name": "Privacy Officer (FG)",
+              "duty": "Controleert audit-logs en beoordeelt AVG 72-uursmeldingen bij AP.",
+              "initial": { "own_task": false, "all_bsn": false, "bulk_export": true, "audit_ap": true },
+              "target": { "own_task": false, "all_bsn": false, "bulk_export": false, "audit_ap": true }
+            },
+            {
+              "id": "iam_admin",
+              "name": "ICT-Beheerder (JIT + 2FA)",
+              "duty": "Beheert logging en rechten via Just-In-Time (geen vrije BSN-export).",
+              "initial": { "own_task": false, "all_bsn": true, "bulk_export": true, "audit_ap": true },
+              "target": { "own_task": false, "all_bsn": false, "bulk_export": false, "audit_ap": true }
+            }
+          ],
+          "hints": [],
+          "successTitle": "RBAC-matrix op Least Privilege gebracht!",
+          "successExplanation": "Professioneel geaudit! Door bulk-CSV-exports en landelijke BSN-inzage weg te nemen bij ~26.000 gebruikers (GGD CoronIT 2021 les) en audit-logging te behouden voor FG & ICT-beheer, beperk je de schade van insider-misbruik drastisch.",
+          "ruleRef": "GGD CoronIT (2021) — Least Privilege & AVG"
+        },
+        {
+          "id": "w2-n4-kopieid",
+          "type": "kopieid",
+          "stepLabel": "4. KopieID & AVG-72u",
+          "title": "KopieID Dataminimalisatie & AVG 72-uursmeldplicht AP",
+          "instruction": "Stel een AVG-conforme KopieID op voor een externe leverancierspas (scherm BSN, documentnummer, MRZ én pasfoto af; stempel doel + datum) en beoordeel de AVG-maatregelen inclusief de 72-uursmeldplicht bij de Autoriteit Persoonsgegevens (AP).",
+          "scenarioContext": "Een leverancier heeft geen wettelijke grondslag voor jouw BSN of pasfoto. Coach ook collega's om nooit onafgeschermde ID-scans in gedeelde mailboxen te bewaren.",
+          "card": {
+            "holderName": "MEIJER",
+            "firstNames": "Anouk Floor",
+            "birthDate": "03 OKT 2004",
+            "nationality": "Nederlandse",
+            "docNumber": "SPECI2026",
+            "bsn": "9999 00 321",
+            "validUntil": "03 OKT 2034"
+          },
+          "requiredRedact": ["bsn", "docNumber", "mrz", "photo"],
+          "mustKeepVisible": ["holderName"],
+          "defaultDate": "02-12-2026",
+          "watermarkExample": "Leverancierspas Datacenter",
+          "extraCheck": {
+            "kind": "avg_compliance",
+            "title": "AVG Compliance & Datalek-Protocol (kies alle vereiste maatregelen):",
+            "options": [
+              { "id": "dataminimalisatie", "label": "AVG Dataminimalisatie: BSN alleen verwerken met expliciete wettelijke grondslag", "required": true },
+              { "id": "ap_72u", "label": "Meldplicht AP binnen 72 uur bij gelekte onafgeschermde ID-kopieën + informeer betrokkenen (CMI / Politie)", "required": true },
+              { "id": "bewaar_onbeperkt", "label": "Alle ontvangen ID-kopieën 10 jaar onbeperkt opslaan in een gedeelde teammap", "required": false }
+            ]
+          },
+          "hints": [],
+          "successTitle": "AVG-conforme KopieID & 72-uursprotocol afgerond!",
+          "successExplanation": "Uitstekend MBO-4 niveau! Je combineert technische dataminimalisatie (KopieID: BSN/docnr/MRZ/pasfoto afschermen + watermerk) met juridische AVG-borging (geen onbeperkte opslag, 72u-meldplicht bij AP, CMI 088-900 1000 & Politie 0900-8844).",
+          "ruleRef": "AVG Dataminimalisatie, AP 72u-meldplicht & KopieID-app"
+        }
+      ]
+    }
+  }
+}

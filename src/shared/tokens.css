@@ -1,0 +1,120 @@
+/* ==========================================================================
+   ROC van Amsterdam — MBO College Westpoort Design Tokens
+   Cyber Awareness MBO (Niveaus 1–4) | Zero-CDN, WCAG 2.1 AA Verified Palette
+   ========================================================================== */
+
+:root {
+  /* ROC van Amsterdam — MBO College Westpoort Brand Palette */
+  --roc-red: #ED1A3B;           /* Brand accent, top stripe, crest, focus ring (4.36:1 vs #FFF -> UI/Large only) */
+  --roc-red-dark: #C8102E;      /* WCAG AA normal text, links, primary button fill (5.88:1 vs #FFF) */
+  --roc-red-hover: #C8102E;     /* Compatibility alias for PROJECT.md references */
+  --roc-red-text: #C8102E;      /* Explicit semantic alias for AA red text */
+  --roc-red-active: #A60D26;    /* Hover/pressed state for primary red button (7.76:1 vs #FFF) */
+  --roc-red-soft: #FEF1F3;      /* Soft tinted red callout/chip background */
+  --roc-red-border: #F5B8C2;    /* Subtle decorative red border */
+  --roc-red-on-dark: #FF6B81;   /* WCAG AA red highlight text on #1B1918 dark headers (6.40:1) */
+
+  /* Anthracite, Ink & Slate Neutrals */
+  --roc-anthracite: #1B1918;
+  --roc-anthracite-soft: #292624;
+  --roc-ink: #2B3440;
+  --roc-slate: #4A5A6B;
+  --roc-muted: #596775;
+  --roc-on-dark: #FFFFFF;
+  --roc-on-dark-muted: #C9D1DA;
+
+  /* Surfaces & Structural Borders */
+  --roc-bg: #F4F5F7;
+  --roc-bg-subtle: #EAECEF;
+  --roc-surface: #FFFFFF;
+  --roc-border: #DCE2EA;          /* Decorative card/section hairline */
+  --roc-border-strong: #B8C3D1;   /* Emphasized structural border / table rules */
+  --roc-border-control: #768394;  /* WCAG SC 1.4.11 interactive control boundary (>=3.54:1) */
+
+  /* Semantic Status Palette (ALWAYS paired with SVG icon + Dutch label) */
+  --color-success: #15803D;        /* WCAG AA text & button fill (5.02:1 vs #FFF) */
+  --color-success-accent: #0D8A52; /* Non-text UI accent/stroke/meter ONLY (4.40:1) */
+  --color-success-dark: #116631;   /* Banner text & button hover (6.44:1 vs #DCFCE7) */
+  --color-success-bg: #DCFCE7;
+  --color-success-tint: #F0FDF4;
+  --color-success-border: #15803D;
+
+  --color-warning: #B45309;        /* WCAG AA text & button fill (5.02:1 vs #FFF) */
+  --color-warning-dark: #92400E;   /* Banner text & button hover (6.37:1 vs #FEF3C7) */
+  --color-warning-bg: #FEF3C7;
+  --color-warning-tint: #FFFBEB;
+  --color-warning-border: #B45309;
+
+  --color-danger: #B91C1C;         /* WCAG AA text & button fill (6.47:1 vs #FFF) */
+  --color-danger-dark: #991B1B;    /* Banner text & button hover (6.80:1 vs #FEE2E2) */
+  --color-danger-bg: #FEE2E2;
+  --color-danger-tint: #FEF2F2;
+  --color-danger-border: #B91C1C;
+
+  --color-info: #1D4ED8;           /* WCAG AA text & button fill (6.70:1 vs #FFF) */
+  --color-info-dark: #1E40AF;      /* Banner text & button hover (7.15:1 vs #DBEAFE) */
+  --color-info-bg: #DBEAFE;
+  --color-info-tint: #EFF6FF;
+  --color-info-border: #1D4ED8;
+
+  /* Device Terminal / SMTP Inspector Interior & Certificate Accent */
+  --code-bg: #1B1918;
+  --code-fg: #F4F5F7;
+  --code-green: #6EE7B7;
+  --code-amber: #FCD34D;
+  --code-red: #FCA5A5;
+  --code-blue: #93C5FD;
+  --cert-gold: #8A6116;
+
+  /* Zero-CDN Typography Stack */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Code', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  --text-xs: 0.8125rem;   /* 13px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.375rem;    /* 22px */
+  --text-2xl: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+  --leading-tight: 1.25;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  /* 4px Spacing Scale & Touch Ergonomics */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --touch-min: 44px;
+  --container-max: 1180px;
+  --header-stripe: 6px;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Tactile Institutional Shadows (NO neon glows) */
+  --shadow-xs: 0 1px 2px rgba(27, 25, 24, 0.06);
+  --shadow-sm: 0 2px 8px rgba(27, 25, 24, 0.07), 0 1px 2px rgba(27, 25, 24, 0.05);
+  --shadow-md: 0 8px 20px -4px rgba(27, 25, 24, 0.10), 0 2px 6px -1px rgba(27, 25, 24, 0.05);
+
+  /* Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-drawer: 40;
+  --z-modal: 60;
+  --z-toast: 80;
+
+  /* Motion Timing (zeroed in prefers-reduced-motion) */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}

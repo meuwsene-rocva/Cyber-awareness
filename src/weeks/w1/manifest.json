@@ -1,0 +1,2085 @@
+{
+  "week": 1,
+  "slug": "phishing",
+  "title": "Week 1: Phishing, Smishing, Quishing & Social Engineering",
+  "shortTitle": "Phishing & Misleiding",
+  "themeRule": "Eerst checken, dan klikken.",
+  "levels": {
+    "1": {
+      "level": 1,
+      "levelName": "MBO Niveau 1 (Entree)",
+      "taalniveau": "1F / A2–B1 eenvoudig",
+      "gameTitle": "Berichten-Check: Nep of Echt?",
+      "subtitle": "Check sms, mail en QR-codes stap voor stap. Klik niet zomaar!",
+      "introHtml": "<p>Oplichters sturen neppe berichten. Dat heet phishing of smishing.</p><p>Check altijd eerst de afzender en de link. Gebruik <code>check.veiliginternetten.nl</code> of <code>checkjelinkje.nl</code>.</p><p>Twijfel je? Stop en vraag hulp. Bel bij fraude de Fraudehelpdesk (088-786 73 72).</p><p>Bel bij nood 112. Voor aangifte bel je de Politie (0900-8844).</p>",
+      "leerdoelen": [
+        "Herkennen: je ziet neppe sms'jes, mails en QR-stickers.",
+        "Voorkomen: je klikt niet zomaar op een link.",
+        "Handelen: je vraagt hulp of belt zelf je bank."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Oriëntatie-A",
+        "digComp": ["CS4.2.03", "CS4.2.14"],
+        "sbb": "Voorbereiding K0022",
+        "burgerschap": "Economisch & Sociaal-maatschappelijk"
+      },
+      "incidentIds": ["belastingdienst-phishing", "um-2019"],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": true,
+        "readAloud": true,
+        "maxHints": 99,
+        "maxSentenceWords": 12,
+        "autoStepChecklist": true,
+        "timePressure": false
+      },
+      "tasks": [
+        {
+          "id": "w1-n1-c1",
+          "channel": "sms",
+          "shortLabel": "Pakket-sms",
+          "title": "Onverwachte pakket-sms",
+          "brief": "Je krijgt deze sms. Check eerst de afzender en de link.",
+          "isSafe": false,
+          "hint": "Kijk goed naar de link. Een echt pakketbedrijf gebruikt postnl.nl.",
+          "sceneData": {
+            "carrier": "KPN 5G",
+            "time": "14:18",
+            "appTitle": "Berichten (SMS)",
+            "appSubtitle": "+31 6 4192 8801",
+            "appColor": "#1B1918",
+            "visualType": "package-sms",
+            "senderDisplay": "+31 6 4192 8801",
+            "messageLines": [
+              "Uw pakket wacht op bezorging.",
+              "Betaal vandaag 2,50 euro.",
+              "Klik snel op de link."
+            ],
+            "linkLabel": "postnl-pakket-nu.info/betaal"
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Check afzender",
+              "required": true,
+              "lensTitle": "Afzender-check",
+              "realValue": "+31 6 4192 8801 (onbekend 06-nummer)",
+              "verdict": "warn",
+              "analysis": "PostNL stuurt geen betaallink vanaf een 06-nummer."
+            },
+            {
+              "id": "link",
+              "label": "Check link",
+              "required": true,
+              "lensTitle": "Echte link (zonder klikken)",
+              "realValue": "https://postnl-pakket-nu.info/betaal",
+              "verdict": "danger",
+              "analysis": "Het adres is postnl-pakket-nu.info. Dat is niet postnl.nl.",
+              "checkTool": {
+                "domain": "postnl-pakket-nu.info",
+                "status": "danger",
+                "verdictText": "Checkjelinkje: VERDACHT. Dit is geen officieel adres van PostNL."
+              }
+            }
+          ],
+          "flags": [
+            { "id": "rf-1", "label": "Spoed of druk", "correct": true },
+            { "id": "rf-2", "label": "Vraag om geld", "correct": true },
+            { "id": "rf-3", "label": "Neppe link", "correct": true },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "open-link",
+              "label": "Link openen en betalen",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Stop! Niet veilig.",
+              "feedback": "De link is nep. Oplichters stelen zo je bankgegevens.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "check-app-block",
+              "label": "Niet klikken: check echte PostNL-app & blokkeer",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Goed gedaan!",
+              "feedback": "Je klikte niet. Check pakketjes altijd in de echte app.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "reply-sms",
+              "label": "Sms terugsturen",
+              "icon": "mail",
+              "correct": false,
+              "feedbackTitle": "Niet terugsturen!",
+              "feedback": "Dan weten oplichters dat jouw nummer actief is.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Neppe pakket-sms'jes zetten druk. Check altijd zelf de echte app.",
+            "incidentId": "belastingdienst-phishing"
+          }
+        },
+        {
+          "id": "w1-n1-c2",
+          "channel": "email",
+          "shortLabel": "Belasting-mail",
+          "title": "Mail over geld terug",
+          "brief": "Je krijgt deze mail. Check de afzender en de knop.",
+          "isSafe": false,
+          "hint": "Kijk naar het e-mailadres. De echte Belastingdienst gebruikt belastingdienst.nl.",
+          "sceneData": {
+            "title": "Schoolmail Inbox",
+            "url": "https://mail.rocva.nl/inbox",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "gov-mail",
+            "fromDisplay": "Belastingdienst Teruggave",
+            "fromEmail": "melding@belasting-teruggave-nl.com",
+            "to": "student@rocva.nl",
+            "date": "Vandaag 09:12",
+            "subject": "U krijgt 412 euro terug!",
+            "bodyParagraphs": [
+              "Beste klant,",
+              "U krijgt 412 euro terug van de Belastingdienst.",
+              "Log vandaag in met DigiD. Anders vervalt het bedrag."
+            ],
+            "linkLabel": "Log nu in met DigiD"
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Check afzender",
+              "required": true,
+              "lensTitle": "E-mailadres van afzender",
+              "realValue": "melding@belasting-teruggave-nl.com",
+              "verdict": "danger",
+              "analysis": "Dit eindigt op .com. De echte overheid gebruikt belastingdienst.nl."
+            },
+            {
+              "id": "link",
+              "label": "Check knop",
+              "required": true,
+              "lensTitle": "Echte link achter knop",
+              "realValue": "https://digid-terug-check.xyz/login",
+              "verdict": "danger",
+              "analysis": "De knop gaat naar .xyz. Dat is een nepsite.",
+              "checkTool": {
+                "domain": "digid-terug-check.xyz",
+                "status": "danger",
+                "verdictText": "check.veiliginternetten.nl: NEP. Dit is geen echte DigiD-site."
+              }
+            }
+          ],
+          "flags": [
+            { "id": "rf-1", "label": "Spoed of druk", "correct": true },
+            { "id": "rf-5", "label": "Raar e-mailadres", "correct": true },
+            { "id": "rf-3", "label": "Neppe link", "correct": true },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "login-digid",
+              "label": "Inloggen via de knop",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Pas op! Nepsite.",
+              "feedback": "Oplichters stelen zo jouw DigiD. Klik niet op de knop.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "delete-check-own",
+              "label": "Verwijderen & zelf checken op Mijn Belastingdienst",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Slim gecheckt!",
+              "feedback": "Ga altijd zelf naar Mijn Belastingdienst. Gebruik nooit een maillink.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "forward-friends",
+              "label": "Mail doorsturen naar vrienden",
+              "icon": "mail",
+              "correct": false,
+              "feedbackTitle": "Niet doorsturen!",
+              "feedback": "Dan kunnen je vrienden per ongeluk klikken. Verwijder de mail.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "De Belastingdienst stuurt geen DigiD-link. Check altijd zelf je Berichtenbox.",
+            "incidentId": "belastingdienst-phishing"
+          }
+        },
+        {
+          "id": "w1-n1-c3",
+          "channel": "email",
+          "shortLabel": "Schoolmail",
+          "title": "Mail van je mentor",
+          "brief": "Is deze schoolmail echt of nep? Check eerst alles.",
+          "isSafe": true,
+          "hint": "Kijk naar het adres rocva.nl. Vraagt je mentor om geld?",
+          "sceneData": {
+            "title": "Schoolmail Inbox",
+            "url": "https://mail.rocva.nl/inbox",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "school-mail",
+            "fromDisplay": "J. Bakker (Mentor Westpoort)",
+            "fromEmail": "j.bakker@rocva.nl",
+            "to": "student@rocva.nl",
+            "date": "Vandaag 11:05",
+            "subject": "Starttijd les morgen",
+            "bodyParagraphs": [
+              "Hoi!",
+              "Morgen start de les om 09:00 uur in lokaal 2.14.",
+              "Kijk voor het rooster op Mijn ROCvA. Groet, je mentor."
+            ],
+            "linkLabel": "mijn.rocva.nl/rooster"
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Check afzender",
+              "required": true,
+              "lensTitle": "E-mailadres van afzender",
+              "realValue": "j.bakker@rocva.nl",
+              "verdict": "ok",
+              "analysis": "Dit is het echte schooladres van ROCvA."
+            },
+            {
+              "id": "link",
+              "label": "Check link",
+              "required": true,
+              "lensTitle": "Echte link",
+              "realValue": "https://mijn.rocva.nl/rooster",
+              "verdict": "ok",
+              "analysis": "Dit is de echte schoolwebsite mijn.rocva.nl.",
+              "checkTool": {
+                "domain": "mijn.rocva.nl",
+                "status": "ok",
+                "verdictText": "Checkjelinkje: VEILIG. Officieel adres van ROC van Amsterdam."
+              }
+            }
+          ],
+          "flags": [
+            { "id": "rf-1", "label": "Spoed of druk", "correct": false },
+            { "id": "rf-2", "label": "Vraag om geld of code", "correct": false },
+            { "id": "rf-5", "label": "Raar e-mailadres", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen (bericht klopt)", "correct": true }
+          ],
+          "actions": [
+            {
+              "id": "safe-agenda",
+              "label": "Veilig lezen en in je agenda zetten",
+              "icon": "check",
+              "correct": true,
+              "feedbackTitle": "Helemaal goed!",
+              "feedback": "Het adres en de link kloppen. Deze schoolmail is veilig.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "delete-phishing",
+              "label": "Direct verwijderen als phishing",
+              "icon": "danger",
+              "correct": false,
+              "feedbackTitle": "Kijk nog eens goed.",
+              "feedback": "Het adres is echt rocva.nl. Er is geen raar verzoek.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "call-112",
+              "label": "Direct 112 bellen",
+              "icon": "phone",
+              "correct": false,
+              "feedbackTitle": "Geen noodgeval.",
+              "feedback": "Bel 112 alleen bij gevaar of een lopende oplichting.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Niet elke mail is nep. Door te checken zie je verschil.",
+            "incidentId": "um-2019"
+          }
+        },
+        {
+          "id": "w1-n1-c4",
+          "channel": "sms",
+          "shortLabel": "Bank-appje",
+          "title": "Appje over je bankpas",
+          "brief": "Iemand appt namens je bank. Check het nummer en de link.",
+          "isSafe": false,
+          "hint": "Een echte bank appt nooit via een onbekend 06-nummer.",
+          "sceneData": {
+            "carrier": "Vodafone 5G",
+            "time": "16:40",
+            "appTitle": "WhatsApp",
+            "appSubtitle": "+31 6 8491 2033",
+            "appColor": "#115E59",
+            "visualType": "bank-whatsapp",
+            "senderDisplay": "+31 6 8491 2033",
+            "messageLines": [
+              "Hallo, uw bankpas stopt vanavond.",
+              "Stuur uw inlogcode via WhatsApp.",
+              "Of klik snel op deze link."
+            ],
+            "linkLabel": "rabobank-pas-snel.xyz/code"
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Check nummer",
+              "required": true,
+              "lensTitle": "Afzender-nummer",
+              "realValue": "+31 6 8491 2033 (onbekend 06-nummer)",
+              "verdict": "danger",
+              "analysis": "Een echte bank vraagt nooit codes via WhatsApp."
+            },
+            {
+              "id": "link",
+              "label": "Check link",
+              "required": true,
+              "lensTitle": "Echte link",
+              "realValue": "https://rabobank-pas-snel.xyz/code",
+              "verdict": "danger",
+              "analysis": "De link eindigt op .xyz. Dat is niet rabobank.nl.",
+              "checkTool": {
+                "domain": "rabobank-pas-snel.xyz",
+                "status": "danger",
+                "verdictText": "Checkjelinkje: GEVAARLIJK. Dit is een nepsite van oplichters."
+              }
+            }
+          ],
+          "flags": [
+            { "id": "rf-1", "label": "Spoed of druk", "correct": true },
+            { "id": "rf-2", "label": "Vraag om code of pas", "correct": true },
+            { "id": "rf-3", "label": "Neppe link", "correct": true },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "send-code",
+              "label": "Inlogcode sturen via WhatsApp",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Nooit je code geven!",
+              "feedback": "Een bank vraagt nooit om jouw pincode of inlogcode.",
+              "ruleRef": "Basisregel 2: Hang op, klik weg, bel je bank."
+            },
+            {
+              "id": "block-call-bank",
+              "label": "Blokkeren & zelf je eigen bank bellen",
+              "icon": "phone",
+              "correct": true,
+              "feedbackTitle": "Top gedaan!",
+              "feedback": "Klik weg en bel zelf het nummer van je bank.",
+              "ruleRef": "Basisregel 2: Hang op, klik weg, bel je bank."
+            },
+            {
+              "id": "test-link",
+              "label": "Link openen om te testen",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Niet openen!",
+              "feedback": "Alleen al testen op een nepsite is gevaarlijk.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            }
+          ],
+          "debrief": {
+            "summary": "Vraagt iemand om je code of pas? Stop en bel je bank.",
+            "incidentId": "belastingdienst-phishing"
+          }
+        },
+        {
+          "id": "w1-n1-c5",
+          "channel": "qr-scanner",
+          "shortLabel": "QR-sticker",
+          "title": "QR-sticker op parkeerautomaat",
+          "brief": "Er zit een QR-sticker op de automaat. Check de sticker eerst!",
+          "isSafe": false,
+          "hint": "Kijk naar de rand van de sticker. En check de link erachter.",
+          "sceneData": {
+            "locationLabel": "Parkeerautomaat Westpoort",
+            "posterTitle": "PARKEREN BETALEN",
+            "posterLines": [
+              "Scan hier voor snel parkeren.",
+              "Betaal direct via QR."
+            ],
+            "visualType": "parking-meter",
+            "hasTamperSticker": true,
+            "qrDisplayText": "SCAN HIER",
+            "decodedUrl": "https://parkeren-betalen-snel.xyz/p12"
+          },
+          "hotspots": [
+            {
+              "id": "sticker-edge",
+              "label": "Check rand van sticker",
+              "required": true,
+              "lensTitle": "Sticker-inspectie",
+              "realValue": "Losse witte sticker met scheef hoekje",
+              "verdict": "danger",
+              "analysis": "Iemand plakte een losse sticker over het echte bord."
+            },
+            {
+              "id": "qr-scan",
+              "label": "Bekijk QR-link (zonder openen)",
+              "required": true,
+              "lensTitle": "Link achter QR-code",
+              "realValue": "https://parkeren-betalen-snel.xyz/p12",
+              "verdict": "danger",
+              "analysis": "Het adres eindigt op .xyz. Dat is niet van de gemeente.",
+              "checkTool": {
+                "domain": "parkeren-betalen-snel.xyz",
+                "status": "danger",
+                "verdictText": "Checkjelinkje: VERDACHT. Neppe betaalsite achter een QR-sticker."
+              }
+            }
+          ],
+          "flags": [
+            { "id": "rf-qr-sticker", "label": "Overgeplakte QR-sticker", "correct": true },
+            { "id": "rf-3", "label": "Neppe link achter QR", "correct": true },
+            { "id": "rf-id", "label": "Vraag om je ID-kaart", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "pay-qr",
+              "label": "QR openen en meteen betalen",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Stop! Dat is quishing.",
+              "feedback": "De QR-sticker is nep. Zo stelen oplichters je geld.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "use-official-report",
+              "label": "Niet openen: gebruik echte parkeer-app & meld sticker",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Geweldig gedaan!",
+              "feedback": "Gebruik je eigen parkeer-app. Meld neppe stickers altijd direct.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            },
+            {
+              "id": "share-class",
+              "label": "Foto maken en link delen met klas",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Deel de neplink niet!",
+              "feedback": "Meld de sticker bij de beheerder of Fraudehelpdesk.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Neppe QR-stickers heten quishing. Voel de rand en check de link.",
+            "incidentId": "belastingdienst-phishing"
+          }
+        }
+      ]
+    },
+    "2": {
+      "level": 2,
+      "levelName": "MBO Niveau 2 (Basisberoeps)",
+      "taalniveau": "2F basis",
+      "gameTitle": "Phishing, Smishing & QR-Inspector",
+      "subtitle": "Onderscheid echte berichten van phishing, smishing en quishing op school, privé en je eerste stage.",
+      "introHtml": "<p>Phishing gebeurt via e-mail, sms (<strong>smishing</strong>) en QR-codes (<strong>quishing</strong>). Gemiddeld trapt <strong>1 op de 5 medewerkers</strong> op de werkvloer ooit in een phishingmail (DTC).</p><p>Let op de signalen uit de <strong>DTC Phishing Bingo</strong>: spoed of druk, een vreemd afzenderdomein, een onverwacht betaalverzoek of een overgeplakte QR-sticker. Controleer links altijd eerst via <code>check.veiliginternetten.nl</code> of <code>checkjelinkje.nl</code> zonder te klikken.</p><p>Twijfel je of is het misgegaan? Meld bij de <strong>Fraudehelpdesk (088-786 73 72)</strong>, doe aangifte bij de <strong>Politie (0900-8844)</strong> of bel <strong>112</strong> bij een lopende oplichting.</p>",
+      "leerdoelen": [
+        "Herkennen: je ontmaskert phishingmails, pakket-smishing, valse facturen en QR-stickers op basis van concrete sporen.",
+        "Voorkomen: je controleert domeinen en QR-doelen met check.veiliginternetten.nl / checkjelinkje.nl voordat je handelt.",
+        "Handelen: je kiest de juiste route (veilig afhandelen, blokkeren, melden bij stagebegeleider, bank of Fraudehelpdesk)."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau A",
+        "digComp": ["CS4.1.06", "CS4.2.03", "CS4.2.14"],
+        "sbb": "K0022 Digitale vaardigheden basis",
+        "burgerschap": "Economisch, Sociaal-maatschappelijk & Politiek-juridisch"
+      },
+      "incidentIds": ["belastingdienst-phishing", "um-2019", "bol-brabantia-phishing"],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": true,
+        "readAloud": false,
+        "maxHints": 2,
+        "maxSentenceWords": 18,
+        "autoStepChecklist": true,
+        "timePressure": false
+      },
+      "tasks": [
+        {
+          "id": "w1-n2-c1",
+          "channel": "email",
+          "shortLabel": "Stage-mail",
+          "title": "Uitnodiging eerste stagedag (gemengde inbox)",
+          "brief": "In een echte inbox zitten zowel echte als valse mails. Inspecteer afzender, link en bijlage voordat je oordeelt.",
+          "isSafe": true,
+          "hint": "Controleer of het domein exact klopt met je bekende stagebedrijf en of er een veilige bijlage zonder macro's bij zit.",
+          "sceneData": {
+            "title": "Stage-Inbox Webmail",
+            "url": "https://mail.rocva.nl/inbox/stage",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "school-mail",
+            "fromDisplay": "S. Jansen — Westpoort Techniek",
+            "fromEmail": "s.jansen@westpoort-techniek.nl",
+            "to": "stagiair@rocva.nl",
+            "date": "Vandaag 08:45",
+            "subject": "Welkom op je eerste stagedag maandag",
+            "bodyParagraphs": [
+              "Hoi,",
+              "Leuk dat je maandag bij ons start om 08:30 uur. Meld je bij de balie in hal B, dan krijg je meteen je veiligheidshesje en pas.",
+              "In de bijlage staat de korte introductietekst. Je hoeft nergens in te loggen."
+            ],
+            "linkLabel": "www.westpoort-techniek.nl/stage",
+            "attachment": {
+              "name": "Stage_Info.txt",
+              "ext": ".txt",
+              "size": "4 KB"
+            }
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer afzender",
+              "required": true,
+              "lensTitle": "Afzender-controle",
+              "realValue": "s.jansen@westpoort-techniek.nl",
+              "verdict": "ok",
+              "analysis": "Dit is het exacte, bekende e-mailadres van je stagebegeleider bij Westpoort Techniek."
+            },
+            {
+              "id": "link",
+              "label": "Inspecteer link",
+              "required": true,
+              "lensTitle": "Doel-URL in bericht",
+              "realValue": "https://www.westpoort-techniek.nl/stage",
+              "verdict": "ok",
+              "analysis": "De website gaat naar het normale bedrijfsdomein en vraagt niet om een wachtwoord of betaling.",
+              "checkTool": {
+                "domain": "www.westpoort-techniek.nl",
+                "status": "ok",
+                "verdictText": "check.veiliginternetten.nl: BEKEND & VEILIG. Officieel bedrijfsdomein zonder inlogval."
+              }
+            },
+            {
+              "id": "attachment",
+              "label": "Inspecteer bijlage",
+              "required": true,
+              "lensTitle": "Bestandstype-controle",
+              "realValue": "Stage_Info.txt (platte tekst, 4 KB)",
+              "verdict": "ok",
+              "analysis": "Een .txt-bestand kan geen macro's of verborgen programma's uitvoeren."
+            }
+          ],
+          "flags": [
+            { "id": "rf-1", "label": "Spoed of dreiging", "correct": false },
+            { "id": "rf-5", "label": "Vreemd e-mailadres", "correct": false },
+            { "id": "rf-2", "label": "Vraag om codes of geld", "correct": false },
+            { "id": "rf-attach", "label": "Gevaarlijke bijlage", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen (bericht klopt)", "correct": true }
+          ],
+          "actions": [
+            {
+              "id": "confirm-stage",
+              "label": "Veilig afhandelen en bevestigen via stage-mail",
+              "icon": "check",
+              "correct": true,
+              "feedbackTitle": "Goed gecontroleerd!",
+              "feedback": "Afzender, domein en platte tekstbijlage kloppen allemaal. Je voorkwam een valse melding.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "block-phishing",
+              "label": "Als phishing melden en afzender blokkeren",
+              "icon": "danger",
+              "correct": false,
+              "feedbackTitle": "Te snel geoordeeld!",
+              "feedback": "Kijk naar de forensische sporen: domein, naam en .txt-bijlage zijn legitiem.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "send-id-reply",
+              "label": "Ongevraagd een foto van je ID-kaart terugmailen",
+              "icon": "idcard",
+              "correct": false,
+              "feedbackTitle": "Deel nooit zomaar je ID!",
+              "feedback": "De mail vraagt niet om je ID-kaart. Stuur nooit ongevraagd persoonsgegevens.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Goede cyberweerbaarheid betekent gericht controleren, niet blind alles weggooien. Hier klopten alle sporen.",
+            "incidentId": "um-2019"
+          }
+        },
+        {
+          "id": "w1-n2-c2",
+          "channel": "sms",
+          "shortLabel": "DHL Smishing",
+          "title": "Pakket-sms met 4-uurs dreiging",
+          "brief": "Je krijgt een sms zogenaamd van DHL. Controleer afzender, link via Checkjelinkje en het verzoek.",
+          "isSafe": false,
+          "hint": "Let op het domein: het echte domein is dhl.nl, niet een lang los adres met '-check'.",
+          "sceneData": {
+            "carrier": "Odido 5G",
+            "time": "13:05",
+            "appTitle": "Berichten (SMS)",
+            "appSubtitle": "DHL-Service",
+            "appColor": "#1B1918",
+            "visualType": "dhl-sms",
+            "senderDisplay": "DHL-Service (gespoofte naam)",
+            "messageLines": [
+              "DHL: Uw pakket kan niet worden bezorgd door een onvolledig adres.",
+              "Werk binnen 4 uur bij en betaal €1,99 verificatiekosten, anders gaat het pakket retour."
+            ],
+            "linkLabel": "dhl-bezorging-check.nl/volg"
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer sms-afzender",
+              "required": true,
+              "lensTitle": "Sms-afzender (spoofing)",
+              "realValue": "Tekst-ID 'DHL-Service' zonder geverifieerd retournummer",
+              "verdict": "warn",
+              "analysis": "Oplichters kunnen elke bedrijfsnaam als sms-afzender invullen (sms-spoofing)."
+            },
+            {
+              "id": "link",
+              "label": "Inspecteer verkorte link",
+              "required": true,
+              "lensTitle": "Doeldomein controleren",
+              "realValue": "https://dhl-bezorging-check.nl/volg",
+              "verdict": "danger",
+              "analysis": "Het hoofddomein is dhl-bezorging-check.nl, niet het officiële dhl.nl!",
+              "checkTool": {
+                "domain": "dhl-bezorging-check.nl",
+                "status": "danger",
+                "verdictText": "Checkjelinkje / check.veiliginternetten.nl: VERDACHT. Subtiel afwijkend lookalike-domein."
+              }
+            },
+            {
+              "id": "channel",
+              "label": "Inspecteer tijdsdruk & kosten",
+              "required": true,
+              "lensTitle": "Gedrags- en kanaalanalyse",
+              "realValue": "Deadline 'binnen 4 uur' + €1,99 betaalverzoek",
+              "verdict": "danger",
+              "analysis": "Kunstmatige tijdsdruk en kleine verificatiekosten zijn typische smishing-trucs om bankgegevens te stelen."
+            }
+          ],
+          "flags": [
+            { "id": "rf-1", "label": "Spoed of dreiging ('binnen 4 uur')", "correct": true },
+            { "id": "rf-5", "label": "Subtiel afwijkend domein", "correct": true },
+            { "id": "rf-3", "label": "Verdachte link (smishing)", "correct": true },
+            { "id": "rf-8", "label": "Geheimhouding", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "fill-address",
+              "label": "Link openen en €1,99 verificatie betalen",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Niet klikken of betalen!",
+              "feedback": "Het domein dhl-bezorging-check.nl is nep. Via de kleine betaling stelen fraudeurs je banktoegang.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "check-block-dhl",
+              "label": "Niet klikken: check via checkjelinkje.nl & eigen DHL-app, daarna blokkeren",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Sterk gehandeld!",
+              "feedback": "Je doorzag de smishing-truc en controleerde pakketten veilig in de officiële DHL-app.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "reply-postcode",
+              "label": "Sms beantwoorden met je postcode en huisnummer",
+              "icon": "mail",
+              "correct": false,
+              "feedbackTitle": "Geef geen persoonsgegevens!",
+              "feedback": "Reageren bevestigt dat je nummer actief is en levert gegevens voor vervolgfraude op.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Bij smishing klopt de afzendernaam vaak op het oog, maar de domeinnaam achter de link valt door de mand via Checkjelinkje.",
+            "incidentId": "belastingdienst-phishing"
+          }
+        },
+        {
+          "id": "w1-n2-c3",
+          "channel": "qr-scanner",
+          "shortLabel": "QR-Quishing",
+          "title": "QR-sticker bij fietsenstalling / parkeerautomaat",
+          "brief": "Bij de ingang van je stage zit een extra QR-sticker op het betaalbord. Inspecteer de rand, de QR-link en het bord.",
+          "isSafe": false,
+          "hint": "Controleer zowel fysiek (plakrand) als digitaal (de URL achter de QR-code voordat je opent).",
+          "sceneData": {
+            "locationLabel": "Station Westpoort — Fietsenstalling & Parkeren",
+            "posterTitle": "DAGKAART BETALEN",
+            "posterLines": [
+              "Snel dagkaart betalen via QR!",
+              "Direct afrekenen met iDEAL."
+            ],
+            "visualType": "parking-meter",
+            "hasTamperSticker": true,
+            "qrDisplayText": "SNEL BETALEN",
+            "decodedUrl": "https://ov-stalling-betalen.info/dagkaart"
+          },
+          "hotspots": [
+            {
+              "id": "sticker-edge",
+              "label": "Inspecteer stickerrand",
+              "required": true,
+              "lensTitle": "Fysieke controle van het bord",
+              "realValue": "Witte sticker scheef over originele print geplakt",
+              "verdict": "danger",
+              "analysis": "Een dubbele laag of loslatend hoekje is een sterk signaal voor een overgeplakte quishing-sticker."
+            },
+            {
+              "id": "qr-scan",
+              "label": "Scan QR-preview (zonder openen)",
+              "required": true,
+              "lensTitle": "Uitgelezen QR-bestemming",
+              "realValue": "https://ov-stalling-betalen.info/dagkaart",
+              "verdict": "danger",
+              "analysis": "Het .info-domein hoort niet bij de gemeente, NS of de officiële parkeerapp.",
+              "checkTool": {
+                "domain": "ov-stalling-betalen.info",
+                "status": "danger",
+                "verdictText": "check.veiliginternetten.nl: ONBEKEND / VERDACHT. Zeer recent geregistreerd nep-betaaldomein."
+              }
+            },
+            {
+              "id": "sign-context",
+              "label": "Check officieel bord & betaalwijze",
+              "required": true,
+              "lensTitle": "Vergelijking met officiële instructie",
+              "realValue": "Origineel bord vermeldt uitsluitend pinautomaat en officiële app",
+              "verdict": "warn",
+              "analysis": "De officiële beheerder vraagt op dit bord helemaal niet om via een losse QR-code te betalen."
+            }
+          ],
+          "flags": [
+            { "id": "rf-qr-sticker", "label": "Overgeplakte QR-sticker", "correct": true },
+            { "id": "rf-5", "label": "Subtiel afwijkend domein", "correct": true },
+            { "id": "rf-2", "label": "Vraag om betaling via onbekende link", "correct": true },
+            { "id": "rf-8", "label": "Geheimhouding", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "pay-ideal-qr",
+              "label": "QR-link openen en met iDEAL betalen",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Gevaarlijk! Quishing-val.",
+              "feedback": "Via de nep-betaalpagina onderscheppen oplichters je bankinlog of betaalgegevens.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "pay-official-report",
+              "label": "Niet openen: betaal via officiële app/automaat & meld de sticker",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Uitstekend opgemerkt!",
+              "feedback": "Door zowel de fysieke sticker als de QR-link te checken voorkom je schade voor jezelf én anderen.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            },
+            {
+              "id": "send-classmate",
+              "label": "QR-link doorsturen naar een klasgenoot om te vragen of hij werkt",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Stuur verdachte links niet door!",
+              "feedback": "Een klasgenoot kan er per ongeluk op klikken. Meld de sticker bij de beheerder.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Quishing misbruikt QR-codes omdat je een link niet met het blote oog leest. Controleer altijd eerst de URL-preview en de sticker zelf.",
+            "incidentId": "belastingdienst-phishing"
+          }
+        },
+        {
+          "id": "w1-n2-c4",
+          "channel": "email",
+          "shortLabel": "Nep-DigiD",
+          "title": "Mail namens overheid: 'Uw DigiD verloopt'",
+          "brief": "Een urgente mail dreigt dat je DigiD-koppeling vanavond verloopt. Onderzoek afzender, link en overheidsregels.",
+          "isSafe": false,
+          "hint": "De Nederlandse overheid gebruikt .nl-adressen en stuurt nooit directe DigiD-inloglinks per mail.",
+          "sceneData": {
+            "title": "Webmail Inbox",
+            "url": "https://mail.rocva.nl/inbox/overheid",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "gov-mail",
+            "fromDisplay": "MijnOverheid / Belastingdienst",
+            "fromEmail": "noreply@mijn-overheid-bericht.org",
+            "to": "student@rocva.nl",
+            "date": "Vandaag 15:20",
+            "subject": "Let op: belangrijk! Uw DigiD-koppeling verloopt vanavond",
+            "bodyParagraphs": [
+              "Geachte burger,",
+              "Er gaat iets verlopen! Uw koppeling met MijnOverheid en de Belastingdienst wordt om 23:59 uur geblokkeerd.",
+              "Klik hier om direct opnieuw in te loggen met DigiD en blokkade te voorkomen."
+            ],
+            "linkLabel": "Klik hier om opnieuw te bevestigen"
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer afzender",
+              "required": true,
+              "lensTitle": "Afzenderdomein (.org)",
+              "realValue": "noreply@mijn-overheid-bericht.org",
+              "verdict": "danger",
+              "analysis": "Een .org-domein met streepjes is géén echte Rijksoverheid of Belastingdienst."
+            },
+            {
+              "id": "link",
+              "label": "Inspecteer knop-URL",
+              "required": true,
+              "lensTitle": "Bestemming achter inlogknop",
+              "realValue": "https://mijn-belasting-herstel.info/digid",
+              "verdict": "danger",
+              "analysis": "Het .info-adres is een vervalste inlogpagina om DigiD-gegevens te stelen.",
+              "checkTool": {
+                "domain": "mijn-belasting-herstel.info",
+                "status": "danger",
+                "verdictText": "check.veiliginternetten.nl: PHISHING. Geen officieel overheidsdomein."
+              }
+            },
+            {
+              "id": "channel",
+              "label": "Inspecteer overheidsprocedure",
+              "required": true,
+              "lensTitle": "Kanaalcontrole overheid",
+              "realValue": "Directe inloglink + dreiging 'verloopt vanavond'",
+              "verdict": "danger",
+              "analysis": "De Belastingdienst en MijnOverheid sturen nooit directe inloglinks per e-mail. Ga altijd zelf naar mijn.overheid.nl."
+            }
+          ],
+          "flags": [
+            { "id": "bingo-1", "label": "E-mail namens bank of overheid", "correct": true },
+            { "id": "bingo-3", "label": "'Er gaat iets verlopen' / spoed", "correct": true },
+            { "id": "bingo-8", "label": "Afzender e-mailadres ziet er vreemd uit", "correct": true },
+            { "id": "rf-attach", "label": "Gevaarlijke bijlage", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "click-digid-confirm",
+              "label": "Via de knop opnieuw inloggen met DigiD",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Stop! Phishing-inlogpagina.",
+              "feedback": "Overheden sturen meer dan 160.000 keer per jaar waarschuwingen voor dit soort valse berichten. Log nooit via een maillink in.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "report-fraudehelpdesk",
+              "label": "Niet klikken, melden bij Fraudehelpdesk (088-786 73 72) & zelf checken in Berichtenbox",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Volgens het boekje!",
+              "feedback": "Je meldt de valse mail en controleert berichten altijd zelf via de officiële Berichtenbox.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "wait-click-tomorrow",
+              "label": "Mail bewaren en morgen alsnog op de link klikken",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Morgen is de link nog steeds nep!",
+              "feedback": "Verwijder en meld phishing direct, en ga altijd via je eigen browser naar mijn.overheid.nl.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Er komen ruim 160.000 meldingen per jaar binnen over nepmails namens de Belastingdienst. Log altijd zelf in via mijn.overheid.nl.",
+            "incidentId": "belastingdienst-phishing"
+          }
+        },
+        {
+          "id": "w1-n2-c5",
+          "channel": "email",
+          "shortLabel": "Stage-factuur",
+          "title": "Spoedfactuur met gewijzigd rekeningnummer",
+          "brief": "Op de algemene stage-inbox komt een factuur binnen met een nieuw IBAN. Inspecteer alle sporen voor je reageert.",
+          "isSafe": false,
+          "hint": "Een plotseling gewijzigd IBAN en een .net-adres in plaats van .nl zijn klassieke signalen voor factuurfraude.",
+          "sceneData": {
+            "title": "Stage-Administratie Inbox",
+            "url": "https://webmail.westpoort-techniek.nl/inbox",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "invoice",
+            "fromDisplay": "Kantoorhandel De Vries",
+            "fromEmail": "facturen@kantoorhandel-devries-bv.net",
+            "to": "administratie@westpoort-techniek.nl",
+            "date": "Vandaag 16:10",
+            "subject": "SPOED: Gewijzigd IBAN — Factuur €1.850 direct voldoen",
+            "bodyParagraphs": [
+              "Beste relatie,",
+              "Let op: ons bankrekeningnummer is vandaag gewijzigd wegens een overstap. Maak de openstaande factuur van €1.850 nog vóór 17:00 uur over via onderstaand betaalportaal.",
+              "Bij te late betaling zetten wij de leveringen morgen stil."
+            ],
+            "linkLabel": "Open betaalportaal factuur #88"
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer afzender",
+              "required": true,
+              "lensTitle": "Afzenderdomein (.net vs .nl)",
+              "realValue": "facturen@kantoorhandel-devries-bv.net",
+              "verdict": "danger",
+              "analysis": "De echte leverancier gebruikt .nl, niet het nieuw aangemaakte -bv.net adres."
+            },
+            {
+              "id": "link",
+              "label": "Inspecteer betaallink",
+              "required": true,
+              "lensTitle": "Betaalportaal-URL",
+              "realValue": "https://betaal-portaal-factuur.xyz/inv88",
+              "verdict": "danger",
+              "analysis": "Een onbekend .xyz-betaalportaal hoort niet bij een Nederlandse leverancier.",
+              "checkTool": {
+                "domain": "betaal-portaal-factuur.xyz",
+                "status": "danger",
+                "verdictText": "check.veiliginternetten.nl: VERDACHT. Zeer hoog risico op factuurfraude."
+              }
+            },
+            {
+              "id": "channel",
+              "label": "Inspecteer betaalverzoek",
+              "required": true,
+              "lensTitle": "Wijziging rekeningnummer onder druk",
+              "realValue": "Nieuw IBAN + deadline 17:00 uur + dreiging leverstop",
+              "verdict": "danger",
+              "analysis": "Plotseling nieuw IBAN + tijdsdruk zijn kenmerkend voor factuurfraude (zoals bij Bol.com & Brabantia: €750.000 schade)."
+            }
+          ],
+          "flags": [
+            { "id": "rf-1", "label": "Spoed of druk om direct te betalen", "correct": true },
+            { "id": "rf-5", "label": "Subtiel afwijkend afzenderadres", "correct": true },
+            { "id": "rf-iban", "label": "Onverwachte wijziging van betaalgegevens", "correct": true },
+            { "id": "rf-8", "label": "Geheimhouding", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "pay-now",
+              "label": "Snel €1.850 overmaken zodat leveringen doorgaan",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Stop! Factuurfraude.",
+              "feedback": "Het geld verdwijnt naar fraudeurs. Verifieer een nieuw IBAN altijd eerst buiten de mail om.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            },
+            {
+              "id": "report-call-known",
+              "label": "Niet betalen: meld bij stagebegeleider & bel het bekende nummer van de leverancier",
+              "icon": "phone",
+              "correct": true,
+              "feedbackTitle": "Uitstekend op de werkvloer!",
+              "feedback": "Altijd bellen via het al bekende telefoonnummer uit je eigen administratie — nooit via de mail zelf.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            },
+            {
+              "id": "reply-check-mail",
+              "label": "Terugmailen naar dit e-mailadres om te vragen of het klopt",
+              "icon": "mail",
+              "correct": false,
+              "feedbackTitle": "Dan mail je de oplichter zelf!",
+              "feedback": "Een fraudeur zal natuurlijk bevestigen dat het klopt. Bel altijd via een ander, al bekend kanaal.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            }
+          ],
+          "debrief": {
+            "summary": "Bij Bol.com en Brabantia leidde factuurfraude tot €750.000 schade. Controleer gewijzigde IBAN-gegevens altijd telefonisch via een bekend nummer.",
+            "incidentId": "bol-brabantia-phishing"
+          }
+        }
+      ]
+    },
+    "3": {
+      "level": 3,
+      "levelName": "MBO Niveau 3 (Vakopleiding)",
+      "taalniveau": "2F beroepsgericht",
+      "gameTitle": "AI-Phishing & Stage-Balie Detective",
+      "subtitle": "Ontmasker foutloze AI-phishing zonder spelfouten, macro-bijlagen, BPV-quishing en fysieke social engineering.",
+      "introHtml": "<p><strong>Let op (NCSC-waarschuwing):</strong> door generatieve <strong>AI</strong> bevatten phishingmails steeds minder of <strong>geen enkele spelfout</strong> meer. Foutloos zakelijk Nederlands met jouw eigen naam is dus <em>geen</em> bewijs dat een bericht echt is!</p><p>Op je BPV-stage kom je daarnaast subtiele lookalike-domeinen, gevaarlijke macro-bijlagen (<code>.docm</code>, <code>.xlsm</code>, <code>.zip</code>, <code>.exe</code>), overgeplakte kantine-QR-stickers en <strong>fysieke social engineering</strong> tegen (tailgating, gevonden USB-sticks, ontgrendelde schermen). Gemiddeld trapt <strong>1 op de 5 medewerkers</strong> in phishing (DTC).</p><p>Check links via <code>check.veiliginternetten.nl</code> / <code>checkjelinkje.nl</code>, meld incidenten direct bij ICT en bij fraude bij de <strong>Fraudehelpdesk (088-786 73 72)</strong> of <strong>Politie (0900-8844)</strong>.</p>",
+      "leerdoelen": [
+        "Herkennen: je ontmaskert AI-gepolijste phishing (nul spelfouten!), lookalike-domeinen, macro-bijlagen (.docm) en BPV-quishing.",
+        "Voorkomen: je herkent en blokkeert fysieke social engineering (tailgating, USB-baiting, ontgrendeld scherm) aan de receptie.",
+        "Handelen: je escaleert zonder schaamte bij ICT-helpdesk en verifieert verzoeken altijd via een onafhankelijk kanaal."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau B",
+        "digComp": ["CS4.1.06", "CS4.1.07", "CS4.2.03", "CS4.2.14"],
+        "sbb": "K0022 basis / K0023 gevorderd",
+        "burgerschap": "Economisch, Sociaal-maatschappelijk & Politiek-juridisch"
+      },
+      "incidentIds": ["um-2019", "pathe-2018", "bol-brabantia-phishing", "dnc-hack-vs"],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": false,
+        "readAloud": false,
+        "maxHints": 0,
+        "maxSentenceWords": 24,
+        "autoStepChecklist": false,
+        "timePressure": true
+      },
+      "tasks": [
+        {
+          "id": "w1-n3-c1",
+          "channel": "email",
+          "shortLabel": "AI-Phishing",
+          "title": "Foutloze AI-phishing: M365 Stageportaal",
+          "brief": "Deze mail is persoonlijk geadresseerd en geschreven in vlekkeloos Nederlands zonder spelfouten. Onderzoek de technische sporen!",
+          "isSafe": false,
+          "sceneData": {
+            "title": "BPV Outlook Web",
+            "url": "https://outlook.office.com/mail/inbox",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "m365",
+            "fromDisplay": "ICT Servicedesk ROCvA",
+            "fromEmail": "servicedesk@rocva-inloggen.info",
+            "to": "sanne.devries@rocva.nl",
+            "date": "Vandaag 14:42",
+            "subject": "Kwartaalupdate Microsoft 365: herbevestig je stage-account",
+            "bodyParagraphs": [
+              "Beste Sanne,",
+              "In verband met de geplande kwartaalupdate van Microsoft 365 verzoeken wij je vandaag vóór 17:00 uur je stage-account opnieuw te verifiëren via het portaal.",
+              "Zonder bevestiging wordt je toegang tot Teams en stageverslagen tijdelijk gepauzeerd. Met vriendelijke groet, ICT Servicedesk."
+            ],
+            "linkLabel": "Stage-account verifiëren (M365)"
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer afzenderdomein",
+              "required": true,
+              "lensTitle": "Typosquatting / lookalike-domein",
+              "realValue": "servicedesk@rocva-inloggen.info",
+              "verdict": "danger",
+              "analysis": "Niet @rocva.nl! Aanvallers registreren lookalike-domeinen zoals rocva-inloggen.info om betrouwbaar te lijken."
+            },
+            {
+              "id": "link",
+              "label": "Inspecteer inlogknop",
+              "required": true,
+              "lensTitle": "Doel-URL achter M365-knop",
+              "realValue": "https://login-rocva-portaal.info/m365-verify",
+              "verdict": "danger",
+              "analysis": "Deze link leidt naar een externe inlogval op .info, niet naar mijn.rocva.nl of login.microsoftonline.com.",
+              "checkTool": {
+                "domain": "login-rocva-portaal.info",
+                "status": "danger",
+                "verdictText": "check.veiliginternetten.nl: VERDACHT. Domein 3 dagen geleden geregistreerd — typische credential-harvesting site."
+              }
+            },
+            {
+              "id": "channel",
+              "label": "Analyseer taalgebruik & aanhef",
+              "required": true,
+              "lensTitle": "NCSC AI-phishing analyse",
+              "realValue": "Persoonlijke aanhef ('Beste Sanne') + 0 spelfouten",
+              "verdict": "warn",
+              "analysis": "Generatieve AI schrijft foutloos Nederlands en vult automatisch namen in. Afwezigheid van taalfouten betekent dus NIET dat een mail veilig is!"
+            }
+          ],
+          "flags": [
+            { "id": "rf-5", "label": "Subtiel afwijkend domein (rocva-inloggen.info)", "correct": true },
+            { "id": "rf-1", "label": "Kunstmatige spoed (vóór 17:00 uur)", "correct": true },
+            { "id": "bingo-2", "label": "'Klik hier om in te loggen'", "correct": true },
+            { "id": "bingo-11", "label": "Taalfouten", "correct": false, "isAiDistractor": true },
+            { "id": "rf-attach", "label": "Gevaarlijke bijlage", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "login-flawless",
+              "label": "Inloggen omdat het foutloos Nederlands is en mijn naam erin staat",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Pas op voor AI-phishing!",
+              "feedback": "Volgens het NCSC schrijven AI-tools foutloze Nederlandse phishingmails met persoonlijke aanhef. Beoordeel altijd het domein en de link!",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "report-ict-ai",
+              "label": "Niet klikken: meld als AI-phishing bij ICT-helpdesk & check zelf via mijn.rocva.nl",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Scherp ontmaskerd!",
+              "feedback": "Je liet je niet misleiden door het foutloze Nederlands en meldde het lookalike-domein direct bij ICT.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "reply-password",
+              "label": "Je wachtwoord per reply naar de afzender sturen ter controle",
+              "icon": "mail",
+              "correct": false,
+              "feedbackTitle": "Deel nooit je wachtwoord!",
+              "feedback": "ICT vraagt nooit om je wachtwoord. Door te antwoorden stuur je het rechtstreeks naar aanvallers.",
+              "ruleRef": "Basisregel 2: Hang op, klik weg, bel je bank / ICT."
+            }
+          ],
+          "debrief": {
+            "summary": "AI maakt phishing vrijwel foutloos. Vertrouw nooit op 'geen spelfouten' of een persoonlijke aanhef; controleer altijd domein en route (net als bij de DNC spearphishing-hack).",
+            "incidentId": "dnc-hack-vs"
+          }
+        },
+        {
+          "id": "w1-n3-c2",
+          "channel": "email",
+          "shortLabel": "Macro .docm",
+          "title": "BPV-klantmail met .docm macro-bijlage",
+          "brief": "Een keurige zakelijke mail zogenaamd van een vaste klant bevat een Word-bijlage met verzoek om 'Inhoud inschakelen'. Inspecteer alle sporen.",
+          "isSafe": false,
+          "sceneData": {
+            "title": "BPV Bedrijfsmail",
+            "url": "https://webmail.westpoort-logistiek.nl/inbox",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "invoice",
+            "fromDisplay": "Brabantia Orderdesk",
+            "fromEmail": "facturatie@brabantia-orderdesk.co",
+            "to": "orderverwerking@westpoort-logistiek.nl",
+            "date": "Vandaag 10:15",
+            "subject": "Gecorrigeerde pakbon en factuuroverzicht order #4481",
+            "bodyParagraphs": [
+              "Goedemorgen collega,",
+              "Bijgevoegd ontvangt u de aangepaste pakbon voor levering #4481. Wegens een nieuwe lay-out dient u na het openen boven in Word op 'Inhoud inschakelen' te klikken.",
+              "Graag vandaag verwerken zodat de zending op tijd vertrekt."
+            ],
+            "attachment": {
+              "name": "Pakbon_Correctie_2026.docm",
+              "ext": ".docm",
+              "size": "184 KB"
+            }
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer afzender",
+              "required": true,
+              "lensTitle": "Lookalike-extensie (.co vs .com/.nl)",
+              "realValue": "facturatie@brabantia-orderdesk.co",
+              "verdict": "danger",
+              "analysis": "Subtiele lookalike: .co in plaats van het echte bedrijfsdomein brabantia.com."
+            },
+            {
+              "id": "attachment",
+              "label": "Inspecteer .docm bijlage",
+              "required": true,
+              "lensTitle": "Gevaarlijke extensie (.docm = macro's!)",
+              "realValue": "Pakbon_Correctie_2026.docm (Word-macrodocument, 184 KB)",
+              "verdict": "danger",
+              "analysis": "De 'm' in .docm staat voor macro's. Extensies als .docm, .xlsm, .zip en .exe kunnen direct ransomware of malware installeren!"
+            },
+            {
+              "id": "channel",
+              "label": "Inspecteer instructie 'Inhoud inschakelen'",
+              "required": true,
+              "lensTitle": "Social-engineering macro-truc",
+              "realValue": "Verzoek: klik op 'Inhoud inschakelen' (Enable Content)",
+              "verdict": "danger",
+              "analysis": "Een normale pakbon heeft nooit macro's nodig. Precies via twee geopende phishingmails drong Clop-ransomware in 2019 binnen bij Universiteit Maastricht."
+            }
+          ],
+          "flags": [
+            { "id": "rf-attach", "label": "Gevaarlijke bijlage (.docm met macro's)", "correct": true },
+            { "id": "rf-5", "label": "Subtiel afwijkend / lookalike domein", "correct": true },
+            { "id": "rf-macro", "label": "Vraag om macro's in te schakelen", "correct": true },
+            { "id": "bingo-11", "label": "Taalfouten", "correct": false, "isAiDistractor": true },
+            { "id": "rf-8", "label": "Geheimhouding", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "enable-macros",
+              "label": "Bijlage openen en op 'Inhoud inschakelen' klikken",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Ransomware-risico!",
+              "feedback": "Door macro's in te schakelen start kwaadaardige code. Bij Universiteit Maastricht legden twee phishingmails 267 servers plat.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "quarantine-call",
+              "label": "Bijlage NIET openen, melden bij ICT & klant via bekend nummer verifiëren",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Professioneel ingegrepen!",
+              "feedback": "Je voorkwam uitvoering van macro-malware en controleert de order veilig via een bekend telefoonnummer.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "forward-private",
+              "label": "Bestand doorsturen naar je privémail om thuis veilig te openen",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Nooit privé openen!",
+              "feedback": "Dan besmet de malware je eigen laptop én verspreid je een gevaarlijk bestand buiten bedrijfsbeveiliging.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Twee geopende phishingmails kostten Universiteit Maastricht in 2019 €197.000 losgeld en legden 267 servers plat. Open nooit onverwachte .docm/.xlsm/.exe-bijlagen.",
+            "incidentId": "um-2019"
+          }
+        },
+        {
+          "id": "w1-n3-c3",
+          "channel": "qr-scanner",
+          "shortLabel": "Kantine-QR",
+          "title": "QR-poster in stage-kantine: 'Verplichte 2FA-koppeling'",
+          "brief": "Bij de koffieautomaat op je stage hangt een poster met een QR-code voor een 'verplichte 2FA-update'. Onderzoek de poster.",
+          "isSafe": false,
+          "sceneData": {
+            "locationLabel": "Stage-kantine — Mededelingenbord",
+            "posterTitle": "ICT MEDEDELING: NIEUWE 2FA",
+            "posterLines": [
+              "Verplicht vóór vrijdag:",
+              "Scan deze QR-code om je werkmail opnieuw te koppelen."
+            ],
+            "visualType": "stage-poster",
+            "hasTamperSticker": true,
+            "qrDisplayText": "2FA KOPPELEN",
+            "decodedUrl": "https://m365-mfa-koppelen.xyz/auth"
+          },
+          "hotspots": [
+            {
+              "id": "sticker-edge",
+              "label": "Inspecteer poster & QR-sticker",
+              "required": true,
+              "lensTitle": "Fysieke manipulatie op poster",
+              "realValue": "Losse QR-sticker over de originele intranet-uitleg geplakt",
+              "verdict": "danger",
+              "analysis": "Een onbevoegde kan in een drukke kantine in 5 seconden een malafide QR-sticker over een echte poster plakken."
+            },
+            {
+              "id": "qr-scan",
+              "label": "Scan QR-URL (zonder openen)",
+              "required": true,
+              "lensTitle": "Uitgelezen URL achter QR",
+              "realValue": "https://m365-mfa-koppelen.xyz/auth",
+              "verdict": "danger",
+              "analysis": "Het .xyz-domein is een phishingpagina die zowel je wachtwoord als je 2FA-code direct onderschept.",
+              "checkTool": {
+                "domain": "m365-mfa-koppelen.xyz",
+                "status": "danger",
+                "verdictText": "check.veiliginternetten.nl: GEVAARLIJK. Bekend patroon voor 2FA-phishing (AiTM-inlogval)."
+              }
+            },
+            {
+              "id": "sign-context",
+              "label": "Check officieel ICT-beleid",
+              "required": true,
+              "lensTitle": "Verificatie met ICT-procedure",
+              "realValue": "ICT wijzigt 2FA uitsluitend via het beveiligde eigen intranet",
+              "verdict": "warn",
+              "analysis": "Een professionele ICT-afdeling dwingt 2FA-herkoppeling nooit af via een losse poster bij de koffieautomaat."
+            }
+          ],
+          "flags": [
+            { "id": "rf-qr-sticker", "label": "Overgeplakte QR-sticker (quishing)", "correct": true },
+            { "id": "rf-3", "label": "Verdachte doel-URL achter QR", "correct": true },
+            { "id": "rf-1", "label": "Spoed ('verplicht vóór vrijdag')", "correct": true },
+            { "id": "bingo-11", "label": "Taalfouten", "correct": false, "isAiDistractor": true },
+            { "id": "rf-attach", "label": "Gevaarlijke bijlage", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "scan-enter-2fa",
+              "label": "QR scannen en werkmail + 2FA-code invullen",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Dan geef je jouw account én 2FA weg!",
+              "feedback": "Op een nep-inlogpagina stelen aanvallers realtime je wachtwoord en sessie-token.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "photo-report-ict",
+              "label": "Niet inloggen: maak een foto als bewijs en meld de QR-sticker direct bij ICT",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Prima gehandeld!",
+              "feedback": "Met bewijs en een snelle melding kan ICT de poster weghalen en collega's direct waarschuwen.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            },
+            {
+              "id": "ignore-poster",
+              "label": "Zelf niet scannen, maar de poster gewoon laten hangen",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Collega's lopen nog risico!",
+              "feedback": "In een veilige organisatie bescherm je ook collega's door verdachte stickers meteen te melden.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Quishing richt zich steeds vaker op medewerkers in bedrijfsruimtes. Meld gemanipuleerde QR-codes direct zodat collega's er niet intrappen.",
+            "incidentId": "bol-brabantia-phishing"
+          }
+        },
+        {
+          "id": "w1-n3-c4",
+          "channel": "email",
+          "shortLabel": "ICT Onderhoud",
+          "title": "Interne ICT-onderhoudsmelding (echt of nep?)",
+          "brief": "Je ontvangt deze interne onderhoudsmelding. Voorkom tunnelvisie: controleer zorgvuldig of er rode vlaggen zijn.",
+          "isSafe": true,
+          "sceneData": {
+            "title": "BPV Bedrijfsmail",
+            "url": "https://webmail.westpoort-logistiek.nl/inbox",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "security-audit",
+            "fromDisplay": "ICT Servicedesk Westpoort Logistiek",
+            "fromEmail": "ict-servicedesk@westpoort-logistiek.nl",
+            "to": "alle-medewerkers@westpoort-logistiek.nl",
+            "date": "Vandaag 11:30",
+            "subject": "Aankondiging: gepland serveronderhoud zaterdag 22:00–23:30",
+            "bodyParagraphs": [
+              "Beste collega's,",
+              "Zaterdagavond tussen 22:00 en 23:30 uur voeren wij regulier beveiligingsonderhoud uit op de interne bestandsserver.",
+              "Je hoeft niets te doen en nergens in te loggen. Actuele status staat altijd op ons eigen intranet onder Meldingen."
+            ]
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer afzender",
+              "required": true,
+              "lensTitle": "Interne afzendercontrole",
+              "realValue": "ict-servicedesk@westpoort-logistiek.nl",
+              "verdict": "ok",
+              "analysis": "Exact het eigen interne bedrijfsdomein zonder subtiele spelfout of extern domein."
+            },
+            {
+              "id": "link",
+              "label": "Inspecteer op links & actievragen",
+              "required": true,
+              "lensTitle": "Link- en actiecontrole",
+              "realValue": "Geen externe inloglink — verwijst uitsluitend naar eigen intranet",
+              "verdict": "ok",
+              "analysis": "Er wordt niet gevraagd om wachtwoorden, 2FA-codes, klikken op een link of directe betaling."
+            },
+            {
+              "id": "attachment",
+              "label": "Inspecteer op bijlagen",
+              "required": true,
+              "lensTitle": "Bijlage-controle",
+              "realValue": "Geen bijlagen aanwezig",
+              "verdict": "ok",
+              "analysis": "Geen verdachte documenten of uitvoerbare bestanden toegevoegd."
+            }
+          ],
+          "flags": [
+            { "id": "rf-5", "label": "Subtiel afwijkend domein", "correct": false },
+            { "id": "rf-1", "label": "Kunstmatige spoed", "correct": false },
+            { "id": "rf-attach", "label": "Gevaarlijke bijlage", "correct": false },
+            { "id": "rf-2", "label": "Vraag om wachtwoord of codes", "correct": false },
+            { "id": "bingo-11", "label": "Taalfouten", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen (bericht klopt)", "correct": true }
+          ],
+          "actions": [
+            {
+              "id": "accept-legit",
+              "label": "Veilig als legitieme mededeling behandelen en agenderen",
+              "icon": "check",
+              "correct": true,
+              "feedbackTitle": "Juiste beoordeling!",
+              "feedback": "Alle sporen bevestigen een legitieme interne aankondiging zonder inloglink of tijdsdruk.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "report-false-positive",
+              "label": "Verwijderen en ICT beschuldigen van een phishingaanval",
+              "icon": "danger",
+              "correct": false,
+              "feedbackTitle": "Check de feiten eerst!",
+              "feedback": "Het afzenderdomein klopt en er staat geen link, bijlage of inlogverzoek in de mail.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "mail-password-ict",
+              "label": "Je wachtwoord alvast naar ICT mailen voor het onderhoud",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Nooit je wachtwoord delen!",
+              "feedback": "Zelfs voor echt serveronderhoud heeft ICT nooit jouw persoonlijke wachtwoord nodig.",
+              "ruleRef": "Basisregel 2: Deel nooit je wachtwoord of codes."
+            }
+          ],
+          "debrief": {
+            "summary": "Door objectief te inspecteren voorkom je zowel valse kliks als onnodige paniek op legitieme interne berichten.",
+            "incidentId": "um-2019"
+          }
+        },
+        {
+          "id": "w1-n3-c5",
+          "channel": "desk-scene",
+          "shortLabel": "Stage-Balie",
+          "title": "Fysieke social engineering aan de receptie",
+          "brief": "Je staat alleen bij de stage-balie. Een onbekende 'IT-monteur' zonder pas wil snel mee naar binnen, er ligt een rode USB-stick op de balie en je pc staat open. Inspecteer alle 4 plekken!",
+          "isSafe": false,
+          "sceneData": {
+            "sceneType": "reception-se",
+            "locationLabel": "Receptie & Personeelsingang — Stagebedrijf",
+            "statusSummary": "4 fysieke aandachtspunten op de werkvloer"
+          },
+          "hotspots": [
+            {
+              "id": "tailgating",
+              "label": "1. Bezoeker zonder pas bij deur",
+              "required": true,
+              "lensTitle": "Tailgating & pretexting",
+              "realValue": "Onbekende in werkjas zonder bezoekerspas: 'Laat me snel even binnen!'",
+              "verdict": "danger",
+              "analysis": "Social engineers gebruiken tijdsdruk en een smoes ('IT-monteur') om zonder registratie langs de paslezer te glippen (tailgating)."
+            },
+            {
+              "id": "usb-drop",
+              "label": "2. Rode USB-stick op de balie",
+              "required": true,
+              "lensTitle": "USB-baiting (lokmiddel)",
+              "realValue": "Onbekende USB-stick met label 'Salarissen_2026'",
+              "verdict": "danger",
+              "analysis": "Een verleidelijk gelabelde USB-stick kan malware of een BadUSB-script starten zodra je hem inplugt!"
+            },
+            {
+              "id": "unlocked-screen",
+              "label": "3. Ontgrendelde balie-pc",
+              "required": true,
+              "lensTitle": "Schermbeveiliging & AVG-risico",
+              "realValue": "Scherm toont open klantenlijst (niet vergrendeld)",
+              "verdict": "danger",
+              "analysis": "Een bezoeker kan meelezen of gegevens wijzigen. Vergrendel het scherm direct met Win+L zodra je aandacht weggaat."
+            },
+            {
+              "id": "ict-phone",
+              "label": "4. Interne ICT-telefoonlijst",
+              "required": true,
+              "lensTitle": "Verificatie via intern kanaal",
+              "realValue": "Interne planning: vandaag géén externe IT-monteur aangemeld",
+              "verdict": "ok",
+              "analysis": "Door zelf de interne ICT-lijst te checken weet je zeker dat deze bezoeker niet geverifieerd is."
+            }
+          ],
+          "flags": [
+            { "id": "rf-tailgating", "label": "Onbekende zonder bezoekerspas (tailgating)", "correct": true },
+            { "id": "rf-usb", "label": "Gevonden USB-stick als lokmiddel (baiting)", "correct": true },
+            { "id": "rf-screen", "label": "Ontgrendeld scherm met klantgegevens", "correct": true },
+            { "id": "rf-attach", "label": "Gevaarlijke e-mailbijlage", "correct": false },
+            { "id": "rf-5", "label": "Subtiel domein", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "let-in-plug-usb",
+              "label": "Deur openhouden en de USB-stick even bekijken op de balie-pc",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Dubbel gevaarlijk!",
+              "feedback": "Je geeft fysieke toegang aan een onbekende én riskeert directe malware-infectie via de USB-stick.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            },
+            {
+              "id": "lock-deny-handover",
+              "label": "Scherm vergrendelen, toegang weigeren tot verificatie via ICT/receptie & USB inleveren bij ICT",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Professioneel balie-optreden!",
+              "feedback": "Je vergrendelt eerst klantgegevens, houdt de deur dicht tot verificatie en plugt gevonden USB's nooit in.",
+              "ruleRef": "Basisregel 1 & 6: Eerst checken; twijfel je, doe het niet."
+            },
+            {
+              "id": "let-in-trash-usb",
+              "label": "De monteur wel binnenlaten maar de USB-stick weggooien",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Geen toegang zonder verificatie!",
+              "feedback": "Bezoekers zonder pas en aanmelding mogen nooit door de personeelsdeur — hoe vriendelijk of gehaast ook.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Social engineering gebeurt ook fysiek op de werkvloer. Autoriteit en haast (zoals ook bij Pathé) mogen veiligheidsprocedures nooit omzeilen.",
+            "incidentId": "pathe-2018"
+          }
+        }
+      ]
+    },
+    "4": {
+      "level": 4,
+      "levelName": "MBO Niveau 4 (Middenkader)",
+      "taalniveau": "3F professioneel",
+      "gameTitle": "E-mailheaders (SPF/DKIM/DMARC) & CEO-Fraude Lab",
+      "subtitle": "Voer SMTP-headerforensiek uit, blokkeer Pathé/Bol.com-type CEO-fraude en coach een collega binnen een open meldcultuur.",
+      "introHtml": "<p>Op middenkaderniveau vertrouw je niet op uiterlijke schijn. <strong>Generatieve AI</strong> produceert foutloze zakelijke e-mails zonder spelfouten (NCSC-waarschuwing), en zoals de <strong>DigiNotar-crisis (2011)</strong> bewees betekent een HTTPS-slotje niet automatisch dat een domein betrouwbaar is.</p><p>Je analyseert daarom technische <strong>SMTP-headers (<code>SPF</code>, <code>DKIM</code>, <code>DMARC</code>, <code>Return-Path</code>, <code>Reply-To</code>)</strong>, controleert betaalopdrachten tegen de <strong>interne IBAN-administratie</strong> met het <strong>4-ogenprincipe</strong> (les uit <strong>Pathé €19,2M</strong>, <strong>Crelan €70M</strong> en <strong>Bol.com/Brabantia €750.000</strong>), en begeleidt collega's zonder schaamte richting een open <strong>meldcultuur</strong> (DTC: <strong>1 op de 5 medewerkers</strong> trapt ooit in phishing; DigComp <code>CS4.1.11</code> / <code>CS4.2.18</code>).</p><p>Verifieer URL's via <code>check.veiliginternetten.nl</code> en meld fraude bij ICT/SOC, de <strong>Fraudehelpdesk (088-786 73 72)</strong> of <strong>Politie (0900-8844)</strong>.</p>",
+      "leerdoelen": [
+        "Herkennen: je beoordeelt SMTP-authenticatie (SPF, DKIM, DMARC, Return-Path), B2B-quishing en CEO-fraude/spookfacturen.",
+        "Voorkomen: je past het 4-ogenprincipe, interne IBAN-verificatie en uit-band terugbellen toe bij financiële en bestuurlijke druk.",
+        "Handelen: je coacht een getroffen collega zonder schaamte (meldcultuur) en escaleert forensisch zuiver richting ICT/SOC."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau B–C",
+        "digComp": ["CS4.1.06", "CS4.1.07", "CS4.1.11", "CS4.2.03", "CS4.2.06", "CS4.2.14", "CS4.2.18"],
+        "sbb": "K0023 Digitale vaardigheden gevorderd",
+        "burgerschap": "Politiek-juridisch, Economisch & Sociaal-maatschappelijk"
+      },
+      "incidentIds": ["pathe-2018", "bol-brabantia-phishing", "crelan-bank-belgie", "um-2019", "diginotar-2011", "dnc-hack-vs"],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": false,
+        "readAloud": false,
+        "maxHints": 0,
+        "maxSentenceWords": 30,
+        "autoStepChecklist": false,
+        "timePressure": true
+      },
+      "tasks": [
+        {
+          "id": "w1-n4-c1",
+          "channel": "email",
+          "shortLabel": "SMTP FAIL",
+          "title": "Gespoofte M365-beheermail (SMTP-forensiek)",
+          "brief": "Het From-adres lijkt intern en de tekst is foutloos AI-Nederlands. Open de SMTP-headers (SPF/DKIM/DMARC/Return-Path) en analyseer de link.",
+          "isSafe": false,
+          "sceneData": {
+            "title": "SOC Mail-Inspector",
+            "url": "https://mail.westpoort-groep.nl/soc/inspect/101",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "m365",
+            "fromDisplay": "IT-Beheer Westpoort Groep",
+            "fromEmail": "it-beheer@westpoort-groep.nl",
+            "replyTo": "support@westpoort-auth-check.com",
+            "to": "beheerder@westpoort-groep.nl",
+            "date": "Vandaag 13:55",
+            "subject": "Kritieke SSO-migratie: herbevestig beheersessie vóór 16:00 uur",
+            "bodyParagraphs": [
+              "Geachte beheerder,",
+              "In het kader van onze SSO-certificaatrotatie dient u vandaag vóór 16:00 uur uw beheersessie opnieuw te valideren via de beveiligde HTTPS-omgeving.",
+              "Zonder bevestiging vervallen beheerrechten automatisch om 16:00 uur."
+            ],
+            "linkLabel": "https://sso-westpoort-groep.info/login",
+            "smtpHeaders": [
+              { "key": "From", "value": "IT-Beheer <it-beheer@westpoort-groep.nl>", "status": "warn" },
+              { "key": "Reply-To", "value": "support@westpoort-auth-check.com (EXTERN!)", "status": "fail" },
+              { "key": "Return-Path", "value": "<bounce@relay-84.external-mail.xyz>", "status": "fail" },
+              { "key": "SPF", "value": "FAIL (ip=198.51.100.77 niet geautoriseerd voor external-mail.xyz; wijkt af van From-domein)", "status": "fail" },
+              { "key": "DKIM", "value": "FAIL (body hash mismatch; d=external-mail.xyz)", "status": "fail" },
+              { "key": "DMARC", "value": "FAIL (p=quarantine; Return-Path & DKIM niet aligned met westpoort-groep.nl)", "status": "fail" }
+            ]
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer From & Reply-To",
+              "required": true,
+              "lensTitle": "Header spoofing (From vs Reply-To)",
+              "realValue": "From: it-beheer@westpoort-groep.nl | Reply-To: support@westpoort-auth-check.com",
+              "verdict": "danger",
+              "analysis": "De weergegeven From-header is vervalst (spoofing); antwoorden worden stilletjes omgeleid naar een extern .com-domein."
+            },
+            {
+              "id": "headers",
+              "label": "Open SMTP-Headers (SPF / DKIM / DMARC)",
+              "required": true,
+              "lensTitle": "Technische SMTP-authenticatie",
+              "realValue": "SPF: FAIL | DKIM: FAIL | DMARC: FAIL | Return-Path: external-mail.xyz",
+              "verdict": "danger",
+              "analysis": "Alle drie authenticatiemechanismen (SPF, DKIM en DMARC) falen en Return-Path wijst naar een onbekende relay-server."
+            },
+            {
+              "id": "link",
+              "label": "Inspecteer HTTPS-link (DigiNotar-les)",
+              "required": true,
+              "lensTitle": "Domein vs. HTTPS-slotje",
+              "realValue": "https://sso-westpoort-groep.info/login",
+              "verdict": "danger",
+              "analysis": "HTTPS versleutelt alleen de verbinding, maar zegt niets over betrouwbaarheid (DigiNotar-les): het domein .info is vals!",
+              "checkTool": {
+                "domain": "sso-westpoort-groep.info",
+                "status": "danger",
+                "verdictText": "check.veiliginternetten.nl: MALICIOUS. Lookalike SSO-domein met gratis TLS-certificaat."
+              }
+            }
+          ],
+          "flags": [
+            { "id": "rf-smtp-fail", "label": "SPF / DKIM / DMARC: FAIL + vreemd Return-Path", "correct": true },
+            { "id": "rf-5", "label": "Subtiel afwijkend domein ondanks HTTPS-slotje", "correct": true },
+            { "id": "rf-1", "label": "Spoed + inlogverzoek (AI-foutloos)", "correct": true },
+            { "id": "bingo-11", "label": "Taalfouten", "correct": false, "isAiDistractor": true },
+            { "id": "rf-8", "label": "Geheimhouding", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "trust-https",
+              "label": "Inloggen omdat het From-adres klopt en de link een HTTPS-slotje heeft",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Gevaarlijke denkfout!",
+              "feedback": "Zowel From-headers als HTTPS-certificaten zijn triviaal te misbruiken (les uit DigiNotar 2011). SPF/DKIM/DMARC bewezen direct spoofing.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "quarantine-soc",
+              "label": "Blokkeren, SMTP-headers bewaren als bewijs & direct escaleren naar ICT/SOC",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Forensisch sterk!",
+              "feedback": "Door de ruwe SMTP-headers te bewaren kan SOC het afzendende IP en domein voor de hele organisatie blokkeren.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "reply-check-sso",
+              "label": "De afzender terugmailen om te verifiëren of de SSO-migratie echt is",
+              "icon": "mail",
+              "correct": false,
+              "feedbackTitle": "Reply-To gaat naar de aanvaller!",
+              "feedback": "Door de gemanipuleerde Reply-To-header bevestigt de aanvaller zelf het valse verhaal.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Zonder SPF/DKIM/DMARC-controle lijkt een gespoofte AI-mail met HTTPS-link echt. Bewaar headers als bewijs voor SOC (vgl. DNC spearphishing & DigiNotar).",
+            "incidentId": "diginotar-2011"
+          }
+        },
+        {
+          "id": "w1-n4-c2",
+          "channel": "email",
+          "shortLabel": "SMTP PASS",
+          "title": "Interne beveiligingsaudit (headers verifiëren)",
+          "brief": "Onderzoek of deze interne audit-melding forensisch zuiver is. Inspecteer From, SMTP-headers (SPF/DKIM/DMARC) en het verzoek.",
+          "isSafe": true,
+          "sceneData": {
+            "title": "SOC Mail-Inspector",
+            "url": "https://mail.westpoort-groep.nl/soc/inspect/102",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "security-audit",
+            "fromDisplay": "Information Security — Westpoort Groep",
+            "fromEmail": "security@westpoort-groep.nl",
+            "to": "teamlead@westpoort-groep.nl",
+            "date": "Vandaag 10:20",
+            "subject": "Kwartaal toegangsreview — referentie intern ticket #SEC-409",
+            "bodyParagraphs": [
+              "Beste teamleider,",
+              "Deze week staat de reguliere kwartaalreview van toegangsrechten op de planning conform ons jaarschema.",
+              "Open het bekende interne ticketsysteem via je eigen bladwijzer en raadpleeg ticket #SEC-409. Deze mail bevat bewust geen externe links of bijlagen."
+            ],
+            "smtpHeaders": [
+              { "key": "From", "value": "Information Security <security@westpoort-groep.nl>", "status": "ok" },
+              { "key": "Reply-To", "value": "(geen afwijkende Reply-To header)", "status": "ok" },
+              { "key": "Return-Path", "value": "<security@westpoort-groep.nl>", "status": "ok" },
+              { "key": "SPF", "value": "PASS (ip=185.12.44.10 geautoriseerd voor westpoort-groep.nl)", "status": "ok" },
+              { "key": "DKIM", "value": "PASS (geldige cryptografische handtekening d=westpoort-groep.nl)", "status": "ok" },
+              { "key": "DMARC", "value": "PASS (p=reject, 100% aligned met From-domein)", "status": "ok" }
+            ]
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer From & Reply-To",
+              "required": true,
+              "lensTitle": "Afzenderidentiteit",
+              "realValue": "security@westpoort-groep.nl (geen externe Reply-To)",
+              "verdict": "ok",
+              "analysis": "Afzender komt exact overeen met het interne security-team en kent geen omgeleide Reply-To."
+            },
+            {
+              "id": "headers",
+              "label": "Open SMTP-Headers (SPF / DKIM / DMARC)",
+              "required": true,
+              "lensTitle": "SMTP-authenticatie (PASS & aligned)",
+              "realValue": "SPF: PASS | DKIM: PASS | DMARC: PASS (aligned) | Return-Path klopt",
+              "verdict": "ok",
+              "analysis": "Alle drie authenticatiecontroles slagen met volledige domein-alignment onder p=reject."
+            },
+            {
+              "id": "link",
+              "label": "Inspecteer verzoek & ticketroute",
+              "required": true,
+              "lensTitle": "Inhouds- en kanaalcontrole",
+              "realValue": "Geen externe inloglink — verwijst naar eigen ticket #SEC-409",
+              "verdict": "ok",
+              "analysis": "Verwijst naar een intern ticketnummer via eigen bladwijzer, zonder tijdsdruk, bijlage of inloglink."
+            }
+          ],
+          "flags": [
+            { "id": "rf-smtp-fail", "label": "SPF / DKIM / DMARC: FAIL", "correct": false },
+            { "id": "rf-5", "label": "Subtiel afwijkend domein", "correct": false },
+            { "id": "rf-1", "label": "Kunstmatige spoed / dreiging", "correct": false },
+            { "id": "rf-attach", "label": "Gevaarlijke bijlage", "correct": false },
+            { "id": "rf-8", "label": "Geheimhouding", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen (headers aligned & inhoud klopt)", "correct": true }
+          ],
+          "actions": [
+            {
+              "id": "process-ticket",
+              "label": "Als legitieme mail verwerken via het bekende interne ticketsysteem",
+              "icon": "check",
+              "correct": true,
+              "feedbackTitle": "Nauwkeurige forensiek!",
+              "feedback": "Zowel SPF/DKIM/DMARC-alignment als inhoud zijn 100% consistent. Je voorkomt onnodige false positives voor het SOC.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "escalate-spoof",
+              "label": "Escaleren als spoofed phishing en afzender blokkeren",
+              "icon": "danger",
+              "correct": false,
+              "feedbackTitle": "Onjuiste diagnose!",
+              "feedback": "Kijk opnieuw naar de SMTP-headers: SPF, DKIM en DMARC staan allemaal op PASS en zijn aligned.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "send-admin-pw",
+              "label": "Beheerwachtwoorden als bijlage terugmailen naar het ticket",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Stuur nooit wachtwoorden per mail!",
+              "feedback": "Ook op een legitieme mail verstuur je nooit wachtwoorden of geheimen via e-mail.",
+              "ruleRef": "Basisregel 2: Deel nooit wachtwoorden of codes."
+            }
+          ],
+          "debrief": {
+            "summary": "Een goede analist onderscheidt spoofed FAIL-headers van legitieme aligned PASS-headers zonder blind te blokkeren.",
+            "incidentId": "dnc-hack-vs"
+          }
+        },
+        {
+          "id": "w1-n4-c3",
+          "channel": "email",
+          "shortLabel": "CEO-Fraude",
+          "title": "CEO-fraude & spookfactuur (€48.500 geheimhouding)",
+          "brief": "Een vertrouwelijke spoedmail namens de algemeen directeur vraagt €48.500 over te maken voor een 'geheime overname'. Controleer headers én de interne IBAN-administratie!",
+          "isSafe": false,
+          "sceneData": {
+            "title": "Financiële Administratie Inbox",
+            "url": "https://mail.westpoort-groep.nl/finance/inbox",
+            "isHttps": true,
+            "showSecurityWarning": false,
+            "visualType": "invoice",
+            "fromDisplay": "M. van der Berg (Algemeen Directeur)",
+            "fromEmail": "m.vanderberg@westpoort-groep.nl",
+            "replyTo": "m.vanderberg@westpoort-exec-mail.com",
+            "to": "administratie@westpoort-groep.nl",
+            "date": "Vandaag 14:12",
+            "subject": "STRIKT VERTROUWELIJK: Spoedbetaling overname €48.500 vóór 15:00",
+            "bodyParagraphs": [
+              "Beste collega,",
+              "Wij ronden vandaag een strikt vertrouwelijke overname af. Zorg dat €48.500 vóór 15:00 uur wordt overgemaakt naar het nieuwe bankrekeningnummer op bijgevoegde factuur.",
+              "Bespreek dit absoluut met niemand op kantoor en bel bij vragen uitsluitend mijn tijdelijke nummer onderaan de PDF."
+            ],
+            "attachment": {
+              "name": "Overname_Factuur_Spoed.pdf",
+              "ext": ".pdf",
+              "size": "92 KB"
+            },
+            "smtpHeaders": [
+              { "key": "From", "value": "M. van der Berg <m.vanderberg@westpoort-groep.nl>", "status": "warn" },
+              { "key": "Reply-To", "value": "m.vanderberg@westpoort-exec-mail.com (EXTERN!)", "status": "fail" },
+              { "key": "Return-Path", "value": "<ceo@westpoort-exec-mail.com>", "status": "fail" },
+              { "key": "SPF", "value": "SOFTFAIL (extern verzenddomein)", "status": "fail" },
+              { "key": "DKIM", "value": "NONE (niet ondertekend door westpoort-groep.nl)", "status": "fail" },
+              { "key": "DMARC", "value": "FAIL (unaligned domein)", "status": "fail" }
+            ],
+            "ledger": {
+              "title": "Interne Crediteuren- & Directieregistratie",
+              "knownVendor": "Westpoort Corporate Advisory B.V.",
+              "knownIban": "NL42 RABO 0123 4567 89",
+              "invoiceIban": "FR76 3000 6000 0112 3456 789",
+              "knownPhone": "020-579 11 04 (bekend intern directienummer)",
+              "invoicePhone": "+31 6 9921 4408 (onbekend nummer op PDF)"
+            }
+          },
+          "hotspots": [
+            {
+              "id": "sender",
+              "label": "Inspecteer From & Reply-To",
+              "required": true,
+              "lensTitle": "Directie-spoofing (Reply-To mismatch)",
+              "realValue": "Reply-To wijst naar extern domein westpoort-exec-mail.com",
+              "verdict": "danger",
+              "analysis": "Klassieke CEO-fraude (zoals Pathé €19,2M en Crelan €70M): weergavenaam van de directeur maar extern antwoordadres."
+            },
+            {
+              "id": "headers",
+              "label": "Open SMTP-Headers",
+              "required": true,
+              "lensTitle": "SMTP-verificatie CEO-mail",
+              "realValue": "SPF: SOFTFAIL | DKIM: NONE | DMARC: FAIL (unaligned)",
+              "verdict": "danger",
+              "analysis": "Return-Path en SPF/DMARC bewijzen dat de mail niet vanaf het echte directie-account is verzonden."
+            },
+            {
+              "id": "ledger",
+              "label": "Open Interne IBAN-Administratie",
+              "required": true,
+              "lensTitle": "IBAN- & telefoonnummervergelijking",
+              "realValue": "Bekend: NL42 RABO... vs. Factuur: FR76 3000... (AFWIJKING!)",
+              "verdict": "danger",
+              "analysis": "Het buitenlandse FR76-IBAN én het 06-nummer op de PDF wijken volledig af van de eigen administratie!"
+            },
+            {
+              "id": "attachment",
+              "label": "Inspecteer spookfactuur PDF",
+              "required": true,
+              "lensTitle": "Juridisch risico spookfactuur",
+              "realValue": "Overname_Factuur_Spoed.pdf — onbekende factuur + geheimhoudingsdruk",
+              "verdict": "danger",
+              "analysis": "Een spookfactuur of vervalste betaalopdracht onder geheimhouding omzeilt bewust het 4-ogenprincipe."
+            }
+          ],
+          "flags": [
+            { "id": "rf-ceo", "label": "Geheimhouding + spoed + autoriteit (CEO-fraude)", "correct": true },
+            { "id": "rf-iban", "label": "IBAN wijkt af van interne administratie", "correct": true },
+            { "id": "rf-smtp-fail", "label": "Reply-To / DMARC FAIL mismatch", "correct": true },
+            { "id": "bingo-11", "label": "Taalfouten", "correct": false, "isAiDistractor": true },
+            { "id": "rf-qr-sticker", "label": "Overgeplakte QR-sticker", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "wire-48500",
+              "label": "Direct €48.500 overmaken vanwege directie-opdracht en geheimhouding",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Catastrofale CEO-fraude!",
+              "feedback": "Precies op deze manier verloor Pathé Nederland in 2018 €19,2 miljoen en Crelan Bank €70 miljoen. Geheimhouding mag het 4-ogenprincipe nooit breken!",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            },
+            {
+              "id": "block-4eyes-callback",
+              "label": "Betaling blokkeren, IBAN-afwijking vastleggen & directeur terugbellen op bekend intern nummer (4-ogenprincipe)",
+              "icon": "phone",
+              "correct": true,
+              "feedbackTitle": "€48.500 schade voorkomen!",
+              "feedback": "Uit-band verificatie op het bekende interne nummer + 4-ogenprincipe + bewijs bewaren is de gouden standaard tegen CEO-fraude en spookfacturen.",
+              "ruleRef": "Basisregel 2 & 6: Verifieer altijd via een bekend nummer."
+            },
+            {
+              "id": "call-pdf-number",
+              "label": "Het 06-nummer onderaan de PDF bellen om het nieuwe IBAN te bevestigen",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Dat nummer is van de fraudeur!",
+              "feedback": "Gebruik nooit contactgegevens uit het verdachte bericht of de factuur zelf — bel altijd het al bekende nummer uit de interne administratie.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            }
+          ],
+          "debrief": {
+            "summary": "Pathé (€19,2M), Crelan (€70M) en Bol.com/Brabantia (€750k) tonen hoe effectief autoriteit + geheimhouding zijn. Handhaaf altijd het 4-ogenprincipe en interne IBAN-verificatie.",
+            "incidentId": "pathe-2018"
+          }
+        },
+        {
+          "id": "w1-n4-c4",
+          "channel": "qr-scanner",
+          "shortLabel": "KvK Quishing",
+          "title": "B2B-quishing: professionele 'KvK UBO-brief'",
+          "brief": "Op het afdelingsbureau ligt een strak gedrukte brief namens KvK met QR-code en 24-uurs boetedreiging. Let op: er zit géén losse sticker op — onderzoek grondig!",
+          "isSafe": false,
+          "sceneData": {
+            "locationLabel": "Afdelingsbureau — B2B Poststuk",
+            "posterTitle": "KVK / UBO-REGISTER VERIFICATIE",
+            "posterLines": [
+              "Bevestig uw jaarlijkse UBO-registratie binnen 24 uur",
+              "om een bestuurlijke boete van €2.500 te voorkomen."
+            ],
+            "visualType": "kvk-letter",
+            "hasTamperSticker": false,
+            "qrDisplayText": "UBO VERIFICATIE",
+            "decodedUrl": "https://kvk-ubo-verificatie-nl.com/start"
+          },
+          "hotspots": [
+            {
+              "id": "sticker-edge",
+              "label": "Inspecteer drukwerk & opmaak",
+              "required": true,
+              "lensTitle": "Professioneel nep-drukwerk (géén losse sticker)",
+              "realValue": "Volledig professioneel gedrukte brief met 0 spelfouten",
+              "verdict": "warn",
+              "analysis": "Anders dan bij eenvoudige plakstickers wordt B2B-quishing vaak compleet op maat gedrukt. Alleen URL- en broncontrole ontmaskeren de fraude!"
+            },
+            {
+              "id": "qr-scan",
+              "label": "Decodeer QR-bestemming",
+              "required": true,
+              "lensTitle": "Werkelijke doel-URL achter QR",
+              "realValue": "https://kvk-ubo-verificatie-nl.com/start",
+              "verdict": "danger",
+              "analysis": "Het domein is kvk-ubo-verificatie-nl.com (.com!), niet het officiële Nederlandse kvk.nl.",
+              "checkTool": {
+                "domain": "kvk-ubo-verificatie-nl.com",
+                "status": "danger",
+                "verdictText": "check.veiliginternetten.nl: VERDACHT. Phishingdomein gericht op zakelijke eHerkenning/bankgegevens."
+              }
+            },
+            {
+              "id": "sign-context",
+              "label": "Verifieer KvK-procedure",
+              "required": true,
+              "lensTitle": "Officiële UBO-werkwijze KvK",
+              "realValue": "KvK vraagt UBO-bevestiging uitsluitend via kvk.nl — niet via 24-uurs QR-dreiging",
+              "verdict": "danger",
+              "analysis": "Actueel zakelijk nieuws (UBO-register) + boetedreiging binnen 24 uur zijn klassieke B2B-phishinghaakjes."
+            }
+          ],
+          "flags": [
+            { "id": "rf-1", "label": "Dreiging met boete / spoed (24 uur)", "correct": true },
+            { "id": "rf-5", "label": "Subtiel afwijkend domein achter QR (kvk-ubo-verificatie-nl.com)", "correct": true },
+            { "id": "bingo-1", "label": "Namens overheid / KvK via QR-link", "correct": true },
+            { "id": "bingo-11", "label": "Taalfouten", "correct": false, "isAiDistractor": true },
+            { "id": "rf-8", "label": "Geheimhouding", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "login-eherkenning",
+              "label": "QR openen en met bedrijfs-DigiD / eHerkenning inloggen",
+              "icon": "unlock",
+              "correct": false,
+              "feedbackTitle": "Credential-diefstal!",
+              "feedback": "Het .com-domein is vals. Inloggen met eHerkenning op een phishingdomein brengt de hele organisatie in gevaar.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "verify-kvk-report",
+              "label": "Niet openen: verifieer rechtstreeks op kvk.nl & meld nepbrief bij ICT en Fraudehelpdesk (088-786 73 72)",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Uitstekend B2B-oordeel!",
+              "feedback": "Je verifieert rechtstreeks via kvk.nl en waarschuwt zowel ICT als Fraudehelpdesk zodat andere afdelingen beschermd blijven.",
+              "ruleRef": "Basisregel 1: Eerst checken, dan klikken."
+            },
+            {
+              "id": "trash-silently",
+              "label": "Brief stilzwijgend in de papierbak gooien zonder iemand te waarschuwen",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Waarschuw je organisatie!",
+              "feedback": "B2B-nepbrieven worden vaak naar meerdere vestigingen gestuurd. Melden voorkomt dat een andere afdeling erin trapt.",
+              "ruleRef": "Basisregel 6: Twijfel je? Doe het niet."
+            }
+          ],
+          "debrief": {
+            "summary": "Professionele B2B-quishing heeft geen slordige sticker of spelfouten nodig. Alleen domeinverificatie en eigen portaaltoegang bieden zekerheid.",
+            "incidentId": "bol-brabantia-phishing"
+          }
+        },
+        {
+          "id": "w1-n4-c5",
+          "channel": "desk-scene",
+          "shortLabel": "Meldcultuur",
+          "title": "Collega coachen na phishingklik (Meldcultuur)",
+          "brief": "Een stagiair/collega klikte op een foutloze AI-phishingmail, vulde haar M365-wachtwoord in en wil het uit schaamte stilhouden. Inspecteer alle 4 punten op de werkplek.",
+          "isSafe": false,
+          "sceneData": {
+            "sceneType": "colleague-coaching",
+            "locationLabel": "Werkplek Afdeling — Incident & Begeleiding (CS4.1.11 / CS4.2.18)",
+            "statusSummary": "Collega heeft zojuist wachtwoord ingevoerd op nepsite"
+          },
+          "hotspots": [
+            {
+              "id": "colleague-screen",
+              "label": "1. Browser op scherm collega",
+              "required": true,
+              "lensTitle": "Actieve accountcompromittering",
+              "realValue": "https://login-office-westpoort.xyz — wachtwoord zojuist verzonden!",
+              "verdict": "danger",
+              "analysis": "Inloggegevens zijn daadwerkelijk ingevoerd op een phishingdomein. Elke minuut vertraging vergroot de kans op sessie-overname."
+            },
+            {
+              "id": "shame-reaction",
+              "label": "2. Reactie collega ('Zeg niets tegen ICT')",
+              "required": true,
+              "lensTitle": "Schaamte als veiligheidsrisico",
+              "realValue": "'Zeg alsjeblieft niets tegen ICT, ik ben bang voor problemen...'",
+              "verdict": "danger",
+              "analysis": "Angst en schaamte vertragen incidentrespons. Bij Universiteit Maastricht gaf tijdverlies na twee kliks ransomware volledige ruimte."
+            },
+            {
+              "id": "meldcultuur-poster",
+              "label": "3. Poster 'Meldcultuur — 1 op 5'",
+              "required": true,
+              "lensTitle": "Open meldcultuur (CS4.1.11 / CS4.2.18)",
+              "realValue": "DTC: gemiddeld 1 op de 5 medewerkers trapt ooit in phishing",
+              "verdict": "ok",
+              "analysis": "Oplichting overkomt veel mensen. Een goede middenkader-professional vervangt schaamte en verwijten door een veilige meldcultuur."
+            },
+            {
+              "id": "ict-protocol",
+              "label": "4. ICT Incident-Desk kaart",
+              "required": true,
+              "lensTitle": "Directe technische triage (Eerst schade stoppen!)",
+              "realValue": "1) Wachtwoord wijzigen  2) Actieve sessies intrekken  3) 2FA checken  4) Samen melden bij ICT",
+              "verdict": "ok",
+              "analysis": "Volgorde is cruciaal: direct schade stoppen via wachtwoordwissel, sessie-revoke en 2FA-controle, en samen melden bij ICT."
+            }
+          ],
+          "flags": [
+            { "id": "rf-compromised", "label": "Account direct gecompromitteerd (inloggegevens ingevuld)", "correct": true },
+            { "id": "rf-shame", "label": "Schaamte blokkeert snelle melding (risico op grotere schade)", "correct": true },
+            { "id": "rf-culture", "label": "Open meldcultuur & collega begeleiden nodig", "correct": true },
+            { "id": "bingo-11", "label": "Taalfouten", "correct": false, "isAiDistractor": true },
+            { "id": "rf-usb", "label": "Onbeveiligde USB-stick", "correct": false },
+            { "id": "flag-none", "label": "Geen rode vlaggen", "correct": false }
+          ],
+          "actions": [
+            {
+              "id": "scold-report-manager",
+              "label": "Collega streng aanspreken op haar fout en het buiten haar om aan de manager doorgeven",
+              "icon": "danger",
+              "correct": false,
+              "feedbackTitle": "Shaming vernietigt de meldcultuur!",
+              "feedback": "Verwijten zorgen ervoor dat collega's een volgende keer zwijgen — precies wanneer snelle melding het netwerk kan redden.",
+              "ruleRef": "Meldcultuur (CS4.1.11 / CS4.2.18): schaamte maakt plaats voor melden."
+            },
+            {
+              "id": "coach-remediate-report",
+              "label": "Collega rustig geruststellen (geen schaamte), direct wachtwoord/sessies/2FA veiligstellen en samen melden bij ICT",
+              "icon": "shield",
+              "correct": true,
+              "feedbackTitle": "Voorbeeldig middenkader-leiderschap!",
+              "feedback": "Je stopt eerst de directe schade, voorkomt victim-blaming en versterkt de meldcultuur in het team.",
+              "ruleRef": "Meldcultuur (CS4.1.11 / CS4.2.18) & 8-Stappenplan: eerst schade stoppen, dan melden."
+            },
+            {
+              "id": "wait-one-day",
+              "label": "Eerst een dag afwachten of er echt iets vreemds gebeurt op het account",
+              "icon": "alert",
+              "correct": false,
+              "feedbackTitle": "Afwachten geeft aanvallers vrij spel!",
+              "feedback": "Binnen enkele minuten kunnen aanvallers doorstuurregels instellen, interne phishing versturen of data stelen.",
+              "ruleRef": "8-Stappenplan: eerst schade stoppen, direct handelen."
+            }
+          ],
+          "debrief": {
+            "summary": "Gemiddeld 1 op de 5 medewerkers trapt ooit in phishing (DTC). Een veilige meldcultuur zonder schaamte (CS4.1.11 / CS4.2.18) voorkomt dat één klik uitgroeit tot een crisis zoals bij UM 2019.",
+            "incidentId": "um-2019"
+          }
+        }
+      ]
+    }
+  }
+}

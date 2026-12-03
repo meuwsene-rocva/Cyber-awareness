@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docentenhandleiding &amp; Hub — Cyber Awareness MBO (ROCvA Westpoort)</title>
+  <meta name="description" content="ROCvA MBO College Westpoort docentenhub voor Cyber Awareness MBO (niveaus 1–4): dekkingsmatrix (MBO Raad 3.1, DigComp 3.0, SBB K0022/K0023, Burgerschap 2027), Canvas iframe-embedgenerator, SpeedGrader verificatiecode-checker en .imscc-importhandleiding.">
+  <link rel="stylesheet" href="src/shared/tokens.css">
+  <link rel="stylesheet" href="src/shared/base.css">
+  <link rel="stylesheet" href="portal/portal.css">
+</head>
+<body data-portal-page="docent">
+  <a class="skip-link" href="#main-content">Direct naar hoofdinhoud</a>
+
+  <header class="game-header portal-header no-print" data-hide-in-embed>
+    <div class="portal-header__inner">
+      <div class="portal-header__brand">
+        <span class="brand-crest" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" focusable="false">
+            <g>
+              <path d="M32 4L8 12.8V30.4C8 44.6 18.2 55.8 32 60C45.8 55.8 56 44.6 56 30.4V12.8L32 4Z" fill="#ED1A3B"/>
+              <path d="M32 9.2L13.2 16V30.1C13.2 41.3 21.1 50.3 32 54.1C42.9 50.3 50.8 41.3 50.8 30.1V16L32 9.2Z" fill="#C8102E"/>
+              <path d="M18.5 22L23.4 40.5H27.8L32 27.6L36.2 40.5H40.6L45.5 22H40.8L38.1 33.4L34.3 22H29.7L25.9 33.4L23.2 22H18.5Z" fill="#FFFFFF"/>
+              <rect x="20" y="44.2" width="24" height="3.2" rx="1.6" fill="#FFFFFF" opacity="0.92"/>
+            </g>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-org">ROC van Amsterdam — MBO College Westpoort</span>
+          <span class="brand-series">Cyber Awareness MBO · Docentenhub</span>
+        </div>
+      </div>
+
+      <div class="portal-header__actions">
+        <a class="btn btn-header-docent" href="index.html">Naar Studentenportaal</a>
+      </div>
+    </div>
+
+    <nav class="docent-jump-nav" aria-label="Hoofdnavigatie docentenhub">
+      <div class="docent-jump-nav__inner">
+        <a class="docent-jump-link" href="#verificatie">Verificatiecode-Checker</a>
+        <a class="docent-jump-link" href="#embed-generator">Canvas Embed-Generator</a>
+        <a class="docent-jump-link" href="#dekkingsmatrix">Dekkingsmatrix (20 games)</a>
+        <a class="docent-jump-link" href="#canvas-import">Canvas .imscc Import</a>
+        <a class="docent-jump-link" href="#pedagogische-zorg">Pedagogische Zorg</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="portal-shell" data-docent-hub>
+    <section class="portal-hero portal-hero--docent" aria-labelledby="docent-h1">
+      <div class="portal-hero__copy">
+        <span class="portal-eyebrow">MBO College Westpoort · Docentenhandleiding</span>
+        <h1 id="docent-h1">Docentenhandleiding &amp; Hub — Cyber Awareness MBO (Niveaus 1–4)</h1>
+        <p class="portal-hero__lead">
+          Centrale werkplek voor docenten: controleer SpeedGrader-verificatiecodes 100% lokaal, genereer Canvas-veilige <code>&lt;iframe&gt;</code>-embeds voor alle 20 praktijkgames, bekijk de officiële curriculummapping en importeer de <code>.imscc</code>-pakketten.
+        </p>
+        <div class="portal-hero__chips">
+          <span class="portal-chip-tag portal-chip-tag--red">MBO Raad 3.1 (4.1 &amp; 4.2)</span>
+          <span class="portal-chip-tag">DigComp 3.0 Area 4 (17 statements)</span>
+          <span class="portal-chip-tag">SBB K0022 &amp; K0023</span>
+          <span class="portal-chip-tag portal-chip-tag--info">Burgerschap (2027)</span>
+        </div>
+      </div>
+
+      <div class="portal-hero__visual">
+        <div class="docent-kpi-grid" aria-label="Kerncijfers lessenserie">
+          <div class="docent-kpi">
+            <span class="docent-kpi__value">4</span>
+            <span class="docent-kpi__label">MBO-niveaus (1–4)</span>
+          </div>
+          <div class="docent-kpi">
+            <span class="docent-kpi__value">5</span>
+            <span class="docent-kpi__label">Lesweken</span>
+          </div>
+          <div class="docent-kpi">
+            <span class="docent-kpi__value">20</span>
+            <span class="docent-kpi__label">Praktische HTML-games</span>
+          </div>
+          <div class="docent-kpi">
+            <span class="docent-kpi__value">5</span>
+            <span class="docent-kpi__label">Canvas .imscc-pakketten</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. SpeedGrader Verificatiecode-Checker -->
+    <section id="verificatie" class="docent-section" aria-labelledby="verificatie-h2">
+      <div class="docent-section__head">
+        <h2 id="verificatie-h2">1. SpeedGrader Verificatiecode-Checker</h2>
+        <p class="portal-section-lead">
+          Plak de ingeleverde code (formaat <code>ROCVA-N&lt;1-4&gt;-W&lt;1-5&gt;-&lt;80-100&gt;-&lt;4HEX&gt;</code>) en de volledige naam van de student om direct de FNV-1a-controlecode te valideren.
+        </p>
+      </div>
+
+      <form data-verify-form novalidate>
+        <div class="verify-form-grid">
+          <div class="form-field">
+            <label class="form-label" for="verify-code-input">Verificatiecode uit Canvas SpeedGrader</label>
+            <input id="verify-code-input" class="input input-mono" type="text" data-verify-code-input autocomplete="off" spellcheck="false" placeholder="Bijv. ROCVA-N2-W1-88-4F2A">
+            <span class="form-hint">Hoofdletters en extra spaties aan het begin of einde worden automatisch verwerkt.</span>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="verify-name-input">Volledige naam student (zoals op het certificaat)</label>
+            <input id="verify-name-input" class="input" type="text" data-verify-name-input autocomplete="off" placeholder="Bijv. Sanne de Vries">
+            <span class="form-hint">Accenten blijven behouden; hoofdletters en dubbele spaties worden genormaliseerd.</span>
+          </div>
+        </div>
+
+        <div class="verify-actions" style="margin-top: 16px;">
+          <button type="submit" class="btn btn-primary" data-verify-submit>Controleer verificatiecode</button>
+          <button type="button" class="btn btn-secondary" data-verify-reset>Wissen</button>
+        </div>
+      </form>
+
+      <div id="verify-result" class="verify-result" data-verify-result role="status" aria-live="polite" aria-atomic="true">
+        <p>Vul een verificatiecode en studentnaam in en klik op <strong>Controleer verificatiecode</strong>.</p>
+      </div>
+
+      <p class="form-hint">
+        <strong>Privacygarantie:</strong> verificatie werkt 100% lokaal in je browser (deterministische FNV-1a 32-bit checksum) — er worden geen studentgegevens verstuurd naar externe servers.
+      </p>
+    </section>
+
+    <!-- 2. Canvas <iframe> Embed-Code Generator -->
+    <section id="embed-generator" class="docent-section" aria-labelledby="embed-h2">
+      <div class="docent-section__head">
+        <h2 id="embed-h2">2. Canvas <code>&lt;iframe&gt;</code> Embed-Code Generator (Alle 20 Games)</h2>
+        <p class="portal-section-lead">
+          Kies een MBO-niveau en lesweek om direct een Canvas-allowlist-veilige <code>&lt;iframe&gt;</code>-embedcode met <code>?embed=true</code> te genereren voor een Canvas-pagina of opdracht (<code>&lt;/&gt;</code> HTML-editor).
+        </p>
+      </div>
+
+      <div class="embed-controls-grid">
+        <div class="form-field">
+          <label class="form-label" for="embed-level">MBO-niveau</label>
+          <select id="embed-level" class="select" data-embed-level>
+            <option value="1" selected>Niveau 1 — Entree (1F)</option>
+            <option value="2">Niveau 2 — Basisberoeps (2F)</option>
+            <option value="3">Niveau 3 — Vakopleiding (2F BPV)</option>
+            <option value="4">Niveau 4 — Middenkader (3F)</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="embed-week">Lesweek &amp; thema</label>
+          <select id="embed-week" class="select" data-embed-week>
+            <option value="1" selected>Week 1 — Phishing, Smishing, Quishing &amp; Social Engineering</option>
+            <option value="2">Week 2 — Accounts, Wachtwoorden, 2FA &amp; KopieID</option>
+            <option value="3">Week 3 — Online Fraude, Geldezels, Crypto &amp; AI-Deepfakes</option>
+            <option value="4">Week 4 — Ransomware, Updates, Netwerken &amp; BYOD</option>
+            <option value="5">Week 5 — Cyber Response Desk, Welzijn &amp; Praktijkexamen (≥80%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="embed-summary-strip" data-embed-game-summary>
+        <div><strong>Geselecteerde praktijkgame (Niveau 1 · Week 1):</strong> Berichten-Check: Nep of Echt?</div>
+        <div>Embed-URL: <code>https://meuwsene-rocva.github.io/Cyber-awareness/games/n1-w1-phishing.html?embed=true</code></div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="embed-code">Gegenereerde Canvas HTML-embedcode (alleen toegestane Canvas-stijlen)</label>
+        <textarea id="embed-code" class="textarea embed-code-output" data-embed-code readonly rows="4" spellcheck="false">&lt;iframe src="https://meuwsene-rocva.github.io/Cyber-awareness/games/n1-w1-phishing.html?embed=true" title="ROCvA Cyber Awareness — Week 1: Berichten-Check: Nep of Echt? (MBO Niveau 1)" width="100%" height="780" style="width: 100%; height: 780px; border: 1px solid #DCE2EA; border-radius: 8px; background: #F4F5F7;" allow="fullscreen" allowfullscreen="allowfullscreen" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+      </div>
+
+      <div class="embed-actions">
+        <button type="button" class="btn btn-dark" data-embed-copy-btn>Kopieer embed-code</button>
+        <a class="btn btn-secondary" data-embed-open-link href="games/n1-w1-phishing.html" target="_blank" rel="noopener">Open lokale game in nieuw tabblad</a>
+        <span class="embed-copy-status" data-embed-copy-status role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- 3. Curriculummapping & Dekkingsmatrix -->
+    <section id="dekkingsmatrix" class="docent-section" aria-labelledby="matrix-h2">
+      <div class="docent-section__head">
+        <h2 id="matrix-h2">3. Curriculummapping &amp; Dekkingsmatrix (4 MBO-niveaus × 5 Weken)</h2>
+        <p class="portal-section-lead">
+          Volledige onderbouwing van alle 20 praktijkgames op MBO Raad Servicedocument 3.1, DigComp 3.0 Area 4, SBB-keuzedelen K0022/K0023 en Burgerschap (WEB + instellingsexamen 1 augustus 2027).
+        </p>
+      </div>
+
+      <div class="frameworks-grid">
+        <article class="framework-card">
+          <h3>MBO Raad Servicedocument 3.1 (mei 2026 — Gebied 4)</h3>
+          <ul>
+            <li><strong>4.1 Beveiligen van apparaten:</strong> risico's inschatten, apparaten/content beschermen, procedures volgen en AI-risico's (DigComp A=3, B=4, C=5).</li>
+            <li><strong>4.2 Beschermen van persoonlijke gegevens en privacy:</strong> eigen gegevens en klantgegevens integer beschermen (DigComp A=2, B=3, C=4).</li>
+            <li><strong>Niveaus A / B / C:</strong> Niveau A (MBO 1–2), Niveau B (referentie MBO 3–4), Niveau C (MBO 4 / ICT / collega's begeleiden).</li>
+            <li><strong>Toelichting 4.3:</strong> <em>4.3 Bevorderen van welzijn</em> is in MBO Raad 3.1 gemarkeerd als <code>nvt</code> (privésfeer), maar wordt in deze module expliciet geborgd via DigComp 3.0 Area 4.3 en Vitaal burgerschap.</li>
+          </ul>
+        </article>
+
+        <article class="framework-card">
+          <h3>DigComp 3.0 Area 4 (JRC 2025 — 17 Statements)</h3>
+          <ul>
+            <li><strong>CS4.1.* (Apparaten &amp; AI):</strong> <code>CS4.1.04</code>, <code>CS4.1.06</code>, <code>CS4.1.07 [AI-E]</code>, <code>CS4.1.08</code>, <code>CS4.1.10 [AI-E]</code>, <code>CS4.1.11</code>.</li>
+            <li><strong>CS4.2.* (Privacy &amp; Misleiding):</strong> <code>CS4.2.01</code>, <code>CS4.2.03</code>, <code>CS4.2.06</code>, <code>CS4.2.07</code>, <code>CS4.2.08</code>, <code>CS4.2.09</code>, <code>CS4.2.14</code>, <code>CS4.2.18</code>.</li>
+            <li><strong>CS4.3.* (Welzijn &amp; Bescherming):</strong> <code>CS4.3.10</code>, <code>CS4.3.12</code>, <code>CS4.3.15</code>.</li>
+          </ul>
+          <details class="portal-details">
+            <summary>Bekijk alle 17 DigComp 3.0 statements (incl. [AI-E])</summary>
+            <div class="portal-details__body">
+              <ul class="digcomp-list" data-digcomp-statements-list>
+                <li class="digcomp-item"><strong>CS4.1.07 [AI-E]</strong> Begrijpen hoe AI wordt gebruikt bij cyberaanvallen en beveiliging.</li>
+                <li class="digcomp-item"><strong>CS4.1.10 [AI-E]</strong> Concrete AI-aanvallen herkennen zoals voice cloning en deepfakes.</li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <article class="framework-card">
+          <h3>SBB Keuzedelen K0022 &amp; K0023</h3>
+          <ul>
+            <li><strong>K0022 Digitale vaardigheden basis (MBO 2–3, voorbereiding N1):</strong> phishing, spam, virus, ransomware, spyware, HTTPS, DigiD, social engineering, sterke wachtwoorden, spookfacturen.</li>
+            <li><strong>K0023 Digitale vaardigheden gevorderd (MBO 3–4):</strong> geavanceerde dreigingen, AVG &amp; privacy op de werkvloer, BYOD, incidentafhandeling en collega's ondersteunen.</li>
+          </ul>
+        </article>
+
+        <article class="framework-card">
+          <h3>Burgerschap (WEB — 4 Dimensies &amp; 1 augustus 2027)</h3>
+          <ul>
+            <li><strong>Politiek-juridisch:</strong> strafrecht (geldezels/witwassen, hacken, heling, afpersing), politie en AVG.</li>
+            <li><strong>Economisch:</strong> nepshops, veilig betalen, social-media-advertenties en nepvacatures.</li>
+            <li><strong>Sociaal-maatschappelijk:</strong> veilig online deelnemen, niet meewerken aan criminaliteit, open meldcultuur.</li>
+            <li><strong>Vitaal:</strong> online welzijn, omgaan met schaamte/stress bij sextortion en omstandershulp.</li>
+            <li><strong>Instellingsexamen 1 augustus 2027:</strong> vanaf schooljaar 2027–2028 verplicht instellingsexamen burgerschap met digitale vraagstukken als maatschappelijk thema (géén 5e dimensie).</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="table-scroll-wrap">
+        <table class="docent-table">
+          <caption>Tabel 1 — Niveaudifferentiatie MBO Niveau 1 t/m 4 (NLQF, taalniveau &amp; scaffolding)</caption>
+          <thead>
+            <tr>
+              <th scope="col">MBO-niveau &amp; NLQF</th>
+              <th scope="col">Taalniveau</th>
+              <th scope="col">MBO Raad 3.1</th>
+              <th scope="col">DigComp 3.0</th>
+              <th scope="col">SBB Keuzedeel</th>
+              <th scope="col">Begeleiding &amp; Scaffolding</th>
+            </tr>
+          </thead>
+          <tbody data-docent-levels-tbody>
+            <tr>
+              <th scope="row">MBO Niveau 1 (Entree) · NLQF 1</th>
+              <td>1F / A2–B1</td>
+              <td>Oriëntatie op Niveau A (4.1 &amp; 4.2)</td>
+              <td>Basisniveau (Level 1–2)</td>
+              <td>Voorbereiding op K0022</td>
+              <td>Max. 12 woorden/zin · Voorleesknop (speechSynthesis) · Onbeperkte hints</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-scroll-wrap">
+        <table class="docent-table docent-table--matrix">
+          <caption>Tabel 2 — Dekkingsmatrix 5 Weken × 4 MBO-niveaus (alle 20 praktijkgames met directe Embed-koppeling)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Lesweek, Thema &amp; Kaders</th>
+              <th scope="col">Niveau 1 (Entree)</th>
+              <th scope="col">Niveau 2 (Basisberoeps)</th>
+              <th scope="col">Niveau 3 (Vakopleiding)</th>
+              <th scope="col">Niveau 4 (Middenkader)</th>
+            </tr>
+          </thead>
+          <tbody data-docent-matrix-tbody>
+            <tr>
+              <th scope="row">Week 1 t/m 5</th>
+              <td>Wordt geladen uit curriculum-data.js</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Canvas LMS .imscc Import Handleiding -->
+    <section id="canvas-import" class="docent-section" aria-labelledby="canvas-h2">
+      <div class="docent-section__head">
+        <h2 id="canvas-h2">4. Canvas LMS <code>.imscc</code> Importhandleiding &amp; Dual-Delivery</h2>
+        <p class="portal-section-lead">
+          Importeer de complete module of een enkel MBO-niveau rechtstreeks in Canvas LMS (Common Cartridge 1.1.0 + Canvas Extensions).
+        </p>
+      </div>
+
+      <div class="table-scroll-wrap">
+        <table class="docent-table">
+          <caption>Beschikbare Canvas LMS exportpakketten (<code>canvas-export/</code>)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Bestandspad</th>
+              <th scope="col">Doelgroep</th>
+              <th scope="col">Inhoud</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>canvas-export/cyber-awareness-mbo-alle-niveaus.imscc</code></td>
+              <td>Alle 4 MBO-niveaus (Masterpakket)</td>
+              <td>5 weken × 4 niveaus = 20 Dual-Delivery opdrachten + uitlegpagina's</td>
+            </tr>
+            <tr>
+              <td><code>canvas-export/cyber-awareness-mbo-niveau-1.imscc</code></td>
+              <td>MBO Niveau 1 (Entree / 1F)</td>
+              <td>5 lesweken met 1F-uitleg, voorleesknop en 5 praktijkgames</td>
+            </tr>
+            <tr>
+              <td><code>canvas-export/cyber-awareness-mbo-niveau-2.imscc</code></td>
+              <td>MBO Niveau 2 (Basisberoeps / 2F)</td>
+              <td>5 lesweken (MBO Raad A / K0022) met 5 praktijkgames</td>
+            </tr>
+            <tr>
+              <td><code>canvas-export/cyber-awareness-mbo-niveau-3.imscc</code></td>
+              <td>MBO Niveau 3 (Vakopleiding / 2F-BPV)</td>
+              <td>5 lesweken (MBO Raad B / AI-phishing &amp; BPV) met 5 praktijkgames</td>
+            </tr>
+            <tr>
+              <td><code>canvas-export/cyber-awareness-mbo-niveau-4.imscc</code></td>
+              <td>MBO Niveau 4 (Middenkader / 3F)</td>
+              <td>5 lesweken (MBO Raad B–C / K0023 / SOC &amp; AVG 72u) met 5 praktijkgames</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Stappenplan importeren in Canvas LMS</h3>
+      <ol class="imscc-steps-list">
+        <li>Open jouw Canvas-cursus en klik in het linkermenu op <strong>Instellingen</strong>.</li>
+        <li>Klik rechts op <strong>Cursusinhoud importeren</strong>.</li>
+        <li>Kies bij <em>Inhoudstype</em> voor <strong>Canvas Cursus Exportpakket</strong> (<em>Canvas Course Export Package</em>).</li>
+        <li>Selecteer het gewenste <code>.imscc</code>-bestand uit <code>canvas-export/</code>, kies <strong>Alle inhoud</strong> en klik op <strong>Importeren</strong>.</li>
+        <li>Controleer de aangemaakte <strong>Modules</strong>, <strong>Pagina's</strong> en <strong>Opdrachten</strong> en publiceer ze per lesweek voor jouw klas.</li>
+      </ol>
+
+      <div class="dual-delivery-grid">
+        <article class="dual-delivery-card">
+          <h3>Dual-Delivery: Online Embed + Offline HTML Fallback</h3>
+          <p>
+            Canvas Files sandboxed geüploade HTML-previews standaard zonder <code>allow-scripts</code>. Daarom combineert elke Canvas-opdracht twee veilige leveringsvormen:
+          </p>
+          <ul>
+            <li><strong>Online <code>&lt;iframe&gt;</code>-embed (<code>?embed=true</code>):</strong> laadt de gehoste HTTPS-game met volledige interactieve SVG, Canvas 2D en Web Audio.</li>
+            <li><strong>Offline HTML-download (<code>web_resources/games/*.html</code> via <code>$IMS-CC-FILEBASE$</code>):</strong> exact dezelfde 100% zelfstandige zero-CDN game als downloadbaar bestand voor strenge schoolfirewalls of offline laptops.</li>
+          </ul>
+          <p class="form-hint">
+            Eigen intranet-URL gebruiken? Herbouw de pakketten met <code>python3 scripts/build_imscc.py --base-url &lt;eigen-https-url&gt;</code>.
+          </p>
+        </article>
+
+        <article class="dual-delivery-card">
+          <h3>SpeedGrader Nakijk-Workflow (≥80% Certificaat)</h3>
+          <ol class="imscc-steps-list">
+            <li>De student speelt de praktijkgame tot minimaal <strong>80%</strong> score.</li>
+            <li>De student vult naam (en optioneel klas) in en ontvangt het ROCvA Certificaat + code <code>ROCVA-N&lt;1-4&gt;-W&lt;1-5&gt;-&lt;SCORE&gt;-&lt;4HEX&gt;</code>.</li>
+            <li>In Canvas levert de student de verificatiecode in via <strong>Tekstinvoer</strong> of uploadt het <strong>PDF/SVG-certificaat</strong>.</li>
+            <li>Als docent controleer je de code binnen 2 seconden met de <strong>Verificatiecode-Checker</strong> bovenaan deze pagina.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Pedagogische Zorg, Sextortion & Meldcultuur -->
+    <section id="pedagogische-zorg" class="docent-section" aria-labelledby="zorg-h2">
+      <div class="docent-section__head">
+        <h2 id="zorg-h2">5. Pedagogische Zorg, Sextortion-Richtlijn, Meldcultuur &amp; HALT</h2>
+        <p class="portal-section-lead">
+          Richtlijnen voor veilig en respectvol lesgeven over gevoelige thema's in MBO 1 t/m 4.
+        </p>
+      </div>
+
+      <div class="care-box">
+        <h3>Sextortion &amp; Deepnudes — Trauma-Informed Zorgregel (Zonder Schaamte)</h3>
+        <p class="care-box__reassurance">
+          Het is nooit jouw schuld. Het is niet jouw schuld. Niemand mag jou afpersen met echte of met AI gemaakte beelden (deepnudes).
+        </p>
+        <ul>
+          <li><strong>Veilige klascultuur:</strong> bied een rustige, veilige sfeer en directe routering naar hulp, zonder dat studenten persoonlijke ervaringen of details hoeven te delen in de klas.</li>
+          <li><strong>Geen expliciete beelden, geen schaamte:</strong> alle opdrachten werken met kalme omstander- of blufmail-scenario's gericht op: niet betalen, niets extra sturen, screenshots bewaren zonder beelden door te sturen en direct hulp inschakelen.</li>
+          <li><strong>Officiële Nederlandse hulplijnen:</strong> <strong>Helpwanted.nl</strong>, <strong>Politie afdeling Zeden (0900-8844)</strong>, <strong>Meldknop.nl</strong> en <strong>Slachtofferhulp Nederland (0900-0101)</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="dual-delivery-grid">
+        <article class="meldcultuur-box">
+          <h3>Open Meldcultuur op School &amp; Stage</h3>
+          <p>
+            Schaamte over een verkeerde klik of telefoontje vergroot de schade. Normaliseer direct melden bij docent, BPV-begeleider of ICT-helpdesk — zeker bij foutloze AI-phishing waar iedereen mee te maken kan krijgen.
+          </p>
+        </article>
+
+        <article class="dual-delivery-card">
+          <h3>HALT Juridische Context &amp; Entree-Inclusie (N1)</h3>
+          <p>
+            <strong>HALT &amp; Strafrecht:</strong> maak concreet wat een strafblad en het missen van een <strong>VOG</strong> betekenen voor MBO-stage en werk bij geldezels (witwassen, ook bij €0), ID uitlenen (RPS) en hacken (max. 2 jaar cel / €20.500 boete). Wijs jongeren met hacktalent positief op <strong>ChangeYourGame</strong> (<code>publicaties.politie.nl/changeyourgame/</code>).
+          </p>
+          <p>
+            <strong>Niveau 1 Entree:</strong> alle N1-games en het portaal bieden 1F-zinnen (≤12 woorden), ruime klikvlakken (≥44px), onbeperkte hints en een ingebouwde voorleesknop (<code>speechSynthesis</code>).
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="portal-footer no-print" data-hide-in-embed>
+    <div class="portal-footer__inner">
+      <span><strong>MBO College Westpoort — ROC van Amsterdam</strong> · Docentenhub Cyber Awareness MBO (Niveaus 1–4) · 100% Zero-CDN</span>
+      <a href="index.html" class="portal-footer__link">Terug naar Studentenportaal</a>
+    </div>
+  </footer>
+
+  <script src="src/shared/curriculum-data.js"></script>
+  <script src="src/shared/svg-scenes.js"></script>
+  <script src="src/shared/core.js"></script>
+  <script src="portal/portal.js"></script>
+</body>
+</html>

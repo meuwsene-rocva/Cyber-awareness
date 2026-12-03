@@ -1,0 +1,2611 @@
+{
+  "week": 5,
+  "slug": "crisis-examen",
+  "title": "Week 5: Cyber Response Desk, Welzijn & Praktijkexamen (≥80%)",
+  "shortTitle": "Response Desk & Examen",
+  "themeRule": "Eerst schade stoppen, daarna melden — en schaam je nooit.",
+  "levels": {
+    "1": {
+      "level": 1,
+      "levelName": "MBO Niveau 1 (Entree)",
+      "taalniveau": "1F / A2-B1",
+      "gameTitle": "Hulp-Balie & Praktijkexamen (Niveau 1)",
+      "subtitle": "Zet de hulpstappen goed. Kies het juiste meldpunt. Haal jouw certificaat!",
+      "introHtml": "<p>In dit examen help je mensen bij online problemen. Eerst stop je de schade. Daarna meld je het incident. Je schaamt je nooit. Met 80% of hoger krijg je het certificaat.</p>",
+      "leerdoelen": [
+        "Herkennen: Je ziet wanneer een rekening of bericht nep is.",
+        "Voorkomen: Je schermt je BSN en pasfoto af op een kopie.",
+        "Handelen: Je zet de 8 hulpstappen in de juiste volgorde.",
+        "Melden: Je kiest het juiste meldpunt. Je schaamt je nooit."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Oriëntatie-A + Welzijn",
+        "digComp": [
+          "CS4.2.07",
+          "CS4.3.10",
+          "CS4.3.15"
+        ],
+        "sbb": "Voorbereiding K0022",
+        "burgerschap": "Politiek-juridisch, Economisch, Sociaal & Vitaal (2027)"
+      },
+      "incidentIds": [
+        "canvas-shinyhunters-2026",
+        "ahold-delhaize-2026",
+        "bol-brabantia-phishing"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": true,
+        "readAloud": true,
+        "maxHints": 99,
+        "maxSentenceWords": 12,
+        "timePressure": false
+      },
+      "tasks": [
+        {
+          "id": "s1-stappenplan",
+          "type": "sequencer",
+          "stationNumber": 1,
+          "shortLabel": "1. 8 Stappen",
+          "title": "Station 1: Het 8-Stappenplan",
+          "story": "Je klikte op een neppe pakket-sms. Je vulde je bankgegevens in. Nu belt een oplichter jou op. Zet eerst stap 1 tot 4 op volgorde. Daarna zet je stap 5 tot 8 goed.",
+          "instruction": "Klik op een stap rechts. Hij komt links op de volgende plek. Klik daarna op Controleer volgorde.",
+          "guidedChunks": true,
+          "useSimpleText": true,
+          "chunkWeights": [12.5, 12.5],
+          "chunks": [
+            {
+              "id": "chunk-1",
+              "title": "Deel 1: Schade stoppen (stap 1 tot 4)",
+              "expectedIds": [
+                "step-1-stop",
+                "step-2-bewijs",
+                "step-3-bank",
+                "step-4-accounts"
+              ],
+              "shuffleOrder": [
+                "step-3-bank",
+                "step-1-stop",
+                "step-4-accounts",
+                "step-2-bewijs"
+              ],
+              "successText": "Goed gedaan! Eerst stop je altijd de schade. Nu komt deel 2."
+            },
+            {
+              "id": "chunk-2",
+              "title": "Deel 2: Melden en praten (stap 5 tot 8)",
+              "expectedIds": [
+                "step-5-fraudehelpdesk",
+                "step-6-politie",
+                "step-7-extra-meldingen",
+                "step-8-praten"
+              ],
+              "shuffleOrder": [
+                "step-7-extra-meldingen",
+                "step-5-fraudehelpdesk",
+                "step-8-praten",
+                "step-6-politie"
+              ],
+              "successText": "Top! Alle 8 stappen staan op volgorde. Ga naar Station 2."
+            }
+          ],
+          "ruleRef": "Volgorde is belangrijk: eerst schade stoppen, daarna melden."
+        },
+        {
+          "id": "s2-meldpunten",
+          "type": "router",
+          "stationNumber": 2,
+          "shortLabel": "2. Meldpunten",
+          "title": "Station 2: Meldpunten Schakelbord",
+          "instruction": "Lees elk bericht links. Kies de juiste hulpknoppen rechts. Kies ook de veilige actie.",
+          "unitWeight": 7,
+          "agencyPool": [
+            "noodnummer-112",
+            "eigen-bank",
+            "fraudehelpdesk",
+            "politie",
+            "cmi",
+            "helpwanted",
+            "meldknop",
+            "slachtofferhulp",
+            "changeyourgame"
+          ],
+          "tickets": [
+            {
+              "id": "n1-t1",
+              "code": "W5-N1-01",
+              "category": "Lopende oplichting",
+              "channel": "phone",
+              "appTitle": "Inkomend gesprek",
+              "appSubtitle": "Onbekend nummer",
+              "sender": "Nep-bankmedewerker",
+              "tone": "urgent",
+              "statusLabel": "LOPEND — SPOED",
+              "message": "Een nep-bankmedewerker is nu aan de lijn. Een koerier staat bijna voor de deur. Hij wil nu jouw pinpas ophalen.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk gesprek",
+                  "detail": "De beller wil nu jouw pinpas ophalen. Een echte bank doet dat nooit."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk urgentie",
+                  "detail": "De dader is nu onderweg naar je huis. Dit is direct gevaar."
+                }
+              ],
+              "requiredAgencies": ["noodnummer-112"],
+              "agencyPrompt": "Kies 1 juist meldpunt.",
+              "actionPrompt": "Kies de veilige actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Hang op en bel direct 112.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Geef je pinpas mee voor controle.",
+                  "correct": false,
+                  "wrongReason": "Geef nooit je pinpas of pincode aan iemand mee."
+                },
+                {
+                  "id": "a3",
+                  "label": "Wacht tot morgen met bellen.",
+                  "correct": false,
+                  "wrongReason": "De oplichting gebeurt nu. Bel direct 112."
+                }
+              ],
+              "hint": "De koerier komt nu al. Welk noodnummer bel je bij spoed?",
+              "feedbackSuccess": "Heel goed! Bij een lopende scam aan de deur bel je direct 112.",
+              "feedbackRule": "Regel 2: Hang op, klik weg, bel je bank. Bel 112 bij spoed."
+            },
+            {
+              "id": "n1-t2",
+              "code": "W5-N1-02",
+              "category": "Phishing & bankfraude",
+              "channel": "phone",
+              "appTitle": "Berichten",
+              "appSubtitle": "Pakket-sms",
+              "sender": "Onbekende afzender",
+              "tone": "standard",
+              "statusLabel": "MELDING",
+              "message": "Je klikte op een neppe pakket-sms. Daarna schreef iemand geld af. Je wilt advies en dit melden.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk schade",
+                  "detail": "Er is geld afgeschreven via een nep-betaallink."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk doel",
+                  "detail": "Je wilt fraude melden voor advies én officieel aangifte doen."
+                }
+              ],
+              "requiredAgencies": ["fraudehelpdesk", "politie"],
+              "agencyPrompt": "Kies de 2 juiste meldpunten.",
+              "actionPrompt": "Kies de veilige actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Bel je eigen bank via het echte nummer. Meld en doe aangifte.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Wis meteen alle sms-berichten.",
+                  "correct": false,
+                  "wrongReason": "Bewaar eerst screenshots als bewijs voor bank en politie."
+                },
+                {
+                  "id": "a3",
+                  "label": "Klik nog een keer op de link om te annuleren.",
+                  "correct": false,
+                  "wrongReason": "Klik niet opnieuw op een verdachte link."
+                }
+              ],
+              "hint": "Kies de Fraudehelpdesk voor advies en de Politie voor aangifte.",
+              "feedbackSuccess": "Juist! Meld bij Fraudehelpdesk (088-786 73 72) en doe aangifte bij Politie (0900-8844).",
+              "feedbackRule": "Stap 5 en 6: Fraudehelpdesk voor advies, Politie voor aangifte."
+            },
+            {
+              "id": "n1-t3",
+              "code": "W5-N1-03",
+              "category": "ID-diefstal",
+              "channel": "laptop",
+              "appTitle": "E-mail",
+              "appSubtitle": "Nepbaan-reactie",
+              "sender": "SnelWerk01@mail-check.example",
+              "tone": "standard",
+              "statusLabel": "ID-MELDING",
+              "message": "Je stuurde een foto van je ID naar een nepbaan. Je BSN was nog zichtbaar. Je wilt misbruik stoppen.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk bijlage",
+                  "detail": "Je volledige ID-kaart met BSN is verstuurd zonder afscherming."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk risico",
+                  "detail": "Oplichters kunnen op jouw naam contracten afsluiten."
+                }
+              ],
+              "requiredAgencies": ["cmi"],
+              "agencyPrompt": "Kies 1 juist meldpunt voor ID-fraude.",
+              "actionPrompt": "Kies de veilige actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Meld bij het CMI en doe aangifte bij de politie.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Stuur een tweede foto met een beter licht.",
+                  "correct": false,
+                  "wrongReason": "Stuur nooit nog meer persoonlijke documenten naar oplichters."
+                },
+                {
+                  "id": "a3",
+                  "label": "Wacht af of er rekeningen komen.",
+                  "correct": false,
+                  "wrongReason": "Direct melden bij het CMI helpt om identiteitsfraude te stoppen."
+                }
+              ],
+              "hint": "Welk meldpunt helpt bij gelekte ID-kaarten en BSN?",
+              "feedbackSuccess": "Goed gerouteerd! Het CMI (088-900 1000 / rvig.nl/cmi) helpt bij identiteitsfraude.",
+              "feedbackRule": "Regel 5: Deel nooit zomaar je identiteitsbewijs of BSN."
+            },
+            {
+              "id": "n1-t4",
+              "code": "W5-N1-04",
+              "category": "Geldezel & hacktalent",
+              "channel": "phone",
+              "appTitle": "Chatbericht",
+              "appSubtitle": "Snelle geld-actie",
+              "sender": "SnelGeld_NL",
+              "tone": "standard",
+              "statusLabel": "JONGEREN-ADVIES",
+              "message": "Iemand op Snapchat biedt €300 voor jouw pinpas. Een vriend wil ook gratis wifi hacken. Waar leer je veilig de regels?",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk aanbod",
+                  "detail": "€300 voor je pinpas is geldezel-werving. Dat is strafbaar witwassen."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk hackplan",
+                  "detail": "Inbreken op wifi zonder toestemming is strafbaar. Talent kan veilig groeien."
+                }
+              ],
+              "requiredAgencies": ["changeyourgame"],
+              "agencyPrompt": "Kies 1 juist meldpunt voor jongeren en hacktalent.",
+              "actionPrompt": "Kies de veilige actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Zeg nee. Pinpas uitlenen geeft een strafblad en geen VOG.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Leen de pas uit als er €0 op staat.",
+                  "correct": false,
+                  "wrongReason": "Ook met €0 op je rekening blijft het strafbaar witwassen."
+                },
+                {
+                  "id": "a3",
+                  "label": "Test zelf het wachtwoord van andermans wifi.",
+                  "correct": false,
+                  "wrongReason": "Hacken zonder toestemming is strafbaar. Kies een veilig alternatief."
+                }
+              ],
+              "hint": "Kies de knop voor HALT en Politie ChangeYourGame.",
+              "feedbackSuccess": "Goed gekozen! Weiger geldezel-aanbiedingen. Jong hacktalent kan veilig leren via ChangeYourGame.",
+              "feedbackRule": "Regel 4: Te mooi om waar te zijn, is het meestal ook."
+            },
+            {
+              "id": "n1-t5",
+              "code": "W5-N1-05",
+              "category": "Sextortion (Omstanderhulp)",
+              "channel": "phone",
+              "appTitle": "WhatsApp — Vriend",
+              "appSubtitle": "Vertrouwelijk bericht",
+              "sender": "Goede vriend",
+              "tone": "care",
+              "statusLabel": "VEILIGE HULPROUTE",
+              "message": "Een vriend appt in paniek. Iemand dreigt met een privéfoto en eist €150. Het is nooit jouw schuld. Hoe help je jouw vriend?",
+              "reassurance": "Het is nooit jouw schuld. Schaam je niet. Er is altijd veilige hulp.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk afpersing",
+                  "detail": "De dader eist €150. Betalen stopt de dreiging nooit."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk hulpvraag",
+                  "detail": "Jouw vriend heeft rust, steun en veilige hulp nodig."
+                }
+              ],
+              "requiredAgencies": ["helpwanted", "meldknop", "slachtofferhulp"],
+              "agencyPrompt": "Kies deze 3 veilige hulplijnen.",
+              "actionPrompt": "Zet alle 3 veilige acties aan.",
+              "actionMode": "multi",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Nooit betalen",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Geen extra beelden sturen",
+                  "correct": true
+                },
+                {
+                  "id": "a3",
+                  "label": "Bewijs bewaren (screenshots zonder beelden door te sturen)",
+                  "correct": true
+                },
+                {
+                  "id": "a4",
+                  "label": "Snel betalen om de chat te stoppen",
+                  "correct": false,
+                  "wrongReason": "Betalen stopt een afperser niet. De dader vraagt vaak om meer."
+                },
+                {
+                  "id": "a5",
+                  "label": "Alles meteen wissen zonder screenshots",
+                  "correct": false,
+                  "wrongReason": "Bewaar eerst screenshots voor de politie. Stuur nooit beelden door."
+                }
+              ],
+              "hint": "Kies Helpwanted.nl & Politie Zeden, Meldknop.nl en Slachtofferhulp. Zet de 3 veilige acties aan.",
+              "feedbackSuccess": "Heel goed geholpen! Het is nooit jouw schuld. Bel of mail Helpwanted.nl, Politie (Zeden) 0900-8844, Meldknop.nl of Slachtofferhulp 0900-0101.",
+              "feedbackRule": "Het is nooit jouw schuld. Praat erover en zoek veilige hulp."
+            }
+          ]
+        },
+        {
+          "id": "s3a-avg-redaction",
+          "type": "redaction",
+          "stationNumber": 3,
+          "shortLabel": "3A. KopieID",
+          "title": "Station 3A: KopieID & Gegevens Afschermen",
+          "instruction": "Een sportclub vraagt een kopie van je ID. Klik op de gegevens die privé zijn. Zet ook een watermerk op de kaart.",
+          "weight": 20,
+          "mode": "idcard",
+          "docMeta": {
+            "docId": "KOPIEID-N1",
+            "title": "Kopie Nederlandse ID-kaart",
+            "purpose": "Doel: Een sportpas of stagepas aanvragen. De club mag jouw BSN niet hebben.",
+            "contextBadge": "KopieID-Werkbank"
+          },
+          "idCardData": {
+            "holderName": "DE VRIES",
+            "firstNames": "Sanne Marie",
+            "birthDate": "14 MRT 2007",
+            "nationality": "Nederlandse",
+            "docNumber": "SPECI2026",
+            "validUntil": "14 MRT 2036",
+            "bsn": "9999 00 123"
+          },
+          "watermarkRequired": true,
+          "watermarkText": "KOPIE VOOR STAGEPAS — 02-12-2026",
+          "watermarkBtnLabel": "Zet watermerk op kopie (KopieID)",
+          "fields": [
+            {
+              "id": "bsn",
+              "label": "BSN (Persoonsnummer)",
+              "value": "9999 00 123",
+              "mustRedact": true,
+              "reason": "Scherm je BSN altijd af voor een sportclub of pasje."
+            },
+            {
+              "id": "photo",
+              "label": "Pasfoto",
+              "value": "Pasfoto op ID-kaart",
+              "mustRedact": true,
+              "reason": "Scherm je pasfoto af tegen misbruik van je ID."
+            },
+            {
+              "id": "docNumber",
+              "label": "Documentnummer",
+              "value": "SPECI2026",
+              "mustRedact": true,
+              "reason": "Scherm het documentnummer af tegen identiteitsfraude."
+            },
+            {
+              "id": "holderName",
+              "label": "Achternaam",
+              "value": "DE VRIES",
+              "mustRedact": false,
+              "reason": "Je achternaam is nodig voor jouw eigen pasje."
+            },
+            {
+              "id": "firstNames",
+              "label": "Voornamen",
+              "value": "Sanne Marie",
+              "mustRedact": false,
+              "reason": "Je voornamen zijn nodig om de pas op jouw naam te zetten."
+            },
+            {
+              "id": "validUntil",
+              "label": "Geldig tot",
+              "value": "14 MRT 2036",
+              "mustRedact": false,
+              "reason": "De einddatum laat zien dat je ID nog geldig is."
+            }
+          ],
+          "hint": "Scherm BSN, Pasfoto en Documentnummer af. Zet ook het watermerk aan.",
+          "feedbackSuccess": "Uitstekend! Je BSN, pasfoto en documentnummer zijn veilig afgeschermd met een watermerk.",
+          "feedbackRule": "Regel 5: Gebruik KopieID en scherm privé-gegevens altijd af."
+        },
+        {
+          "id": "s3b-spookfactuur",
+          "type": "invoice",
+          "stationNumber": 4,
+          "shortLabel": "3B. Factuur Check",
+          "title": "Station 3B: Spookfactuur Controleren",
+          "instruction": "Vergelijk de rekening links met het overzicht rechts. Klik op 2 dingen die niet kloppen. Kies daarna de veilige actie.",
+          "weightInspect": 10,
+          "weightVerify": 10,
+          "incidentAnchor": "Echt incident: Bol.com & Brabantia (€750.000 schade door fout IBAN).",
+          "invoice": {
+            "invoiceNo": "FACTUUR #2026-104",
+            "vendor": "KantoorSpullen NL",
+            "date": "01-12-2026",
+            "amount": "€ 420,00",
+            "noteBadge": "Nieuwe bankrekening!",
+            "fields": [
+              {
+                "id": "vendor",
+                "label": "Bedrijfsnaam",
+                "value": "KantoorSpullen NL",
+                "tampered": false,
+                "reason": "De bedrijfsnaam klopt met het overzicht rechts."
+              },
+              {
+                "id": "date",
+                "label": "Factuurdatum",
+                "value": "01-12-2026",
+                "tampered": false,
+                "reason": "De datum is normaal en niet verdacht."
+              },
+              {
+                "id": "desc",
+                "label": "Omschrijving",
+                "value": "Printpapier A4 (10 dozen)",
+                "tampered": false,
+                "reason": "Deze bestelling staat ook in het overzicht rechts."
+              },
+              {
+                "id": "iban",
+                "label": "IBAN-rekeningnummer",
+                "value": "NL88 INGB 0009 4412 99",
+                "isIban": true,
+                "tampered": true,
+                "reason": "Dit IBAN is anders dan in het veilige overzicht rechts!"
+              },
+              {
+                "id": "phone",
+                "label": "Telefoonnummer op factuur",
+                "value": "06-99112233",
+                "tampered": true,
+                "reason": "Dit 06-nummer klopt niet met het vaste nummer rechts!"
+              }
+            ]
+          },
+          "ledger": {
+            "title": "Veilig Overzicht Leveranciers",
+            "url": "intern://school-administratie/leveranciers",
+            "rows": [
+              { "label": "Bedrijfsnaam", "value": "KantoorSpullen NL" },
+              { "label": "Echt IBAN", "value": "NL14 RABO 0132 8840 11", "isIban": true },
+              { "label": "Bekend telefoonnummer", "value": "020-555 0140" },
+              { "label": "Afspraak", "value": "Printpapier A4 — € 420,00" }
+            ]
+          },
+          "verifyPrompt": "Goed gevonden! Wat doe je nu met deze spookfactuur?",
+          "verifyActions": [
+            {
+              "id": "v1",
+              "label": "Betaal niet. Bel 020-555 0140 uit het veilige overzicht.",
+              "correct": true,
+              "feedback": "Super! Je blokkeert de spookfactuur en belt het bekende nummer. Precies zo voorkom je schade zoals bij Bol.com en Brabantia (€750.000)."
+            },
+            {
+              "id": "v2",
+              "label": "Betaal snel op het nieuwe IBAN.",
+              "correct": false,
+              "feedback": "Betaal nooit als het IBAN ineens anders is."
+            },
+            {
+              "id": "v3",
+              "label": "Bel 06-99112233 dat op de factuur staat.",
+              "correct": false,
+              "feedback": "Het nummer op een nepfactuur komt bij de oplichter uit!"
+            }
+          ],
+          "hint": "Kijk goed naar het IBAN en het telefoonnummer op de rekening.",
+          "feedbackRule": "Regel 3: Niet gebeld op het echte nummer = geen geld."
+        }
+      ]
+    },
+    "2": {
+      "level": 2,
+      "levelName": "MBO Niveau 2 (Basisberoeps)",
+      "taalniveau": "2F basis",
+      "gameTitle": "Cyber Response Desk & Praktijkexamen (Niveau 2)",
+      "subtitle": "Pas het 8-stappenplan, de 13 meldpunten, AVG-afscherming en spookfactuur-checks toe voor je ROCvA Certificaat.",
+      "introHtml": "<p>In dit praktijkexamen beman je de ROCvA Cyber Response Desk. Je doorloopt 4 praktijkstations: het vaste 8-stappenplan, het 13-meldpunten schakelbord (inclusief veilige hulp bij sextortion zonder schaamte), AVG-dataminimalisatie en een spookfactuur-controle. Bij een eindscore van 80% of hoger ontgrendel je jouw ROCvA Westpoort Certificaat met verificatiecode.</p>",
+      "leerdoelen": [
+        "Herkennen: Je spot spookfacturen (gewijzigd IBAN, vals domein, verkeerd telefoonnummer) en online fraude.",
+        "Voorkomen: Je past AVG-dataminimalisatie toe op stageformulieren en herkent geldezel- en hackrisico's (HALT / ChangeYourGame).",
+        "Handelen: Je voert het vaste 8-stappenplan in de juiste volgorde uit en koppelt incidenten aan de 13 officiële Nederlandse meldpunten.",
+        "Welzijn: Je helpt een vriend bij sextortion zonder schaamte ('Het is nooit jouw schuld') via Helpwanted.nl, Politie Zeden, Meldknop.nl en Slachtofferhulp."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau A + Welzijn",
+        "digComp": [
+          "CS4.2.01",
+          "CS4.2.07",
+          "CS4.2.08",
+          "CS4.3.10",
+          "CS4.3.15"
+        ],
+        "sbb": "K0022 Digitale vaardigheden basis",
+        "burgerschap": "Politiek-juridisch, Economisch, Sociaal & Vitaal (instellingsexamen 2027)"
+      },
+      "incidentIds": [
+        "canvas-shinyhunters-2026",
+        "knvb-2023",
+        "bol-brabantia-phishing",
+        "tue-2025"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": true,
+        "readAloud": false,
+        "maxHints": 2,
+        "maxSentenceWords": 18,
+        "timePressure": false
+      },
+      "tasks": [
+        {
+          "id": "s1-stappenplan",
+          "type": "sequencer",
+          "stationNumber": 1,
+          "shortLabel": "1. 8-Stappenplan",
+          "title": "Station 1: 8-Stappenplan bij WhatsApp- & Bankfraude",
+          "story": "Tijdens je pauze op stage kreeg je een appje van een 'nieuw nummer' van je broer. Je maakte €240 over en deelde een inlogcode via een link. Volg het vaste 8-stappenplan: eerst de schade stoppen, daarna melden en erover praten.",
+          "instruction": "Plaats alle 8 actiekaarten van de bank in de exact juiste volgorde (1 t/m 8). Gebruik ↑ / ↓ om kaarten te verschuiven.",
+          "guidedChunks": false,
+          "useSimpleText": false,
+          "chunkWeights": [25],
+          "chunks": [
+            {
+              "id": "full-8",
+              "title": "Volledig 8-Stappenplan (Schade stoppen → Melden → Herstel)",
+              "expectedIds": [
+                "step-1-stop",
+                "step-2-bewijs",
+                "step-3-bank",
+                "step-4-accounts",
+                "step-5-fraudehelpdesk",
+                "step-6-politie",
+                "step-7-extra-meldingen",
+                "step-8-praten"
+              ],
+              "shuffleOrder": [
+                "step-3-bank",
+                "step-6-politie",
+                "step-1-stop",
+                "step-8-praten",
+                "step-4-accounts",
+                "step-2-bewijs",
+                "step-7-extra-meldingen",
+                "step-5-fraudehelpdesk"
+              ],
+              "successText": "Sterk werk! Alle 8 stappen staan in de exacte volgorde: eerst schade stoppen (1–4), dan melden (5–7) en erover praten (8)."
+            }
+          ],
+          "ruleRef": "Volgorde is belangrijk: eerst de schade stoppen, daarna melden."
+        },
+        {
+          "id": "s2-meldpunten",
+          "type": "router",
+          "stationNumber": 2,
+          "shortLabel": "2. 13 Meldpunten",
+          "title": "Station 2: Live 13-Meldpunten Schakelbord",
+          "instruction": "Inspecteer de bewijzen op elk binnenkomend ticket, selecteer de juiste officiële Nederlandse meldpunten en activeer de veilige directe actie.",
+          "unitWeight": 7,
+          "agencyPool": [
+            "noodnummer-112",
+            "eigen-bank",
+            "fraudehelpdesk",
+            "politie",
+            "cmi",
+            "helpwanted",
+            "meldknop",
+            "slachtofferhulp",
+            "changeyourgame",
+            "check-veiliginternetten",
+            "politie-checkdeverkoper",
+            "stopheling",
+            "checkjehack",
+            "veiliginternetten"
+          ],
+          "tickets": [
+            {
+              "id": "n2-t1",
+              "code": "W5-N2-01",
+              "category": "Bankhelpdeskfraude (lopend)",
+              "channel": "phone",
+              "appTitle": "Telefoongesprek",
+              "appSubtitle": "'Fraudeafdeling Bank'",
+              "sender": "Onbekende beller",
+              "tone": "urgent",
+              "statusLabel": "LOPEND — SPOED",
+              "message": "Een beller zegt dat hij van de fraudeafdeling van je bank is. Hij vraagt om nu AnyDesk te installeren terwijl een 'medewerker' je pinpas komt ophalen.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk verzoek",
+                  "detail": "Een echte bank vraagt nooit om AnyDesk/TeamViewer te installeren of je pinpas op te halen."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk urgentie",
+                  "detail": "De koerier is nu onderweg — dit is een lopende scam op heterdaad."
+                }
+              ],
+              "requiredAgencies": ["noodnummer-112", "eigen-bank"],
+              "agencyPrompt": "Kies de 2 juiste instanties (acute nood + bankblokkade).",
+              "actionPrompt": "Kies de juiste directe actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Hang direct op, installeer geen AnyDesk, bel 112 en daarna je eigen bank via een zelf opgezocht nummer.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Installeer AnyDesk alleen kort om de blokkade te controleren.",
+                  "correct": false,
+                  "wrongReason": "Met AnyDesk kijkt en klikt de oplichter direct mee op jouw bankrekening."
+                },
+                {
+                  "id": "a3",
+                  "label": "Bel terug op het nummer dat de beller dicteert.",
+                  "correct": false,
+                  "wrongReason": "Zoek het nummer van je bank altijd zelf op via je bankpas of officiële site."
+                }
+              ],
+              "hint": "Een koerier is nu onderweg (spoednummer) én je moet je eigen bank waarschuwen.",
+              "feedbackSuccess": "Correct! Hang direct op, bel 112 bij een lopende oplichting en bel daarna zelf je eigen bank.",
+              "feedbackRule": "Regel 2: Hang op, klik weg, bel je bank."
+            },
+            {
+              "id": "n2-t2",
+              "code": "W5-N2-02",
+              "category": "Online aankoopfraude",
+              "channel": "phone",
+              "appTitle": "Instagram Advertentie",
+              "appSubtitle": "SneakerDeal-Shop",
+              "sender": "sneakerdeal-outlet.example",
+              "tone": "standard",
+              "statusLabel": "FRAUDEMELDING",
+              "message": "Via een advertentie op Instagram kocht je goedkope sneakers voor €45. De webshop bestaat niet meer en het betaallinkje was nep.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk webshop",
+                  "detail": "Geen geldig keurmerk, website verdwenen en geen KvK-vermelding."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk vervolgstap",
+                  "detail": "Je hebt geld verloren: je wilt fraude melden voor advies én officieel aangifte doen."
+                }
+              ],
+              "requiredAgencies": ["fraudehelpdesk", "politie"],
+              "agencyPrompt": "Kies de 2 juiste meldpunten.",
+              "actionPrompt": "Kies de juiste directe actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Bewaar betaalbewijs en URL; check verkopers voortaan op politie.nl/checkdeverkoper en check.veiliginternetten.nl.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Betaal een onbekend 'incassobureau' op social media om het geld terug te halen.",
+                  "correct": false,
+                  "wrongReason": "Pas op voor recovery scams: echte instanties vragen nooit vooruitbetaling om geld terug te halen."
+                },
+                {
+                  "id": "a3",
+                  "label": "Verwijder je bankafschrift zodat je er niet meer aan denkt.",
+                  "correct": false,
+                  "wrongReason": "Je hebt het betaalbewijs en het IBAN nodig voor je aangifte bij de politie."
+                }
+              ],
+              "hint": "Meld online aankoopfraude bij Fraudehelpdesk (088-786 73 72) en doe aangifte bij Politie (0900-8844).",
+              "feedbackSuccess": "Uitstekend! Meld bij Fraudehelpdesk en doe aangifte bij de Politie; controleer verkopers vooraf via check.veiliginternetten.nl en politie.nl/checkdeverkoper.",
+              "feedbackRule": "Regel 4: Te mooi om waar te zijn, is het meestal ook."
+            },
+            {
+              "id": "n2-t3",
+              "code": "W5-N2-03",
+              "category": "Identiteitsfraude",
+              "channel": "laptop",
+              "appTitle": "E-mail & Post",
+              "appSubtitle": "Onbekend abonnement",
+              "sender": "vakantiebaan-snel@mail-drop.example",
+              "tone": "standard",
+              "statusLabel": "ID-INCIDENT",
+              "message": "Voor een snelle vakantiebaan stuurde je een volledige foto van je paspoort zonder KopieID-afscherming. Nu ontvang je post over een onbekend telefoonabonnement.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk lek",
+                  "detail": "BSN, pasfoto en documentnummer stonden onafgeschermd op de verzonden kopie."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk gevolg",
+                  "detail": "Iemand sluit nu op jouw identiteit contracten af. Waarschuwing: ID uitlenen kan ook tot opname in het RPS leiden."
+                }
+              ],
+              "requiredAgencies": ["cmi", "politie"],
+              "agencyPrompt": "Kies de 2 juiste instanties bij identiteitsfraude.",
+              "actionPrompt": "Kies de juiste directe actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Meld direct bij het CMI (088-900 1000) en doe aangifte bij de politie; gebruik voortaan KopieID.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Negeer de brief over het telefoonabonnement.",
+                  "correct": false,
+                  "wrongReason": "Negeer nooit onbekende contracten — de schuld loopt anders op jouw naam door."
+                },
+                {
+                  "id": "a3",
+                  "label": "Stuur de telefoonprovider nog een onbewerkte paspoortfoto per mail.",
+                  "correct": false,
+                  "wrongReason": "Stuur geen nieuwe onafgeschermde kopieën rond; schakel eerst CMI en Politie in."
+                }
+              ],
+              "hint": "Combineer het Centraal Meldpunt Identiteitsfraude (CMI) met Politie-aangifte.",
+              "feedbackSuccess": "Helemaal goed! Het CMI (088-900 1000 / rvig.nl/cmi) helpt de schade beperken en de Politie neemt aangifte op.",
+              "feedbackRule": "Regel 5: Deel nooit zomaar je identiteitsbewijs of BSN."
+            },
+            {
+              "id": "n2-t4",
+              "code": "W5-N2-04",
+              "category": "Geldezel & jong hacktalent",
+              "channel": "phone",
+              "appTitle": "Instagram DM",
+              "appSubtitle": "Klasgenoot & bijbaan",
+              "sender": "EasyCash_020",
+              "tone": "standard",
+              "statusLabel": "PREVENTIE & HALT",
+              "message": "Een klasgenoot krijgt via Instagram een DM: 'Leen je bankrekening 1 dag uit voor €500, zelfs als er €0 op staat.' Een andere leerling wil uit verveling inloggen op het schoolaccount van een docent.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk geldezel-wet",
+                  "detail": "Geldezel zijn is witwassen: strafblad, geld terugbetalen, rekening geblokkeerd en mogelijk geen VOG."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk hack-wet",
+                  "detail": "Onbevoegd inloggen = computervredebreuk (max. 2 jaar cel / €20.500 boete). Positief alternatief: ChangeYourGame."
+                }
+              ],
+              "requiredAgencies": ["changeyourgame", "meldknop"],
+              "agencyPrompt": "Kies de 2 juiste jongeren-meldpunten.",
+              "actionPrompt": "Kies de juiste directe actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Weiger allebei: geldezel is strafbaar witwassen en hacken geeft een strafblad; richt hacktalent op ChangeYourGame.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Laat het eenmalig proberen omdat er €0 op de rekening staat.",
+                  "correct": false,
+                  "wrongReason": "Ook bij €0 saldo ben je als geldezel strafbaar en aansprakelijk voor al het doorgesluisde geld."
+                },
+                {
+                  "id": "a3",
+                  "label": "Test even of het docentwachtwoord zwak is zonder het te vertellen.",
+                  "correct": false,
+                  "wrongReason": "Zonder toestemming inloggen op andermans account is strafbaar (computervredebreuk)."
+                }
+              ],
+              "hint": "Kies HALT & ChangeYourGame samen met Meldknop.nl voor jongeren.",
+              "feedbackSuccess": "Sterk! Geldezels riskeren een strafblad en geen VOG, en hacktalent kan legaal groeien via ChangeYourGame en hulp vragen via Meldknop.nl.",
+              "feedbackRule": "Regel 6: Twijfel je? Doe het niet — en kies de legale route via ChangeYourGame."
+            },
+            {
+              "id": "n2-t5",
+              "code": "W5-N2-05",
+              "category": "Sextortion & Webcam-Blufmail",
+              "channel": "phone",
+              "appTitle": "Persoonlijk gesprek",
+              "appSubtitle": "Klasgenoot in vertrouwen",
+              "sender": "Klasgenoot (vertrouwelijk)",
+              "tone": "care",
+              "statusLabel": "VEILIGE HULPROUTE",
+              "message": "Een klasgenoot valt in vertrouwen bij je binnen: hij kreeg een dreigmail met een oud wachtwoord én wordt op Instagram afgeperst met een bewerkt beeld (AI-deepnude). Het is nooit jouw schuld. Waar schakel je hulp in?",
+              "reassurance": "Het is nooit jouw schuld. Niemand mag jou afpersen met echte of met AI gemaakte beelden (deepnudes).",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk dreigmail",
+                  "detail": "Blufmails gebruiken vaak een oud gelekt wachtwoord uit een oud datalek (check via checkjehack.nl)."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk ondersteuning",
+                  "detail": "Luister zonder oordeel. Combineer hulp voor beeldverwijdering, jongerenhulp, Politie Zeden en emotionele steun."
+                }
+              ],
+              "requiredAgencies": ["helpwanted", "meldknop", "slachtofferhulp"],
+              "agencyPrompt": "Kies alle 3 officiële welzijns- en hulplijnen.",
+              "actionPrompt": "Activeer alle 3 beschermingsregels (laat onveilige stappen uit).",
+              "actionMode": "multi",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Nooit betalen",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Geen extra beelden sturen",
+                  "correct": true
+                },
+                {
+                  "id": "a3",
+                  "label": "Bewijs bewaren (screenshots zonder beelden door te sturen)",
+                  "correct": true
+                },
+                {
+                  "id": "a4",
+                  "label": "Een klein bedrag betalen zodat de afperser stopt",
+                  "correct": false,
+                  "wrongReason": "Betalen helpt nooit: afpersers blijven vrijwel altijd extra geld eisen."
+                },
+                {
+                  "id": "a5",
+                  "label": "De chats en screenshots direct verwijderen",
+                  "correct": false,
+                  "wrongReason": "Bewaar screenshots van profiel, dreiging en betaalverzoek voor Politie Zeden (zonder beelden door te sturen)."
+                }
+              ],
+              "hint": "Kies Helpwanted.nl & Politie Zeden (0900-8844), Meldknop.nl en Slachtofferhulp (0900-0101), plus alle 3 beschermingsregels.",
+              "feedbackSuccess": "Uitstekend en zorgvuldig gehandeld! Het is nooit jouw schuld. Helpwanted.nl, Politie (Zeden) 0900-8844, Meldknop.nl en Slachtofferhulp 0900-0101 bieden direct veilige en vertrouwelijke hulp.",
+              "feedbackRule": "Zorgwijzer: Het is nooit jouw schuld — niet betalen, niets extra sturen, veilig bewijs bewaren, hulp inschakelen."
+            }
+          ]
+        },
+        {
+          "id": "s3a-avg-redaction",
+          "type": "redaction",
+          "stationNumber": 3,
+          "shortLabel": "3A. AVG Afschermen",
+          "title": "Station 3A: AVG-Dataminimalisatie op Stage",
+          "instruction": "Deze klantenkaart hangt zichtbaar bij de afhaalbalie van een fietsenwinkel op stage. Klik op alle persoonsgegevens die NIET nodig zijn om een fiets op te halen en scherm ze af.",
+          "weight": 20,
+          "mode": "document",
+          "docMeta": {
+            "docId": "AVG-STAGE-2026",
+            "title": "Klantenkaart Fietsenwinkel (Afhaalbalie)",
+            "purpose": "Doel: Klant een afhaal-sms sturen en juiste reparatie meegeven. Beperk gegevens tot het noodzakelijke (AVG).",
+            "contextBadge": "AVG-Werkbank (Stage)"
+          },
+          "watermarkRequired": false,
+          "fields": [
+            {
+              "id": "customerName",
+              "label": "Klantnaam",
+              "value": "M. Bakker",
+              "mustRedact": false,
+              "reason": "De naam is nodig om de klant bij de afhaalbalie te herkennen."
+            },
+            {
+              "id": "bsn",
+              "label": "BSN-nummer",
+              "value": "9999 00 412",
+              "mustRedact": true,
+              "reason": "Een fietsenwinkel heeft geen wettelijke grondslag voor een BSN — altijd afschermen!"
+            },
+            {
+              "id": "pickupPhone",
+              "label": "Telefoon voor afhaal-sms",
+              "value": "06-12345678",
+              "mustRedact": false,
+              "reason": "Nodig om de klant te laten weten dat de fiets klaarstaat."
+            },
+            {
+              "id": "iban",
+              "label": "Privé-IBAN klant",
+              "value": "NL42 RABO 0123 4567 89",
+              "mustRedact": true,
+              "reason": "Een privé-IBAN hoort niet openbaar op een afhaalkaart te hangen."
+            },
+            {
+              "id": "orderId",
+              "label": "Reparatienummer",
+              "value": "REP-2026-418",
+              "mustRedact": false,
+              "reason": "Nodig om de juiste fiets aan de juiste klant te koppelen."
+            },
+            {
+              "id": "healthNote",
+              "label": "Medische notitie",
+              "value": "Knieblessure — aangepast zadel",
+              "mustRedact": true,
+              "reason": "Medische informatie is een bijzonder persoonsgegeven onder de AVG — altijd afschermen!"
+            }
+          ],
+          "hint": "BSN, privé-IBAN en medische notities horen nooit op een openbare afhaalkaart.",
+          "feedbackSuccess": "Netjes! Je hebt BSN, privé-IBAN en de medische notitie afgeschermd en alleen de noodzakelijke afhaalgegevens laten staan.",
+          "feedbackRule": "AVG Dataminimalisatie: verzamel en toon alleen gegevens die echt nodig zijn voor het doel."
+        },
+        {
+          "id": "s3b-spookfactuur",
+          "type": "invoice",
+          "stationNumber": 4,
+          "shortLabel": "3B. Spookfactuur",
+          "title": "Station 3B: Spookfactuur & IBAN-Register Check",
+          "instruction": "Vergelijk de inkomende factuur links met het geverifieerde Crediteurenregister rechts. Klik op alle 3 gemanipuleerde velden op de factuur en kies daarna de veilige verificatieactie.",
+          "weightInspect": 10,
+          "weightVerify": 10,
+          "incidentAnchor": "Echt incident: Bol.com & Brabantia (€750.000 schade) + Alert Online spookfactuur-valkuil.",
+          "invoice": {
+            "invoiceNo": "FACTUUR #2026-4418",
+            "vendor": "KantoorSpullen NL",
+            "date": "01-12-2026",
+            "amount": "€ 1.290,00 (incl. 21% BTW)",
+            "noteBadge": "Aanbieding: betaling = akkoord op 24 mnd contract",
+            "fields": [
+              {
+                "id": "vendor",
+                "label": "Leverancier",
+                "value": "KantoorSpullen NL",
+                "tampered": false,
+                "reason": "De naam van de leverancier is echt, maar oplichters kopiëren vaak bekende namen."
+              },
+              {
+                "id": "senderEmail",
+                "label": "Afzender e-mail",
+                "value": "facturen@kantoorspullen-nl.info",
+                "tampered": true,
+                "reason": "Gespooft domein (.info) in plaats van het echte @kantoorspullen.nl uit het register!"
+              },
+              {
+                "id": "date",
+                "label": "Factuurdatum & BTW",
+                "value": "01-12-2026 • 21% BTW",
+                "tampered": false,
+                "reason": "Datum en BTW-percentage zijn op zichzelf normaal."
+              },
+              {
+                "id": "iban",
+                "label": "IBAN-rekeningnummer",
+                "value": "NL61 ABNA 0482 1190 77",
+                "isIban": true,
+                "tampered": true,
+                "reason": "Het IBAN wijkt volledig af van het geverifieerde IBAN in het Crediteurenregister!"
+              },
+              {
+                "id": "phone",
+                "label": "Telefoonnummer op factuur",
+                "value": "085-901 44 88",
+                "tampered": true,
+                "reason": "Onbekend 085-nummer dat niet overeenkomt met het bekende nummer 020-555 0140!"
+              }
+            ]
+          },
+          "ledger": {
+            "title": "Geverifieerd Crediteurenregister",
+            "url": "https://intern.stagebedrijf.local/crediteuren/kantoorspullen",
+            "rows": [
+              { "label": "Leverancier", "value": "KantoorSpullen NL" },
+              { "label": "Geverifieerd domein", "value": "facturen@kantoorspullen.nl" },
+              { "label": "Geverifieerd IBAN", "value": "NL14 RABO 0132 8840 11", "isIban": true },
+              { "label": "Bekend telefoonnummer", "value": "020-555 0140" },
+              { "label": "Contractafspraak", "value": "Geen doorlopende bedrijfsvermelding besteld" }
+            ]
+          },
+          "verifyPrompt": "Alle 3 manipulaties gemarkeerd! Let ook op de kleine lettertjes (offerte vermomd als factuur). Welke actie voer je nu uit?",
+          "verifyActions": [
+            {
+              "id": "v1",
+              "label": "Betaal niet — bel het bekende nummer (020-555 0140) uit het Crediteurenregister en meld de spookfactuur.",
+              "correct": true,
+              "feedback": "Uitstekend! Een offerte vermomd als factuur betalen geldt juridisch vaak als akkoord op een overeenkomst. Altijd eerst verifiëren via het bekende nummer (zoals geleerd bij Bol.com & Brabantia, €750.000)."
+            },
+            {
+              "id": "v2",
+              "label": "Beantwoord de e-mail aan facturen@kantoorspullen-nl.info om te vragen of het klopt.",
+              "correct": false,
+              "feedback": "Antwoorden op een gespooft e-mailadres stuurt je vraag rechtstreeks terug naar de oplichter!"
+            },
+            {
+              "id": "v3",
+              "label": "Bel 085-901 44 88 op de factuur voor uitleg.",
+              "correct": false,
+              "feedback": "Het telefoonnummer op een vervalste factuur is van de fraudeur zelf."
+            }
+          ],
+          "hint": "Vergelijk afzenderdomein, IBAN en telefoonnummer met het Crediteurenregister rechts.",
+          "feedbackRule": "Regel 3: Niet gebeld op het bekende nummer = geen geld."
+        }
+      ]
+    },
+    "3": {
+      "level": 3,
+      "levelName": "MBO Niveau 3 (Vakopleiding)",
+      "taalniveau": "2F beroepsgericht (BPV)",
+      "gameTitle": "Cyber Response Desk, Welzijn & Praktijkexamen (Niveau 3)",
+      "subtitle": "Beheer de BPV Cyber Response Desk: 8-stappenplan, 13 meldpunten, sextortion-omstanderhulp, AVG-export en spookfacturen.",
+      "introHtml": "<p>Op jouw BPV-stageplek run je de Cyber Response Desk. In 5 praktijkstations los je echte beroepssituaties op: een foutloze AI-phishingcrisis via het 8-stappenplan, 6 inkomende incident-tickets op het 13-meldpunten schakelbord, AVG-dataminimalisatie voor een externe bezorger, een Pathé/Bol.com-stijl spookfactuur én BPV collega-steun met account-opschoning. Behaal minimaal 80% voor je ROCvA Westpoort Certificaat.</p>",
+      "leerdoelen": [
+        "Herkennen: Je ontmaskert foutloze AI-phishing, spookfacturen (Pathé/Bol.com) en signalen van accountovername op je stageplek.",
+        "Voorkomen: Je minimaliseert persoonsgegevens in BPV-klantexports volgens de AVG en controleert facturen via het eigen crediteurenregister.",
+        "Handelen: Je past het 8-stappenplan toe bij een BPV-incident, schoont een gekaapt account op (checkjehack.nl, sessies, doorstuurregels, 2FA) en routeert naar de 13 meldpunten.",
+        "Welzijn: Je ondersteunt collega's en omstanders bij sextortion en phishing-fouten zonder schaamte (Helpwanted.nl, Zeden 0900-8844, Meldknop.nl, Slachtofferhulp 0900-0101)."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau B + Welzijn",
+        "digComp": [
+          "CS4.2.01",
+          "CS4.2.07",
+          "CS4.2.08",
+          "CS4.2.09",
+          "CS4.3.10",
+          "CS4.3.12",
+          "CS4.3.15"
+        ],
+        "sbb": "K0022 basis / K0023 gevorderd",
+        "burgerschap": "Alle 4 dimensies + BPV-integriteit (instellingsexamen 2027)"
+      },
+      "incidentIds": [
+        "knvb-2023",
+        "clinical-diagnostics-2025",
+        "canvas-shinyhunters-2026",
+        "politie-m365-2024",
+        "pathe-2018",
+        "bol-brabantia-phishing"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": false,
+        "readAloud": false,
+        "maxHints": 0,
+        "maxSentenceWords": 24,
+        "timePressure": true
+      },
+      "tasks": [
+        {
+          "id": "s1-stappenplan",
+          "type": "sequencer",
+          "stationNumber": 1,
+          "shortLabel": "1. 8-Stappenplan",
+          "title": "Station 1: BPV-Crisis — Gekaapt Werkaccount & AI-Phishing",
+          "story": "Op je stagebedrijf opende een medewerker een foutloze AI-phishingmail (zonder spelfouten!). De aanvaller nam het e-mailaccount over, plaatste een doorstuurregel en stuurde een nep-betaalverzoek naar een klant. Zet de 8 responsstappen in de exact juiste volgorde.",
+          "instruction": "Breng alle 8 responsstappen zelfstandig (zonder hints) in exacte volgorde: van acute schadebeperking naar externe meldingen en herstel.",
+          "guidedChunks": false,
+          "useSimpleText": false,
+          "chunkWeights": [20],
+          "chunks": [
+            {
+              "id": "full-8",
+              "title": "BPV Incident-Tijdlijn (1 t/m 8)",
+              "expectedIds": [
+                "step-1-stop",
+                "step-2-bewijs",
+                "step-3-bank",
+                "step-4-accounts",
+                "step-5-fraudehelpdesk",
+                "step-6-politie",
+                "step-7-extra-meldingen",
+                "step-8-praten"
+              ],
+              "shuffleOrder": [
+                "step-4-accounts",
+                "step-2-bewijs",
+                "step-7-extra-meldingen",
+                "step-1-stop",
+                "step-5-fraudehelpdesk",
+                "step-8-praten",
+                "step-3-bank",
+                "step-6-politie"
+              ],
+              "successText": "Professioneel opgelost! Zelfs bij foutloze AI-phishing blijft het vaste 8-stappenplan de ruggengraat van je respons."
+            }
+          ],
+          "ruleRef": "Volgorde is belangrijk: eerst de schade stoppen, daarna melden."
+        },
+        {
+          "id": "s2-meldpunten",
+          "type": "router",
+          "stationNumber": 2,
+          "shortLabel": "2. 13 Meldpunten",
+          "title": "Station 2: BPV 13-Meldpunten Incident Router",
+          "instruction": "Behandel 6 BPV- en jongeren-incidenttickets. Inspecteer de bewijschips, routeer naar de juiste Nederlandse instanties en activeer de veilige maatregel.",
+          "unitWeight": 5,
+          "agencyPool": [
+            "noodnummer-112",
+            "eigen-bank",
+            "fraudehelpdesk",
+            "politie",
+            "cmi",
+            "helpwanted",
+            "meldknop",
+            "slachtofferhulp",
+            "changeyourgame",
+            "check-veiliginternetten",
+            "politie-checkdeverkoper",
+            "stopheling",
+            "checkjehack",
+            "veiliginternetten"
+          ],
+          "tickets": [
+            {
+              "id": "n3-t1",
+              "code": "W5-N3-01",
+              "category": "Lopende scam aan de balie",
+              "channel": "phone",
+              "appTitle": "Balie-incident (BPV)",
+              "appSubtitle": "Klant live aan de telefoon",
+              "sender": "Oudere klant aan de winkelbalie",
+              "tone": "urgent",
+              "statusLabel": "LOPEND — SPOED",
+              "message": "Een oudere klant aan de winkelbalie is nú aan de telefoon met een 'bankmedewerker' die haar instructies geeft om geld over te boeken en haar pinpas aan een koerier af te geven.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Observeer gesprek",
+                  "detail": "De beller dwingt de klant om aan de lijn te blijven en niets tegen winkelpersoneel te zeggen."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk urgentie",
+                  "detail": "De oplichting is live bezig én er is kans dat al betaalgegevens zijn genoemd."
+                }
+              ],
+              "requiredAgencies": ["noodnummer-112", "eigen-bank"],
+              "agencyPrompt": "Kies de 2 juiste instanties.",
+              "actionPrompt": "Kies de juiste BPV-actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Help de klant rustig direct op te hangen, bel 112 bij lopende fraude en neem via het officiële nummer contact op met haar eigen bank.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Laat het gesprek doorlopen zodat de 'bankmedewerker' uitleg kan geven.",
+                  "correct": false,
+                  "wrongReason": "Elke seconde aan de lijn vergroot de financiële schade en psychologische druk."
+                },
+                {
+                  "id": "a3",
+                  "label": "Adviseer de klant om morgen even bij de politie langs te gaan.",
+                  "correct": false,
+                  "wrongReason": "Dit is een lopende oplichting op heterdaad — direct 112 en de eigen bank bellen!"
+                }
+              ],
+              "feedbackSuccess": "Sterk ingegrepen! Bij lopende fraude aan de balie help je de klant ophangen, bel je 112 en neem je via het echte nummer contact op met de eigen bank.",
+              "feedbackRule": "Regel 2: Hang op, klik weg, bel je bank (en 112 bij lopende fraude)."
+            },
+            {
+              "id": "n3-t2",
+              "code": "W5-N3-02",
+              "category": "Foutloze AI-phishing",
+              "channel": "laptop",
+              "appTitle": "Werkmail-inbox",
+              "appSubtitle": "Verificatiebetaling €1,95",
+              "sender": "melding@kvk-verificatie-nl.example",
+              "tone": "standard",
+              "statusLabel": "AI-PHISHING",
+              "message": "Een foutloze AI-phishingmail namens de Belastingdienst/KVK vroeg om een 'verificatiebetaling' van €1,95 via een betaallink; daarna werd €680 afgeschreven.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Check taalkwaliteit",
+                  "detail": "Geen enkele spelfout — AI maakt phishing vandaag foutloos! Let op domein en betaalverzoek."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk impact",
+                  "detail": "€680 afgeschreven via nep-betaallink. Bank is gebeld; nu adviesmelding en aangifte."
+                }
+              ],
+              "requiredAgencies": ["fraudehelpdesk", "politie"],
+              "agencyPrompt": "Kies de 2 juiste meldpunten.",
+              "actionPrompt": "Kies de juiste BPV-actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Verzamel screenshots van afzender, URL en IBAN; meld bij Fraudehelpdesk voor advies en doe aangifte bij Politie voor opsporing.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Stuur de e-mail met de betaallink door naar alle collega's om ze te testen.",
+                  "correct": false,
+                  "wrongReason": "Stuur een actieve phishinglink nooit rond; rapporteer hem aan ICT en waarschuw zonder klikbare link."
+                },
+                {
+                  "id": "a3",
+                  "label": "Alleen de e-mail verwijderen zonder melding.",
+                  "correct": false,
+                  "wrongReason": "Zonder melding en aangifte kunnen bank, Fraudehelpdesk en Politie het patroon niet stoppen."
+                }
+              ],
+              "feedbackSuccess": "Juist! Bewaar headers/screenshots, meld bij Fraudehelpdesk (088-786 73 72) en doe aangifte bij Politie (0900-8844).",
+              "feedbackRule": "NCSC-les: Foutloos Nederlands bewijst niets meer — controleer altijd domein en betaalkanaal."
+            },
+            {
+              "id": "n3-t3",
+              "code": "W5-N3-03",
+              "category": "Accountovername",
+              "channel": "laptop",
+              "appTitle": "Account-beveiliging",
+              "appSubtitle": "Vreemde inlogmelding",
+              "sender": "BPV-werkmail",
+              "tone": "standard",
+              "statusLabel": "ACCOUNT-INCIDENT",
+              "message": "Je school- en stage-e-mailadres staat mogelijk in een datalek; er zijn vreemde inlogmeldingen en onbekende e-mail-doorstuurregels op je account verschenen.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk doorstuurregel",
+                  "detail": "Regel actief: kopieer alle inkomende facturen naar extern-adres."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk datalek-check",
+                  "detail": "Via een officiële Nederlandse check-tool controleer je direct of jouw gegevens zijn gelekt."
+                }
+              ],
+              "requiredAgencies": ["checkjehack", "politie"],
+              "agencyPrompt": "Kies de 2 juiste instanties (check-tool + aangifte).",
+              "actionPrompt": "Kies de juiste herstelactie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Check op checkjehack.nl, verwijder doorstuurregels en vreemde sessies, wijzig wachtwoorden, zet 2FA aan en doe aangifte.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Alleen je wachtwoord aanpassen zonder sessies of doorstuurregels te bekijken.",
+                  "correct": false,
+                  "wrongReason": "Zolang actieve sessies en doorstuurregels blijven staan, blijft een aanvaller meelezen!"
+                },
+                {
+                  "id": "a3",
+                  "label": "Het wachtwoord wijzigen naar hetzelfde wachtwoord met '2026' erachter.",
+                  "correct": false,
+                  "wrongReason": "Gebruik altijd een unieke lange wachtwoordzin + 2FA."
+                }
+              ],
+              "feedbackSuccess": "Sterk! Checkjehack.nl toont gelekte accounts en na opschonen van sessies/doorstuurregels + 2FA doe je aangifte bij de politie.",
+              "feedbackRule": "Stap 4: Accounts opschonen betekent wachtwoordzin, 2FA, sessies én doorstuurregels."
+            },
+            {
+              "id": "n3-t4",
+              "code": "W5-N3-04",
+              "category": "ID-fraude via nep-HR",
+              "channel": "laptop",
+              "appTitle": "Vacature-reactie",
+              "appSubtitle": "Nep-uitzendbureau",
+              "sender": "hr-onboarding@indeed-loonverwerking.example",
+              "tone": "standard",
+              "statusLabel": "ID-LEK",
+              "message": "Een nep-uitzendbureau namens Indeed vroeg een onafgeschermde paspoortkopie voor 'snelle loonverwerking'. De kopie is al verzonden zonder BSN-afscherming.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk afzender",
+                  "detail": "Lookalike domein, geen echte arbeidsovereenkomst getekend, toch direct BSN geëist."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk vervolg",
+                  "detail": "Direct registreren bij het landelijke ID-meldpunt en politieaangifte vastleggen."
+                }
+              ],
+              "requiredAgencies": ["cmi", "politie"],
+              "agencyPrompt": "Kies de 2 juiste meldpunten.",
+              "actionPrompt": "Kies de juiste vervolgactie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Meld bij CMI (088-900 1000 / rvig.nl/cmi), doe aangifte bij de politie en gebruik voortaan altijd de KopieID-app.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Stuur een mail om vriendelijk te vragen of ze de kopie willen wissen.",
+                  "correct": false,
+                  "wrongReason": "Oplichters wissen gestolen ID-kopieën niet; schakel direct CMI en Politie in."
+                },
+                {
+                  "id": "a3",
+                  "label": "Deel ook je bankpasfoto zodat ze je identiteit kunnen vergelijken.",
+                  "correct": false,
+                  "wrongReason": "Deel nooit extra gegevens met een verdachte partij."
+                }
+              ],
+              "feedbackSuccess": "Exact! CMI (088-900 1000) + Politie-aangifte beschermen tegen vervolgmisbruik na een gelekte paspoortkopie.",
+              "feedbackRule": "Regel 5: Een werkgever mag pas bij indiensttreding om een ID vragen — nooit bij een vage voorselectie."
+            },
+            {
+              "id": "n3-t5",
+              "code": "W5-N3-05",
+              "category": "Geldezel & onbevoegd testen",
+              "channel": "phone",
+              "appTitle": "BPV-pauzegesprek",
+              "appSubtitle": "Jonge medestagiair",
+              "sender": "Stagiair eerstejaars",
+              "tone": "standard",
+              "statusLabel": "PREVENTIE & HALT",
+              "message": "Een jonge BPV-stagiair overweegt zijn crypto-wallet uit te lenen voor €400 'commissie' en wil 'even een onbeveiligde portal testen' zonder toestemming.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk crypto-geldezel",
+                  "detail": "Ook een crypto-wallet uitlenen valt onder geldezel/witwassen (strafblad, rekeningblokkade, geen VOG)."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk hackwetgeving",
+                  "detail": "Computervredebreuk: max. 2 jaar gevangenisstraf of €20.500 boete. Legale route: ChangeYourGame."
+                }
+              ],
+              "requiredAgencies": ["changeyourgame", "meldknop"],
+              "agencyPrompt": "Kies de 2 juiste jongeren- en preventiepunten.",
+              "actionPrompt": "Kies de juiste BPV-begeleiding.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Leg helder de strafrechtelijke gevolgen uit (strafblad, geen VOG; max. 2 jaar / €20.500) en verwijs hacktalent naar ChangeYourGame.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Zeg dat een crypto-wallet uitlenen minder streng is dan een gewone bankpas.",
+                  "correct": false,
+                  "wrongReason": "Crypto-wallets uitlenen voor crimineel geld is net zo goed strafbaar witwassen."
+                },
+                {
+                  "id": "a3",
+                  "label": "Moedig hem aan het portaal na werktijd anoniem te testen.",
+                  "correct": false,
+                  "wrongReason": "Testen zonder schriftelijke toestemming of CVD-beleid is strafbare computervredebreuk."
+                }
+              ],
+              "feedbackSuccess": "Uitstekend begeleid! Via ChangeYourGame en Meldknop.nl blijft jong talent op het legale pad zonder strafblad of VOG-verlies.",
+              "feedbackRule": "HALT & ChangeYourGame: gebruik digitaal talent legaal en bescherm je VOG."
+            },
+            {
+              "id": "n3-t6",
+              "code": "W5-N3-06",
+              "category": "Sextortion / AI-Deepnude (BPV Omstander)",
+              "channel": "phone",
+              "appTitle": "Vertrouwelijk bericht",
+              "appSubtitle": "Medestagiair",
+              "sender": "Medestagiair (BPV)",
+              "tone": "care",
+              "statusLabel": "VEILIGE HULPROUTE",
+              "message": "Een medestagiair vertelt je geschrokken dat een onbekend account dreigt een met AI gemaakte afbeelding (deepnude) naar het stagebedrijf te sturen tenzij er €250 in cadeaukaarten wordt betaald. Het is nooit jouw schuld.",
+              "reassurance": "Het is nooit jouw schuld. Niemand mag jou afpersen met echte of met AI gemaakte beelden (deepnudes). Er is direct vertrouwelijke hulp.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk AI-dreiging",
+                  "detail": "Deepnudes zijn strafbare seksuele afpersing — ook als het beeld volledig met AI is gemaakt."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk rol omstander",
+                  "detail": "Geef rust, waarborg vertrouwelijkheid op stage en schakel de 3 officiële hulproutes in."
+                }
+              ],
+              "requiredAgencies": ["helpwanted", "meldknop", "slachtofferhulp"],
+              "agencyPrompt": "Kies alle 3 officiële welzijns- en hulproutes.",
+              "actionPrompt": "Activeer alle 3 beschermingsregels (laat onveilige stappen uit).",
+              "actionMode": "multi",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Nooit betalen",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Geen extra beelden sturen",
+                  "correct": true
+                },
+                {
+                  "id": "a3",
+                  "label": "Bewijs bewaren (screenshots zonder beelden door te sturen)",
+                  "correct": true
+                },
+                {
+                  "id": "a4",
+                  "label": "Snel €250 in cadeaukaarten betalen om publicatie op stage te voorkomen",
+                  "correct": false,
+                  "wrongReason": "Cadeaukaarten betalen stopt de afperser niet en leidt vrijwel altijd tot nieuwe eisen."
+                },
+                {
+                  "id": "a5",
+                  "label": "Het dreigbeeld doorsturen in de stage-groepsapp om te waarschuwen",
+                  "correct": false,
+                  "wrongReason": "Stuur intieme of AI-deepnude beelden nooit door — bewaar alleen screenshots veilig voor Politie Zeden en Helpwanted.nl."
+                }
+              ],
+              "feedbackSuccess": "Zorgvuldig en zonder oordeel opgelost! Het is nooit jouw schuld. Helpwanted.nl, Politie (Zeden) 0900-8844, Meldknop.nl en Slachtofferhulp 0900-0101 helpen direct en vertrouwelijk.",
+              "feedbackRule": "Zorgwijzer: Het is nooit jouw schuld — schaamte maakt plaats voor veilige, vertrouwelijke hulp."
+            }
+          ]
+        },
+        {
+          "id": "s3a-avg-redaction",
+          "type": "redaction",
+          "stationNumber": 3,
+          "shortLabel": "3A. AVG Export",
+          "title": "Station 3A: BPV-Klantendossier Export (AVG)",
+          "instruction": "Je bereidt een CSV-export voor een externe bezorgpartner voor om een zakelijk pakket af te leveren. Scherm alle 4 velden af die een externe bezorger volgens de AVG NIET mag ontvangen.",
+          "weight": 15,
+          "mode": "laptop-export",
+          "docMeta": {
+            "docId": "BPV-EXP-88412",
+            "title": "Klantendossier Export — Externe Bezorger",
+            "url": "https://bpv-portal.local/exports/order-88412.csv",
+            "purpose": "Doel: Pakket bezorgen op zakelijk adres. Deel volgens AVG-ketenprivacy uitsluitend strikt noodzakelijke bezorgdata.",
+            "contextBadge": "BPV AVG-Werkbank"
+          },
+          "watermarkRequired": false,
+          "fields": [
+            {
+              "id": "companyName",
+              "label": "Ontvanger (Bedrijf)",
+              "value": "Bakkerij West B.V.",
+              "mustRedact": false,
+              "reason": "De ontvangersnaam is noodzakelijk voor correcte aflevering."
+            },
+            {
+              "id": "deliveryAddress",
+              "label": "Zakelijk bezorgadres",
+              "value": "Sloterdijkweg 14, Amsterdam",
+              "mustRedact": false,
+              "reason": "Het bezorgadres is strikt noodzakelijk voor de bezorgpartner."
+            },
+            {
+              "id": "orderRef",
+              "label": "Ordernummer",
+              "value": "BPV-88412",
+              "mustRedact": false,
+              "reason": "Nodig om het pakket bij ontvangst af te tekenen."
+            },
+            {
+              "id": "bsn",
+              "label": "BSN contactpersoon",
+              "value": "9999 88 210",
+              "mustRedact": true,
+              "reason": "Een bezorgpartner heeft nooit een wettelijke grondslag voor een BSN!"
+            },
+            {
+              "id": "birthDate",
+              "label": "Geboortedatum contactpersoon",
+              "value": "03-11-1992",
+              "mustRedact": true,
+              "reason": "Geboortedatum is niet nodig voor een reguliere zakelijke pakketlevering."
+            },
+            {
+              "id": "privateMobile",
+              "label": "Privé-06 buiten werktijd",
+              "value": "06-88441122",
+              "mustRedact": true,
+              "reason": "Privé-telefoonnummers deel je niet zonder noodzaak met externe partijen."
+            },
+            {
+              "id": "internalComplaint",
+              "label": "Interne klachtnotitie",
+              "value": "Betalingsachterstand Q3 — hoog risico",
+              "mustRedact": true,
+              "reason": "Interne financiële klachtnotities horen absoluut niet in een bezorg-export!"
+            }
+          ],
+          "feedbackSuccess": "Uitstekende AVG-ketencontrole! De externe bezorger ontvangt nu uitsluitend bedrijfsnaam, bezorgadres en ordernummer.",
+          "feedbackRule": "AVG Dataminimalisatie: deel met externe verwerkers nooit méér persoonsgegevens dan strikt nodig."
+        },
+        {
+          "id": "s3b-spookfactuur",
+          "type": "invoice",
+          "stationNumber": 4,
+          "shortLabel": "3B. Spookfactuur",
+          "title": "Station 3B: BPV Factuurfraude & IBAN-Controle",
+          "instruction": "De BPV-administratie ontvangt een mail over een 'gewijzigde bankrekening' van een vaste logistiekpartner. Klik op alle 4 gemanipuleerde onderdelen op de factuur (vergelijk met het Crediteurenregister) en voer de veilige verificatie uit.",
+          "weightInspect": 10,
+          "weightVerify": 10,
+          "incidentAnchor": "Echte incidenten: Pathé Nederland (€19,2M, 2018) & Bol.com/Brabantia (€750.000).",
+          "invoice": {
+            "invoiceNo": "FACTUUR #2026-9072",
+            "vendor": "Vervoer Westpoort B.V.",
+            "date": "01-12-2026",
+            "amount": "€ 14.850,00",
+            "noteBadge": "Gewijzigd rekeningnummer — SPOED",
+            "fields": [
+              {
+                "id": "vendorKvk",
+                "label": "Bedrijf & KvK-nummer",
+                "value": "Vervoer Westpoort B.V. • KvK 34189201",
+                "tampered": false,
+                "reason": "Let op: het KvK-nummer is echt, want oplichters kopiëren publieke KvK-data! Dit veld zelf is niet gewijzigd."
+              },
+              {
+                "id": "senderDomain",
+                "label": "Afzenderdomein",
+                "value": "administratie@vervoer-westp0ort.nl",
+                "tampered": true,
+                "reason": "Typosquatting! Er staat het cijfer 0 (nul) in 'westp0ort' in plaats van de letter o."
+              },
+              {
+                "id": "iban",
+                "label": "IBAN-rekeningnummer",
+                "value": "NL55 INGB 0007 8231 04",
+                "isIban": true,
+                "tampered": true,
+                "reason": "Verwisselde cijfers (8231 i.p.v. 8213 in het geverifieerde Crediteurenregister)!"
+              },
+              {
+                "id": "phone",
+                "label": "Telefoonnummer op factuur",
+                "value": "020-899 33 10",
+                "tampered": true,
+                "reason": "Afwijkend telefoonnummer — in het Crediteurenregister staat 020-411 22 00!"
+              },
+              {
+                "id": "pressureNote",
+                "label": "Betalingsopmerking",
+                "value": "Spoed: vandaag vóór 16:00 betalen, bespreek dit niet met de vestigingsmanager.",
+                "tampered": true,
+                "reason": "Kunstmatige tijdsdruk + geheimhouding is een klassieke Pathé CEO-fraude Red Flag!"
+              },
+              {
+                "id": "deliveryAddress",
+                "label": "Leveradres",
+                "value": "Isolatorweg 36, Amsterdam",
+                "tampered": false,
+                "reason": "Het leveradres klopt met het reguliere adres van het stagebedrijf."
+              }
+            ]
+          },
+          "ledger": {
+            "title": "Geverifieerd Crediteurenregister (BPV)",
+            "url": "https://erp.stagebedrijf.local/crediteuren/vervoer-westpoort",
+            "rows": [
+              { "label": "Leverancier & KvK", "value": "Vervoer Westpoort B.V. • KvK 34189201" },
+              { "label": "Officieel e-maildomein", "value": "administratie@vervoer-westpoort.nl" },
+              { "label": "Geverifieerd IBAN", "value": "NL55 INGB 0007 8213 04", "isIban": true },
+              { "label": "Bekend vast telefoonnummer", "value": "020-411 22 00" },
+              { "label": "Betalingsbeleid", "value": "IBAN-wijziging altijd telefonisch verifiëren; nooit geheimhouding" }
+            ]
+          },
+          "verifyPrompt": "Alle 4 manipulaties ontmaskerd (ook al klopte het KvK-nummer!). Welke verificatieactie voer je nu uit?",
+          "verifyActions": [
+            {
+              "id": "v1",
+              "label": "Blokkeer betaling, bel het bekende nummer (020-411 22 00) uit het Crediteurenregister en meld bij de vestigingsmanager & ICT.",
+              "correct": true,
+              "feedback": "Uitstekend forensisch werk! Een echt KvK-nummer bewijst niets. Door te bellen via het bekende register-nummer voorkom je schade zoals bij Pathé (€19,2M) en Bol.com/Brabantia (€750k)."
+            },
+            {
+              "id": "v2",
+              "label": "Betaal €14.850 vandaag nog om boeterente te voorkomen.",
+              "correct": false,
+              "feedback": "Spoeddruk is het favoriete wapen van factuurfraudeurs — betaal nooit zonder terugbelcheck."
+            },
+            {
+              "id": "v3",
+              "label": "Stuur een reply naar administratie@vervoer-westp0ort.nl om het IBAN te bevestigen.",
+              "correct": false,
+              "feedback": "Een reply op het typosquat-domein komt rechtstreeks bij de aanvaller terecht."
+            }
+          ],
+          "feedbackRule": "Regel 3: Niet gebeld via een onafhankelijk bekend nummer = geen geld."
+        },
+        {
+          "id": "s4-bpv-escalatie",
+          "type": "bpv-escalation",
+          "stationNumber": 5,
+          "shortLabel": "4. BPV Escalatie",
+          "title": "Station 4: BPV Collega-Steun & Account-Opschoonpaneel",
+          "instruction": "Deel 4A: Steun een collega die op een phishinglink klikte (zonder schaamte). Deel 4B: Voer alle 5 verplichte herstelacties uit op het gekaapte werkaccount.",
+          "weightColleague": 7,
+          "weightCleanup": 8,
+          "colleagueCase": {
+            "title": "4A: Collega-steun op stage zonder schaamte",
+            "scenario": "Een medestagiair fluistert gespannen dat hij zojuist op een bijlage/link in een foutloze nepmail klikte op een gedeelde stage-laptop en vreest boosheid van de begeleider.",
+            "prompt": "Selecteer de 2 constructieve BPV-reacties voor een open meldcultuur.",
+            "options": [
+              {
+                "id": "c1",
+                "label": "Stel je collega gerust: fouten maken kan iedereen overkomen, direct melden voorkomt grotere schade.",
+                "correct": true
+              },
+              {
+                "id": "c2",
+                "label": "Schakel samen direct de ICT-helpdesk en stagebegeleider in en koppel de laptop zo nodig los van het netwerk.",
+                "correct": true
+              },
+              {
+                "id": "c3",
+                "label": "Sluit snel het venster en kijk morgen pas of er iets geks gebeurt.",
+                "correct": false,
+                "wrongReason": "Wachten geeft aanvallers uren de tijd om zich verder in het bedrijfsnetwerk te verspreiden."
+              },
+              {
+                "id": "c4",
+                "label": "Los het stilzwijgend zelf op zonder ICT of stagebegeleider te informeren.",
+                "correct": false,
+                "wrongReason": "Zonder ICT-melding kunnen verborgen sessies of malware onopgemerkt actief blijven."
+              }
+            ],
+            "feedbackSuccess": "Top! Schaamte maakt op stage plaats voor een open meldcultuur — nu door naar het account-opschoonpaneel (4B)."
+          },
+          "cleanupPanel": {
+            "title": "4B: Interactief Account-Opschoonpaneel (BPV-Werkmail)",
+            "url": "https://account.stagebedrijf.local/security/incident-cleanup",
+            "prompt": "Activeer alle 5 vereiste herstelacties en laat de onveilige actie uit.",
+            "actions": [
+              {
+                "id": "cl1",
+                "label": "Controleer of het e-mailadres in een bekend datalek staat via checkjehack.nl",
+                "badge": "Datalek-check",
+                "correct": true
+              },
+              {
+                "id": "cl2",
+                "label": "Verwijder verdachte automatische doorstuurregel (forward → extern-backup@mail-drop.xyz)",
+                "badge": "Mailregels",
+                "correct": true
+              },
+              {
+                "id": "cl3",
+                "label": "Beëindig vreemde actieve sessie (Onbekend apparaat • 03:14)",
+                "badge": "Sessies",
+                "correct": true
+              },
+              {
+                "id": "cl4",
+                "label": "Wijzig wachtwoord naar een unieke lange wachtwoordzin & zet 2FA aan",
+                "badge": "Wachtwoord & 2FA",
+                "correct": true
+              },
+              {
+                "id": "cl5",
+                "label": "Meld het volledige incident inclusief screenshots bij ICT & stagebegeleider",
+                "badge": "Escalatie",
+                "correct": true
+              },
+              {
+                "id": "cl6",
+                "label": "Verwijder direct alle verdachte e-mails uit de mailbox zodat niemand het ziet",
+                "badge": "Mailbox",
+                "correct": false,
+                "wrongReason": "Verwijder geen bewijs! ICT en Politie hebben de originele e-mailheaders en tijdstempels nodig."
+              }
+            ],
+            "feedbackSuccess": "Volledig opgeschoond! Alle 5 account-herstelacties zijn uitgevoerd met behoud van bewijs."
+          },
+          "feedbackRule": "Meldcultuur + Stap 4: eerst veilig melden, bewijs behouden en account volledig opschonen."
+        }
+      ]
+    },
+    "4": {
+      "level": 4,
+      "levelName": "MBO Niveau 4 (Middenkader / Specialist)",
+      "taalniveau": "3F professioneel",
+      "gameTitle": "SOC Crisis Command, AVG 72u & Praktijkexamen (Niveau 4)",
+      "subtitle": "Leid volledige SOC-incidenttriage: 8-stappenplan, 13 meldpunten, CEO-fraude, meldcultuur-coaching en AVG 72-uurs AP-beoordeling.",
+      "introHtml": "<p>Als aankomend middenkader-specialist leid je de volledige SOC Crisis Command Desk in 6 praktijkstations. Je ordent de respons bij een dubbele-afpersing ransomwarecrisis, routeert 6 complexe SOC-tickets (incl. recovery scam, M365-accountovername, No More Ransom, AP 72u en vertrouwelijke sextortion-opvang), past AVG &amp; NEN 7510-minimalisatie toe, ontmaskert een AI-CEO-spookfactuur, coacht collega's in meldcultuur &amp; ChangeYourGame en beoordeelt 4 echte Nederlandse datalekdossiers op de 72-uurs AP-meldplicht. Haal ≥80% voor je ROCvA Certificaat.</p>",
+      "leerdoelen": [
+        "Herkennen: Je identificeert geavanceerde CEO-fraude (Pathé/Crelan), recovery scams, dubbele ransomware-afpersing (KNVB) en M365-accountovername (Politie NL).",
+        "Voorkomen: Je handhaaft AVG-dataminimalisatie en NEN 7510-bescherming op bijzondere persoonsgegevens (Clinical Diagnostics / GGD) en past het 4-ogenprincipe toe.",
+        "Handelen: Je coördineert het 8-stappenplan, routeert 6 complexe SOC-incidenten (incl. No More Ransom en AP binnen 72 uur) en beoordeelt de AVG 72-uursmeldplicht.",
+        "Leiden & Welzijn: Je bouwt een veilige meldcultuur zonder schaamte, coacht collega's (incl. ChangeYourGame voor jong hacktalent) en vangt sextortion-meldingen zorgvuldig en vertrouwelijk op."
+      ],
+      "frameworks": {
+        "mboRaad": "4.1/4.2 Niveau B–C + Welzijn",
+        "digComp": [
+          "CS4.1.11",
+          "CS4.2.01",
+          "CS4.2.07",
+          "CS4.2.08",
+          "CS4.2.09",
+          "CS4.2.18",
+          "CS4.3.10",
+          "CS4.3.12",
+          "CS4.3.15"
+        ],
+        "sbb": "K0023 Digitale vaardigheden gevorderd",
+        "burgerschap": "Alle 4 dimensies + meldcultuur & voorbeeldfunctie (instellingsexamen 2027)"
+      },
+      "incidentIds": [
+        "knvb-2023",
+        "clinical-diagnostics-2025",
+        "canvas-shinyhunters-2026",
+        "politie-m365-2024",
+        "ggd-coronit-2021",
+        "crelan-bank-belgie",
+        "pathe-2018",
+        "bol-brabantia-phishing",
+        "tue-2025"
+      ],
+      "passThreshold": 80,
+      "scaffolding": {
+        "hintsEnabled": false,
+        "readAloud": false,
+        "maxHints": 0,
+        "maxSentenceWords": 30,
+        "timePressure": true
+      },
+      "tasks": [
+        {
+          "id": "s1-stappenplan",
+          "type": "sequencer",
+          "stationNumber": 1,
+          "shortLabel": "1. 8-Stappenplan",
+          "title": "Station 1: SOC-Crisis — Ransomware & Dubbele Afpersing",
+          "story": "Een werkstation op de afdeling toont een losgeldeis en een aanvaller dreigt klantgegevens te publiceren (dubbele afpersing zoals bij KNVB 2023). Je leidt de eerste respons: breng het officiële 8-stappenplan in exacte volgorde van acute schadebeperking naar externe meldingen (o.a. Fraudehelpdesk, Politie, AP binnen 72 uur) en nazorg.",
+          "instruction": "Positioneer alle 8 officiële responsstappen foutloos (0 hints) om de SOC-tijdlijn te vergrendelen.",
+          "guidedChunks": false,
+          "useSimpleText": false,
+          "chunkWeights": [16],
+          "chunks": [
+            {
+              "id": "full-8",
+              "title": "SOC Crisis-Tijdlijn (Stappen 1 t/m 8)",
+              "expectedIds": [
+                "step-1-stop",
+                "step-2-bewijs",
+                "step-3-bank",
+                "step-4-accounts",
+                "step-5-fraudehelpdesk",
+                "step-6-politie",
+                "step-7-extra-meldingen",
+                "step-8-praten"
+              ],
+              "shuffleOrder": [
+                "step-6-politie",
+                "step-1-stop",
+                "step-4-accounts",
+                "step-7-extra-meldingen",
+                "step-2-bewijs",
+                "step-5-fraudehelpdesk",
+                "step-3-bank",
+                "step-8-praten"
+              ],
+              "successText": "SOC-tijdlijn vergrendeld! Eerst acute containment (1–4), dan gecoördineerde meldingen (5–7) en nazorg zonder schaamte (8)."
+            }
+          ],
+          "ruleRef": "Volgorde is belangrijk: eerst de schade stoppen, daarna melden."
+        },
+        {
+          "id": "s2-meldpunten",
+          "type": "router",
+          "stationNumber": 2,
+          "shortLabel": "2. 13 Meldpunten",
+          "title": "Station 2: SOC 13-Meldpunten & Crisis Switchboard",
+          "instruction": "Routeer 6 complexe SOC-incidenten naar de exacte officiële Nederlandse instanties (incl. No More Ransom en Autoriteit Persoonsgegevens 72u) en activeer de juiste maatregel.",
+          "unitWeight": 4,
+          "agencyPool": [
+            "noodnummer-112",
+            "eigen-bank",
+            "fraudehelpdesk",
+            "politie",
+            "cmi",
+            "helpwanted",
+            "meldknop",
+            "slachtofferhulp",
+            "changeyourgame",
+            "nomoreransom",
+            "autoriteit-persoonsgegevens",
+            "check-veiliginternetten",
+            "politie-checkdeverkoper",
+            "stopheling",
+            "checkjehack",
+            "veiliginternetten"
+          ],
+          "tickets": [
+            {
+              "id": "n4-t1",
+              "code": "W5-N4-01",
+              "category": "Live TeamViewer-fraude (Financiën)",
+              "channel": "phone",
+              "appTitle": "SOC Alarm — Financiën",
+              "appSubtitle": "Live remote-access sessie",
+              "sender": "Administratie-medewerker",
+              "tone": "urgent",
+              "statusLabel": "LOPEND — SPOED",
+              "message": "Een medewerker op de financiële administratie zit nú in een telefoongesprek met een 'bank-fraudeteam' dat via TeamViewer een spoedoverboeking van €18.500 wil autoriseren.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk sessie-alert",
+                  "detail": "Externe TeamViewer-sessie actief op betaalwerkstation tijdens telefoongesprek."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk escalatie",
+                  "detail": "Lopende oplichting met direct risico op verlies van €18.500 — acute containment vereist."
+                }
+              ],
+              "requiredAgencies": ["noodnummer-112", "eigen-bank"],
+              "agencyPrompt": "Kies de 2 juiste acute instanties.",
+              "actionPrompt": "Kies de juiste SOC-actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Verbreek direct de verbinding, blokkeer TeamViewer, bel 112 bij lopende fraude en bel direct de eigen bank via het zelf opgezochte noodnummer.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Observeer nog 5 minuten in TeamViewer om het IP-adres van de dader te loggen.",
+                  "correct": false,
+                  "wrongReason": "Een actieve betaalautorisatie laten doorlopen kost direct €18.500 — eerst stoppen!"
+                },
+                {
+                  "id": "a3",
+                  "label": "Vraag de beller om zijn medewerkersnummer per e-mail te sturen.",
+                  "correct": false,
+                  "wrongReason": "Oplichters sturen moeiteloos vervalste e-mails; verbreek direct het contact."
+                }
+              ],
+              "feedbackSuccess": "Strak ingegrepen! Remote access direct verbreken, 112 bellen bij lopende fraude en direct de eigen bank blokkeren via het bekende noodnummer.",
+              "feedbackRule": "Regel 2: Hang op, verbreek remote access, bel 112 & je eigen bank."
+            },
+            {
+              "id": "n4-t2",
+              "code": "W5-N4-02",
+              "category": "EBA Recovery Scam",
+              "channel": "laptop",
+              "appTitle": "SOC Mail-Triage",
+              "appSubtitle": "'Juridisch Herstelbureau'",
+              "sender": "claims@eu-toezicht-herstel.example",
+              "tone": "standard",
+              "statusLabel": "RECOVERY SCAM",
+              "message": "Na een mislukte spookfactuur-poging benadert een 'juridisch herstelbureau namens de toezichthouder' het bedrijf met het aanbod om verloren geld tegen €1.200 voorschot terug te halen (recovery scam).",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk EBA-signaal",
+                  "detail": "Voorschot (€1.200) vragen namens een toezichthouder is een klassieke recovery scam (tweede oplichtingsgolf)."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk afzenderheader",
+                  "detail": "Geen officiële overheids- of AFM-registratie; vervalste autoriteitstitel."
+                }
+              ],
+              "requiredAgencies": ["fraudehelpdesk", "politie"],
+              "agencyPrompt": "Kies de 2 juiste meldpunten.",
+              "actionPrompt": "Kies de juiste SOC-actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Trap nooit in een recovery scam: officiële instanties vragen nooit vooruitbetaling. Bewaar alle e-mailheaders en meld bij Fraudehelpdesk én Politie.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Betaal een klein deelbedrag van €200 als proef om te zien of ze echt geld terughalen.",
+                  "correct": false,
+                  "wrongReason": "Elke euro aan een recovery scammer is direct verloren en markeert je organisatie voor nieuwe aanvallen."
+                },
+                {
+                  "id": "a3",
+                  "label": "Stuur kopieën van bedrijfsfacturen op voor hun 'juridische claim'.",
+                  "correct": false,
+                  "wrongReason": "Deel nooit interne factuur- of bankdata met onbekende herstelbureaus."
+                }
+              ],
+              "feedbackSuccess": "Scherp! Recovery scams jagen op eerdere incidenten — nooit betalen, headers bewaren en melden bij Fraudehelpdesk (088-786 73 72) & Politie (0900-8844).",
+              "feedbackRule": "Regel 4: Officiële instanties vragen nooit voorschot om gestolen geld terug te halen."
+            },
+            {
+              "id": "n4-t3",
+              "code": "W5-N4-03",
+              "category": "M365 Accountovername (Politie NL 2024)",
+              "channel": "laptop",
+              "appTitle": "Microsoft 365 Audit Log",
+              "appSubtitle": "GAL-export gedetecteerd",
+              "sender": "SIEM Alert #M365-09",
+              "tone": "standard",
+              "statusLabel": "M365 INCIDENT",
+              "message": "Een beheer-/medewerkeraccount in Microsoft 365 is overgenomen; de Global Address List met werk- en privénummers van collega's is geëxporteerd en er staan onbekende doorstuurregels aan.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk Politie NL 2024 les",
+                  "detail": "Net als bij Politie NL (sep 2024, ~63.000 contactgegevens) leidt een geëxporteerde adreslijst tot gerichte spearphishing."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk vervolg",
+                  "detail": "Controleer gelekte accounts via checkjehack.nl, revook tokens/sessies en doe aangifte bij de politie."
+                }
+              ],
+              "requiredAgencies": ["checkjehack", "politie"],
+              "agencyPrompt": "Kies de 2 juiste instanties.",
+              "actionPrompt": "Kies de juiste SOC-respons.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Beëindig alle actieve sessies, verwijder doorstuurregels, dwing MFA af, check accounts via checkjehack.nl en waarschuw collega's voor gerichte phishing.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Reset alleen het wachtwoord en laat de bestaande OAuth-tokens en doorstuurregels met rust.",
+                  "correct": false,
+                  "wrongReason": "Zonder sessie-intrekking en verwijdering van doorstuurregels behoudt de aanvaller toegang."
+                },
+                {
+                  "id": "a3",
+                  "label": "Houd de export stil voor medewerkers om onrust te vermijden.",
+                  "correct": false,
+                  "wrongReason": "Collega's moeten direct gewaarschuwd worden voor gerichte phishing én het datalek moet op AP 72u worden getoetst."
+                }
+              ],
+              "feedbackSuccess": "Uitstekend! Net als na Politie NL 2024 zijn sessie-intrekking, MFA-hardening, checkjehack.nl, politieaangifte en phishing-waarschuwing cruciaal.",
+              "feedbackRule": "Incidentles Politie NL 2024: trek altijd alle M365-sessies en doorstuurregels in."
+            },
+            {
+              "id": "n4-t4",
+              "code": "W5-N4-04",
+              "category": "HR Paspoortkopieën Gelekt",
+              "channel": "laptop",
+              "appTitle": "SharePoint Audit",
+              "appSubtitle": "Openbare link gedetecteerd",
+              "sender": "DLP Monitor",
+              "tone": "standard",
+              "statusLabel": "HR ID-LEK",
+              "message": "Door een verkeerd gedeelde map zijn onbewerkte paspoortkopieën (met BSN) van 14 stagiairs bij een onbekende externe partij terechtgekomen.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk impact",
+                  "detail": "14 volledige paspoortkopieën met BSN en documentnummer zijn extern gedownload."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk ondersteuning",
+                  "detail": "Betrokken stagiairs hebben direct hulp bij ID-fraudepreventie (CMI) en aangifte nodig."
+                }
+              ],
+              "requiredAgencies": ["cmi", "politie"],
+              "agencyPrompt": "Kies de 2 juiste meldpunten voor ID-fraude.",
+              "actionPrompt": "Kies de juiste SOC-actie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Sluit de deellink, informeer direct de 14 stagiairs, verwijs naar CMI (088-900 1000) & Politie en toets de 72-uurs AP-melding.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Sluit de link in stilte zonder de 14 stagiairs in te lichten.",
+                  "correct": false,
+                  "wrongReason": "Bij hoog risico op identiteitsfraude (gelekt BSN/ID) ben je verplicht betrokkenen direct te informeren!"
+                },
+                {
+                  "id": "a3",
+                  "label": "Vraag nieuwe onbewerkte kopieën op om de map opnieuw te vullen.",
+                  "correct": false,
+                  "wrongReason": "Minimaliseer juist opslag en werk volgens AVG & KopieID-richtlijnen."
+                }
+              ],
+              "feedbackSuccess": "Volledig professioneel! Deellink dicht, stagiairs direct helpen via CMI (088-900 1000 / rvig.nl/cmi) & Politie, en AP 72u-procedure starten.",
+              "feedbackRule": "AVG & CMI: hoog risico op identiteitsfraude vereist directe informatie aan betrokkenen."
+            },
+            {
+              "id": "n4-t5",
+              "code": "W5-N4-05",
+              "category": "Ransomware & Dubbele Afpersing",
+              "channel": "laptop",
+              "appTitle": "SOC Crisis Console",
+              "appSubtitle": "KNVB / Clinical Diagnostics profiel",
+              "sender": "EDR / SIEM Critical",
+              "tone": "urgent",
+              "statusLabel": "RANSOMWARE + AP 72U",
+              "message": "Ransomware heeft de server met klant- en medische dossiers versleuteld én de aanvallers dreigen met publicatie (dubbele afpersing). Het netwerk is geïsoleerd.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk decryptie-optie",
+                  "detail": "Betaal geen losgeld; controleer eerst gratis officiële decryptietools via nomoreransom.org."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk AVG-termijn",
+                  "detail": "Versleutelde én buitgemaakte medische dossiers vormen een ernstig datalek met 72-uurs meldplicht."
+                }
+              ],
+              "requiredAgencies": ["nomoreransom", "autoriteit-persoonsgegevens"],
+              "agencyPrompt": "Kies de 2 gespecialiseerde instanties voor decryptie en AVG 72u.",
+              "actionPrompt": "Kies de juiste crisisactie.",
+              "actionMode": "single",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Betaal geen losgeld, bewaar bewijs, controleer nomoreransom.org op decryptietools, meld binnen 72 uur bij de AP en doe aangifte bij de politie.",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Betaal snel het losgeld zodat het datalek niet gemeld hoeft te worden bij de AP.",
+                  "correct": false,
+                  "wrongReason": "Losgeld betalen geeft geen garantie (zie KNVB 2023) en heft de AVG 72-uursmeldplicht nooit op!"
+                },
+                {
+                  "id": "a3",
+                  "label": "Formatteer de server direct zonder forensische sporen te bewaren.",
+                  "correct": false,
+                  "wrongReason": "Zonder forensische sporen kun je de omvang van het datalek en het startpunt van de aanval niet vaststellen."
+                }
+              ],
+              "feedbackSuccess": "Uitstekend SOC-besluit! Geen losgeld betalen, nomoreransom.org raadplegen, binnen 72 uur melden bij de AP en aangifte doen bij de politie.",
+              "feedbackRule": "Incidentlessen KNVB 2023 & Clinical Diagnostics 2025: geen losgeld, wél No More Ransom & AP binnen 72 uur."
+            },
+            {
+              "id": "n4-t6",
+              "code": "W5-N4-06",
+              "category": "Sextortion / AI-Deepnude Crisis-Opvang",
+              "channel": "phone",
+              "appTitle": "Vertrouwelijke melding",
+              "appSubtitle": "Jonge medewerker",
+              "sender": "Medewerker (1-op-1 gesprek)",
+              "tone": "care",
+              "statusLabel": "VEILIGE HULPROUTE",
+              "message": "Een jonge medewerker klopt in grote stress bij jou als leidinggevende aan: een afperser dreigt met een AI-deepnude richting collega's tenzij er direct in crypto wordt betaald. Het is nooit jouw schuld — hoe begeleid en routeer je dit veilig en vertrouwelijk?",
+              "reassurance": "Het is nooit jouw schuld. Als leidinggevende bied je rust, strikte vertrouwelijkheid en de juiste officiële hulproutes zonder enig oordeel.",
+              "clues": [
+                {
+                  "id": "c1",
+                  "label": "Bekijk leiderschapsrol",
+                  "detail": "Waarborg strikte privacy op de werkvloer; neem de druk weg met 'Het is nooit jouw schuld'."
+                },
+                {
+                  "id": "c2",
+                  "label": "Bekijk officiële hulp",
+                  "detail": "Routeer naar Helpwanted.nl + Politie Zeden (0900-8844), Meldknop.nl en Slachtofferhulp (0900-0101)."
+                }
+              ],
+              "requiredAgencies": ["helpwanted", "meldknop", "slachtofferhulp"],
+              "agencyPrompt": "Kies alle 3 officiële zorg- en meldpunten.",
+              "actionPrompt": "Activeer alle 3 beschermingsregels (laat onveilige stappen uit).",
+              "actionMode": "multi",
+              "actions": [
+                {
+                  "id": "a1",
+                  "label": "Nooit betalen",
+                  "correct": true
+                },
+                {
+                  "id": "a2",
+                  "label": "Geen extra beelden sturen",
+                  "correct": true
+                },
+                {
+                  "id": "a3",
+                  "label": "Bewijs bewaren (screenshots zonder beelden door te sturen)",
+                  "correct": true
+                },
+                {
+                  "id": "a4",
+                  "label": "De crypto-eis vanuit de bedrijfskas betalen om het stil te houden",
+                  "correct": false,
+                  "wrongReason": "Afpersers betalen werkt niet en lokt alleen vervolgeisen uit."
+                },
+                {
+                  "id": "a5",
+                  "label": "De kwestie met naam van de medewerker in het teamoverleg bespreken",
+                  "correct": false,
+                  "wrongReason": "Respecteer altijd de privacy en vertrouwelijkheid van de medewerker; deel nooit namen of beelden."
+                }
+              ],
+              "feedbackSuccess": "Voorbeeldig en trauma-sensitief geleid! Het is nooit jouw schuld. Met Helpwanted.nl, Politie (Zeden) 0900-8844, Meldknop.nl en Slachtofferhulp 0900-0101 staat de medewerker er niet alleen voor.",
+              "feedbackRule": "Zorgwijzer & Meldcultuur: strikte vertrouwelijkheid, geen oordeel, altijd veilige hulp inschakelen."
+            }
+          ]
+        },
+        {
+          "id": "s3a-avg-redaction",
+          "type": "redaction",
+          "stationNumber": 3,
+          "shortLabel": "3A. AVG & NEN 7510",
+          "title": "Station 3A: Medische/Medewerker-Export (AVG & NEN 7510)",
+          "instruction": "Een externe partij vraagt geanonimiseerde kwaliteitsstatistiek per regio en maand. Scherm alle 5 direct/indirect identificerende en bijzondere persoonsgegevens af (Clinical Diagnostics 2025 & GGD 2021).",
+          "weight": 15,
+          "mode": "laptop-export",
+          "docMeta": {
+            "docId": "AVG-NEN7510-4491",
+            "title": "Externe Kwaliteitsstatistiek — Exportcontrole",
+            "url": "https://zorg-analytics.local/export/kwaliteit-2026-11.csv",
+            "purpose": "Doel: Regionale maandstatistiek (AVG art. 5 dataminimalisatie + NEN 7510 bescherming bijzondere persoonsgegevens).",
+            "contextBadge": "AVG & NEN 7510 Audit"
+          },
+          "watermarkRequired": false,
+          "fields": [
+            {
+              "id": "pseudoId",
+              "label": "Gepseudonimiseerde dossiercode",
+              "value": "CASE-4491",
+              "mustRedact": false,
+              "reason": "Een niet-herleidbare dossiercode is geschikt voor statistische koppeling."
+            },
+            {
+              "id": "province",
+              "label": "Regio / Provincie",
+              "value": "Noord-Holland",
+              "mustRedact": false,
+              "reason": "Nodig voor het gevraagde doel (regionale kwaliteitsstatistiek)."
+            },
+            {
+              "id": "testMonth",
+              "label": "Maand / jaar",
+              "value": "2026-11",
+              "mustRedact": false,
+              "reason": "Nodig voor maandelijkse trendrapportage."
+            },
+            {
+              "id": "bsn",
+              "label": "BSN (Uniek persoonsnummer)",
+              "value": "9999 11 704",
+              "mustRedact": true,
+              "reason": "BSN mag nooit in een externe statistiekexport terechtkomen (AVG & Clinical Diagnostics 2025 les)."
+            },
+            {
+              "id": "fullNameDob",
+              "label": "Volledige naam + geboortedatum",
+              "value": "J. van Dijk (14-05-1988)",
+              "mustRedact": true,
+              "reason": "Direct identificerend persoonsgegeven — moet volledig worden afgeschermd."
+            },
+            {
+              "id": "medicalResult",
+              "label": "Medische uitslag / diagnose (NEN 7510)",
+              "value": "Positief — vervolgonderzoek vereist",
+              "mustRedact": true,
+              "reason": "Bijzonder persoonsgegeven onder AVG art. 9 & NEN 7510 — nooit ongefilterd exporteren!"
+            },
+            {
+              "id": "privatePhone",
+              "label": "Privé-telefoonnummer",
+              "value": "06-77339911",
+              "mustRedact": true,
+              "reason": "Direct herleidbaar contactgegeven (zie GGD CoronIT 2021 datalek)."
+            },
+            {
+              "id": "homeAddress",
+              "label": "Woonadres + volledige postcode",
+              "value": "Keizersgracht 210, 1016 DX Amsterdam",
+              "mustRedact": true,
+              "reason": "Volledig adres en 6-tekenpostcode maken een persoon direct herleidbaar."
+            }
+          ],
+          "feedbackSuccess": "Uitstekende AVG & NEN 7510-audit! Alle 5 identificerende en medische velden zijn afgeschermd (precies de lessen van Clinical Diagnostics 2025 en GGD 2021).",
+          "feedbackRule": "AVG art. 5 & NEN 7510: minimaliseer exports en scherm BSN, NAW en medische gegevens altijd af."
+        },
+        {
+          "id": "s3b-spookfactuur",
+          "type": "invoice",
+          "stationNumber": 4,
+          "shortLabel": "3B. CEO-Factuur",
+          "title": "Station 3B: AI CEO-Fraude & Spookfactuur Audit",
+          "instruction": "Een foutloze AI-Nederlandse e-mail namens de CFO/leverancier vraagt om een spoedbetaling van €68.400. Markeer alle 4 subtiele manipulaties t.o.v. het Crediteurenregister en pas het 4-ogenprincipe toe.",
+          "weightInspect": 7.5,
+          "weightVerify": 7.5,
+          "incidentAnchor": "Echte incidenten: Pathé Nederland (€19,2M), Crelan Bank (€70M) & Bol.com/Brabantia (€750k).",
+          "invoice": {
+            "invoiceNo": "FACTUUR #2026-CFO-71",
+            "vendor": "Westpoort Logistiek B.V.",
+            "date": "01-12-2026",
+            "amount": "€ 68.400,00",
+            "noteBadge": "STRIKT VERTROUWELIJK — OVERNAME",
+            "fields": [
+              {
+                "id": "vendorMeta",
+                "label": "Leverancier, KvK & BTW",
+                "value": "Westpoort Logistiek B.V. • KvK 51904412 • BTW NL821409112B01",
+                "tampered": false,
+                "reason": "KvK en BTW zijn publiek opzoekbaar en kloppen — dat maakt de factuur dus NIET automatisch echt."
+              },
+              {
+                "id": "cfoName",
+                "label": "Genoemde opdrachtgever",
+                "value": "M. Hendriks (CFO)",
+                "tampered": false,
+                "reason": "De naam van de echte CFO is van LinkedIn gekopieerd; controleer altijd de technische sporen."
+              },
+              {
+                "id": "senderDomain",
+                "label": "Afzenderdomein (subtiele spoof)",
+                "value": "finance@westpoort-loglstiek.nl",
+                "tampered": true,
+                "reason": "Homoglyph/typosquat! Een kleine letter 'l' in 'loglstiek' in plaats van 'i' (@westpoort-logistiek.nl)!"
+              },
+              {
+                "id": "iban",
+                "label": "IBAN-rekeningnummer",
+                "value": "NL29 RABO 0349 8812 46",
+                "isIban": true,
+                "tampered": true,
+                "reason": "Subtiel gemanipuleerd IBAN: '8812' in plaats van '8182' in het Crediteurenregister!"
+              },
+              {
+                "id": "phone",
+                "label": "Terugbelnummer op factuur",
+                "value": "020-708 19 44",
+                "tampered": true,
+                "reason": "Vervalst terugbelnummer — het geverifieerde nummer in het register is 020-614 88 20!"
+              },
+              {
+                "id": "secrecyClause",
+                "label": "CEO-druk & geheimhoudingsclausule",
+                "value": "Strikt vertrouwelijke overname — omzeil het reguliere 4-ogenproces en maak vandaag over.",
+                "tampered": true,
+                "reason": "Verzoek om het 4-ogenprincipe te omzeilen wegens 'geheime overname' is exact het Pathé (€19,2M) & Crelan (€70M) draaiboek!"
+              }
+            ]
+          },
+          "ledger": {
+            "title": "Geverifieerd Crediteurenregister & 4-Ogenbeleid",
+            "url": "https://erp.westpoort-corp.local/finance/master-ledger",
+            "rows": [
+              { "label": "Leverancier & KvK", "value": "Westpoort Logistiek B.V. • KvK 51904412" },
+              { "label": "Geverifieerd domein", "value": "finance@westpoort-logistiek.nl" },
+              { "label": "Geverifieerd IBAN", "value": "NL29 RABO 0349 8182 46", "isIban": true },
+              { "label": "Bekend vast telefoonnummer", "value": "020-614 88 20" },
+              { "label": "4-Ogenbeleid (>€5.000)", "value": "Verplichte tweede fiat + terugbelcheck; geen enkele uitzondering voor 'geheime overname'" }
+            ]
+          },
+          "verifyPrompt": "Alle 4 subtiele AI/CEO-manipulaties gevonden! Welke governance-actie voer je nu uit?",
+          "verifyActions": [
+            {
+              "id": "v1",
+              "label": "Blokkeer betaling, handhaaf het 4-ogenprincipe, bel het bekende nummer (020-614 88 20) en escaleer naar ICT/SOC & Financiën.",
+              "correct": true,
+              "feedback": "Meesterlijk! Precies door het 4-ogenprincipe en onafhankelijke terugbelverificatie nooit los te laten voorkom je Pathé (€19,2M) en Crelan (€70M) scenario's."
+            },
+            {
+              "id": "v2",
+              "label": "Bel 020-708 19 44 op de factuur om de CFO te spreken.",
+              "correct": false,
+              "feedback": "Dat telefoonnummer leidt rechtstreeks naar de aanvallers (mogelijk zelfs met AI-voice-cloning!)."
+            },
+            {
+              "id": "v3",
+              "label": "Maak de helft (€34.200) alvast over om de 'overname' niet te vertragen.",
+              "correct": false,
+              "feedback": "Ook een deelbetaling is direct weg — bij twijfel gaat er geen cent uit zonder verificatie."
+            }
+          ],
+          "feedbackRule": "4-Ogenprincipe & Regel 3: bij IBAN-wijziging of CEO-druk geldt altijd onafhankelijke verificatie."
+        },
+        {
+          "id": "s4a-meldcultuur",
+          "type": "coaching",
+          "stationNumber": 5,
+          "shortLabel": "4A. Meldcultuur",
+          "title": "Station 4A: Collega Meldcultuur & Hacktalent Coaching",
+          "instruction": "Als leidinggevende bouw je aan een veilige meldcultuur zonder schaamte (MBO Raad Niveau C). Los beide coachingscasussen op.",
+          "unitWeight": 7.5,
+          "cases": [
+            {
+              "id": "coach-1",
+              "title": "Casus 1: Medewerker klikte op AI-phishing & bijna spookfactuur betaald",
+              "speaker": "Junior medewerker (gespannen aan je bureau)",
+              "quote": "Ik heb per ongeluk mijn werk-inloggegevens ingevuld op een foutloze phishingpagina en had de spookfactuur al bijna klaargezet. Ik durfde het eerst niet te zeggen uit angst voor mijn beoordeling...",
+              "prompt": "Selecteer exact de 3 bouwstenen voor een veilige, open meldcultuur (zonder angst of vertraging).",
+              "options": [
+                {
+                  "id": "m1",
+                  "label": "Waardeer de snelle melding: schaamte maakt plaats voor een open meldcultuur.",
+                  "correct": true
+                },
+                {
+                  "id": "m2",
+                  "label": "Start direct samen schadebeperking met ICT (sessies/wachtwoord/MFA resetten & bank controleren).",
+                  "correct": true
+                },
+                {
+                  "id": "m3",
+                  "label": "Deel de les anoniem in het team (zonder naam of straf) zodat collega's dezelfde truc herkennen.",
+                  "correct": true
+                },
+                {
+                  "id": "m4",
+                  "label": "Wacht tot het wekelijkse teamoverleg voordat je ICT informeert.",
+                  "correct": false,
+                  "wrongReason": "Uitstel geeft aanvallers vrij spel op gestolen werkaccounts — altijd direct schakelen met ICT!"
+                },
+                {
+                  "id": "m5",
+                  "label": "Los het stilzwijgend op en sla de melding aan beveiliging over.",
+                  "correct": false,
+                  "wrongReason": "Zonder melding aan beveiliging blijven mogelijke doorstuurregels of andere doelwitten onopgemerkt."
+                }
+              ],
+              "feedbackSuccess": "Sterk leiderschap! Snelle meldingen belonen, direct mitigeren en anoniem leren voorkomt herhaling én angstcultuur."
+            },
+            {
+              "id": "coach-2",
+              "title": "Casus 2: Jong hacktalent op de BPV-afdeling",
+              "speaker": "Enthousiaste BPV-stagiair",
+              "quote": "Ik zag net een mogelijk lek in het portaal van een leverancier. Ik wil vanavond thuis even zelf proberen hoe diep ik in hun database kan komen om het te bewijzen!",
+              "prompt": "Selecteer exact de 2 juiste begeleidingsacties (juridische realiteit + positief alternatief).",
+              "options": [
+                {
+                  "id": "h1",
+                  "label": "Leg helder uit dat ongevraagd inbreken strafbaar is (computervredebreuk: max. 2 jaar cel / €20.500 boete, strafblad, geen VOG).",
+                  "correct": true
+                },
+                {
+                  "id": "h2",
+                  "label": "Bied het positieve alternatief: ethisch hacken en grenzen leren via Politie ChangeYourGame (publicaties.politie.nl/changeyourgame/) en gecoördineerde melding (CVD).",
+                  "correct": true
+                },
+                {
+                  "id": "h3",
+                  "label": "Geef mondeling toestemming om 'alleen even te lezen' op de server van de leverancier.",
+                  "correct": false,
+                  "wrongReason": "Jouw bedrijf is geen eigenaar van de leveranciersserver; zonder schriftelijke toestemming blijft het strafbaar."
+                },
+                {
+                  "id": "h4",
+                  "label": "Negeer de observatie en verbied de stagiair om nog over security te praten.",
+                  "correct": false,
+                  "wrongReason": "Talent onderdrukken werkt averechts; geef de legale route (CVD & ChangeYourGame)!"
+                }
+              ],
+              "feedbackSuccess": "Uitstekend gecoacht! Je beschermt de toekomst en VOG van de stagiair én kanaliseert het talent legaal via ChangeYourGame en CVD."
+            }
+          ],
+          "feedbackRule": "MBO Raad Niveau C: een open meldcultuur zonder schaamte is je sterkste verdedigingslinie."
+        },
+        {
+          "id": "s4b-ap-72u-triage",
+          "type": "ap-triage",
+          "stationNumber": 6,
+          "shortLabel": "4B. AVG 72u AP",
+          "title": "Station 4B: AVG 72-uur Autoriteit Persoonsgegevens Triage",
+          "instruction": "Beoordeel 4 datalekdossiers op basis van echte Nederlandse incidenten. Zet de 3 risicoschakelaars goed (zie de live 72u-meter), kies het AP-besluit én de juiste keten-/crisisactie.",
+          "unitWeight": 3.75,
+          "dossiers": [
+            {
+              "id": "ap-1",
+              "code": "AP-01",
+              "incidentTitle": "Clinical Diagnostics (jul 2025) — Extern Medisch Lab",
+              "hoursElapsed": 18,
+              "summary": "Een cyberaanval bij een extern medisch laboratorium maakt ongeëncrypteerde testuitslagen en BSN's van honderdduizenden deelnemers buit; zorgnorm NEN 7510 is geschonden.",
+              "expectedToggles": {
+                "personalData": true,
+                "sensitiveData": true,
+                "rightsRisk": true
+              },
+              "decisions": [
+                {
+                  "id": "d-ap",
+                  "label": "Verplicht melden bij AP binnen 72 uur + betrokkenen direct informeren (hoog risico).",
+                  "correct": true
+                },
+                {
+                  "id": "d-reg",
+                  "label": "Alleen vastleggen in het interne datalekregister (geen AP-melding).",
+                  "correct": false,
+                  "wrongReason": "Buitgemaakte medische gegevens en BSN's vormen een ernstig hoog risico — AP-melding binnen 72 uur én melding aan betrokkenen zijn verplicht!"
+                },
+                {
+                  "id": "d-wait",
+                  "label": "Wacht 2 weken tot het forensisch eindrapport volledig klaar is.",
+                  "correct": false,
+                  "wrongReason": "De AVG schrijft maximaal 72 uur voor (desnoods met een voorlopige melding die je later aanvult)."
+                }
+              ],
+              "chainActions": [
+                {
+                  "id": "ch-1",
+                  "label": "Onveilige gegevensoverdracht stoppen, verwerker auditen op NEN 7510 & toezichthouder betrekken.",
+                  "correct": true
+                },
+                {
+                  "id": "ch-2",
+                  "label": "Dezelfde onversleutelde bestandsuitwisseling tijdelijk laten doorlopen.",
+                  "correct": false,
+                  "wrongReason": "Stop de onveilige verwerking direct om vervolgschade te voorkomen."
+                }
+              ],
+              "feedbackSuccess": "Correct beoordeeld! Bijzondere medische gegevens + BSN = directe 72-uurs AP-melding, betrokkenen informeren en NEN 7510 ketenaudit."
+            },
+            {
+              "id": "ap-2",
+              "code": "AP-02",
+              "incidentTitle": "GGD CoronIT / HPZone Light (jan 2021) — Insider Export",
+              "hoursElapsed": 32,
+              "summary": "Een medewerker met te brede exportrechten (zoals 26.000 accounts bij GGD) downloadt BSN, adres en telefoonnummers van duizenden burgers en verkoopt die via Telegram.",
+              "expectedToggles": {
+                "personalData": true,
+                "sensitiveData": true,
+                "rightsRisk": true
+              },
+              "decisions": [
+                {
+                  "id": "d-ap",
+                  "label": "Verplicht melden bij AP binnen 72 uur + betrokkenen informeren (hoog risico op ID-fraude/phishing).",
+                  "correct": true
+                },
+                {
+                  "id": "d-reg",
+                  "label": "Alleen intern register omdat het een eigen medewerker was.",
+                  "correct": false,
+                  "wrongReason": "Ook een intern lek (insider threat) waarbij persoonsgegevens naar buiten gaan is een meldplichtig AVG-datalek!"
+                },
+                {
+                  "id": "d-wait",
+                  "label": "Alleen een HR-gesprek voeren zonder AP of betrokkenen te informeren.",
+                  "correct": false,
+                  "wrongReason": "Gestolen BSN's en adressen leveren hoog risico op identiteitsfraude op."
+                }
+              ],
+              "chainActions": [
+                {
+                  "id": "ch-1",
+                  "label": "Exportrechten direct intrekken (least privilege), logging inschakelen & aangifte doen bij de Politie.",
+                  "correct": true
+                },
+                {
+                  "id": "ch-2",
+                  "label": "Alle medewerkers voor het gemak brede exportrechten laten behouden.",
+                  "correct": false,
+                  "wrongReason": "Least privilege en export-logging zijn dé kernlessen van het GGD-datalek."
+                }
+              ],
+              "feedbackSuccess": "Scherp! Insider-exports van BSN en adressen vereisen 72-uurs AP-melding, least-privilege herstel en politieaangifte."
+            },
+            {
+              "id": "ap-3",
+              "code": "AP-03",
+              "incidentTitle": "Politie Nederland M365 (sep 2024) — Adreslijst Gelekt",
+              "hoursElapsed": 14,
+              "summary": "Een statelijke actor neemt één M365-account over en exporteert de volledige interne adreslijst (namen, zakelijke e-mail, functies en incidenteel privénummers van collega's).",
+              "expectedToggles": {
+                "personalData": true,
+                "sensitiveData": true,
+                "rightsRisk": true
+              },
+              "decisions": [
+                {
+                  "id": "d-ap",
+                  "label": "Verplicht melden bij AP binnen 72 uur + betrokken collega's direct waarschuwen (phishing/doxing-risico).",
+                  "correct": true
+                },
+                {
+                  "id": "d-reg",
+                  "label": "Geen AP-melding nodig want zakelijke namen zijn niet belangrijk.",
+                  "correct": false,
+                  "wrongReason": "Geëxporteerde functies, contactdata en privénummers in handen van een statelijke actor vormen een hoog risico!"
+                },
+                {
+                  "id": "d-wait",
+                  "label": "Pas melden als er daadwerkelijk een collega is opgelicht.",
+                  "correct": false,
+                  "wrongReason": "De 72-uursklok start zodra het datalek bekend wordt — niet pas na vervolgschade."
+                }
+              ],
+              "chainActions": [
+                {
+                  "id": "ch-1",
+                  "label": "M365/MFA-hardening direct doorvoeren, sessies intrekken & gerichte phishing-waarschuwing uitsturen.",
+                  "correct": true
+                },
+                {
+                  "id": "ch-2",
+                  "label": "Alleen het wachtwoord van het ene account wijzigen zonder waarschuwing aan collega's.",
+                  "correct": false,
+                  "wrongReason": "Na adreslijst-diefstal zijn gerichte phishing-waarschuwingen en MFA-hardening essentieel."
+                }
+              ],
+              "feedbackSuccess": "Volledig juist! M365-adreslijstexport vereist AP-melding binnen 72 uur, directe collega-waarschuwing en MFA/sessie-hardening."
+            },
+            {
+              "id": "ap-4",
+              "code": "AP-04",
+              "incidentTitle": "TU Eindhoven (11 jan 2025) — Preventieve Shutdown",
+              "hoursElapsed": 8,
+              "summary": "Het SOC detecteert midden in de nacht verdachte activiteit en trekt preventief de stekker uit het netwerk vóórdat persoonsgegevens worden buitgemaakt of versleuteld; e-mail en ELO liggen 1 week plat.",
+              "expectedToggles": {
+                "personalData": false,
+                "sensitiveData": false,
+                "rightsRisk": false
+              },
+              "decisions": [
+                {
+                  "id": "d-reg",
+                  "label": "Vastleggen in intern incident-/datalekregister & forensisch monitoren (geen gelekte persoonsgegevens vastgesteld — wel direct AP binnen 72u zodra lek blijkt!).",
+                  "correct": true
+                },
+                {
+                  "id": "d-ap",
+                  "label": "Direct melden als bevestigd massaal medisch datalek zonder onderzoek.",
+                  "correct": false,
+                  "wrongReason": "Goed oppassen: er zijn (nog) geen persoonsgegevens gelekt of versleuteld! Documenteer in het interne register en meld pas bij AP zodra er wel een datalek blijkt."
+                },
+                {
+                  "id": "d-wait",
+                  "label": "Niets vastleggen omdat de aanval op tijd is gestopt.",
+                  "correct": false,
+                  "wrongReason": "Ook een voorkomen incident documenteer je altijd zorgvuldig in het interne register met forensische monitoring."
+                }
+              ],
+              "chainActions": [
+                {
+                  "id": "ch-1",
+                  "label": "Out-of-band crisiscommunicatie starten (bijv. Signal/WhatsApp) omdat werkmail plat ligt & gecontroleerd herstelplan draaien.",
+                  "correct": true
+                },
+                {
+                  "id": "ch-2",
+                  "label": "Alle crisisupdates uitsluitend versturen via de uitgeschakelde interne mailserver.",
+                  "correct": false,
+                  "wrongReason": "Als je eigen netwerk en mail uit staan (zoals bij TU/e 2025), heb je vooraf ingerichte out-of-band communicatie nodig!"
+                }
+              ],
+              "feedbackSuccess": "Meesterlijke nuance! Niet elk cyberincident is direct een AP-meldplichtig datalek — bij preventieve shutdown zonder dataverlies leg je intern vast, monitor je forensisch en communiceer je out-of-band (TU/e 2025)."
+            }
+          ],
+          "feedbackRule": "AVG 72-uur regel: toets altijd zorgvuldig op persoonsgegevens, gevoeligheid en risico voor betrokkenen."
+        }
+      ]
+    }
+  }
+}
