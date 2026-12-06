@@ -49,7 +49,7 @@ def py_normalize_name(name: str) -> str:
 
 def py_verify_code(level: int, week: int, score: int, name: str) -> str:
     norm = py_normalize_name(name)
-    payload = f"v1|N{level}|W{week}|{score}|{norm}|ROCVA_CYBER_WESTPOORT_2026"
+    payload = f"v1|N{level}|W{week}|{score}|{norm}|ROCVA_CYBER_MBO_2026"
     h = 0x811C9DC5
     for b in payload.encode("utf-8"):
         h ^= b
@@ -714,7 +714,7 @@ class TestM2W2PlaywrightLiveGames(unittest.TestCase):
                     ["WhatsApp-oproep", "Inkomende spraakoproep (onbekend nr)", "6-cijferige 2FA-code"],
                 ],
                 3: [
-                    ["Stage-laptop (Windows 11 — vertrouwd)", "Amsterdam-Westpoort (NL)"],
+                    ["Stage-laptop (Windows 11 — vertrouwd)", "Amsterdam (NL)"],
                     ["Warschau (PL) — IP 185.107.56.14", "MFA-Fatigue: aanvaller spamt push-meldingen"],
                     ["Inkomende spraakoproep", "Beller vraagt naar je 6-cijferige TOTP-code"],
                 ],
@@ -776,7 +776,7 @@ class TestM2W2PlaywrightLiveGames(unittest.TestCase):
         req = ["bsn", "docNumber", "mrz"] if level in (1, 2) else ["bsn", "docNumber", "mrz", "photo"]
         for field in req:
             page.locator(f'[data-id-field="{field}"]').click()
-        page.locator("[data-w2-wm-purpose]").fill("Stage ROCvA Westpoort")
+        page.locator("[data-w2-wm-purpose]").fill("Stage ROC van Amsterdam")
         page.locator("[data-w2-wm-date]").fill("02-12-2026")
         page.locator("[data-w2-stamp-wm]").click()
 
@@ -1058,7 +1058,7 @@ class TestM2W2PlaywrightLiveGames(unittest.TestCase):
                         wm_p0 = page.locator('[data-w2-wm-preset="0"]')
                         wm_p0.click()
                         self.assertEqual(wm_p0.get_attribute("aria-pressed"), "true")
-                    page.locator("[data-w2-wm-purpose]").fill("Stage ROCvA Westpoort")
+                    page.locator("[data-w2-wm-purpose]").fill("Stage ROC van Amsterdam")
                     if lvl == 1:
                         stale_wm = page.evaluate("""() => Array.from(document.querySelectorAll('[data-w2-wm-preset]'))
                             .filter(el => el.getAttribute('aria-pressed') === 'true').length""")
@@ -1066,7 +1066,7 @@ class TestM2W2PlaywrightLiveGames(unittest.TestCase):
                     page.locator("[data-w2-wm-date]").fill("02-12-2026")
                     page.locator("[data-w2-stamp-wm]").click()
                     svg_wm_text = page.locator("[data-w2-idcard-host] svg").text_content() or ""
-                    self.assertIn("Stage ROCvA Westpoort", svg_wm_text)
+                    self.assertIn("Stage ROC van Amsterdam", svg_wm_text)
                     self.assertIn("02-12-2026", svg_wm_text)
 
                     # Negative check: redacting required holderName is rejected with error increment

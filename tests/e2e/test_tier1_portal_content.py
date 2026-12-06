@@ -1339,8 +1339,8 @@ class TestTier1A8TeacherHub(_PortalBrowserMixin, unittest.TestCase):
     @e2e_meta(tier=1, area="A8", features=("F04", "F14"))
     def test_t1_a8_verificatiecode_checker_case_and_whitespace_insensitivity(self) -> None:
         cases = (
-            ("  rocva-n1-w1-80-138c  ", "  FATIMA   el-amrani  ", 1, 1, 80),
-            ("ROCVA-N1-W1-80-138C", "Fatima El-Amrani", 1, 1, 80),
+            ("  rocva-n1-w1-80-d9c0  ", "  FATIMA   el-amrani  ", 1, 1, 80),
+            ("ROCVA-N1-W1-80-D9C0", "Fatima El-Amrani", 1, 1, 80),
             (
                 VERIFY_CODE_GOLDEN_VECTORS[5]["expected"],
                 VERIFY_CODE_GOLDEN_VECTORS[5]["name"],

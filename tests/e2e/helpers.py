@@ -2790,7 +2790,7 @@ def assert_four_level_differentiation(
 # 7. NORMATIVE DETERMINISTIC VERIFYCODE REFERENCE (FNV-1a 32-BIT UTF-8)
 # =============================================================================
 
-VERIFY_CODE_SALT: str = "ROCVA_CYBER_WESTPOORT_2026"
+VERIFY_CODE_SALT: str = "ROCVA_CYBER_MBO_2026"
 _VERIFY_CODE_RE = re.compile(r"^ROCVA-N([0-9]+)-W([0-9]+)-([0-9]+)-([0-9A-F]{4})$")
 
 
@@ -2869,19 +2869,19 @@ def verify_completion_code(code: str, name: str) -> dict[str, Any]:
 
 # Cross-verified bit-exact golden vectors across Python 3.12 and Node.js v22
 VERIFY_CODE_GOLDEN_VECTORS: tuple[dict[str, Any], ...] = (
-    {"level": 1, "week": 1, "score": 80, "name": "Sanne de Vries", "expected": "ROCVA-N1-W1-80-A500"},
-    {"level": 2, "week": 2, "score": 95, "name": "  Jan   Jansen  ", "expected": "ROCVA-N2-W2-95-344F"},
-    {"level": 3, "week": 3, "score": 88, "name": "René van 't Hof", "expected": "ROCVA-N3-W3-88-FB3D"},
-    {"level": 4, "week": 5, "score": 100, "name": "Fatima el-Mansouri", "expected": "ROCVA-N4-W5-100-62B3"},
-    {"level": 1, "week": 3, "score": 100, "name": "Daan Bakker", "expected": "ROCVA-N1-W3-100-0C42"},
-    {"level": 2, "week": 4, "score": 80, "name": "Zoë-Chloé O'Brien", "expected": "ROCVA-N2-W4-80-B0B7"},
-    {"level": 4, "week": 1, "score": 92, "name": "Ümit Şahin", "expected": "ROCVA-N4-W1-92-E401"},
-    {"level": 3, "week": 2, "score": 85, "name": "Groß\tMüller", "expected": "ROCVA-N3-W2-85-98BE"},
-    {"level": 2, "week": 1, "score": 90, "name": "<script>alert(1)</script>", "expected": "ROCVA-N2-W1-90-953E"},
-    {"level": 1, "week": 1, "score": 80, "name": "Fatima El-Amrani", "expected": "ROCVA-N1-W1-80-138C"},
-    {"level": 1, "week": 1, "score": 80, "name": "  FATIMA   el-amrani  ", "expected": "ROCVA-N1-W1-80-138C"},
-    {"level": 4, "week": 5, "score": 100, "name": "Renée van 't Hof", "expected": "ROCVA-N4-W5-100-6E08"},
-    {"level": 2, "week": 3, "score": 85, "name": "Sander de Vries", "expected": "ROCVA-N2-W3-85-9399"},
+    {"level": 1, "week": 1, "score": 80, "name": "Sanne de Vries", "expected": "ROCVA-N1-W1-80-87E7"},
+    {"level": 2, "week": 2, "score": 95, "name": "  Jan   Jansen  ", "expected": "ROCVA-N2-W2-95-404B"},
+    {"level": 3, "week": 3, "score": 88, "name": "René van 't Hof", "expected": "ROCVA-N3-W3-88-410B"},
+    {"level": 4, "week": 5, "score": 100, "name": "Fatima el-Mansouri", "expected": "ROCVA-N4-W5-100-9BD6"},
+    {"level": 1, "week": 3, "score": 100, "name": "Daan Bakker", "expected": "ROCVA-N1-W3-100-BB82"},
+    {"level": 2, "week": 4, "score": 80, "name": "Zoë-Chloé O'Brien", "expected": "ROCVA-N2-W4-80-9458"},
+    {"level": 4, "week": 1, "score": 92, "name": "Ümit Şahin", "expected": "ROCVA-N4-W1-92-4C1B"},
+    {"level": 3, "week": 2, "score": 85, "name": "Groß\tMüller", "expected": "ROCVA-N3-W2-85-ACE0"},
+    {"level": 2, "week": 1, "score": 90, "name": "<script>alert(1)</script>", "expected": "ROCVA-N2-W1-90-1E98"},
+    {"level": 1, "week": 1, "score": 80, "name": "Fatima El-Amrani", "expected": "ROCVA-N1-W1-80-D9C0"},
+    {"level": 1, "week": 1, "score": 80, "name": "  FATIMA   el-amrani  ", "expected": "ROCVA-N1-W1-80-D9C0"},
+    {"level": 4, "week": 5, "score": 100, "name": "Renée van 't Hof", "expected": "ROCVA-N4-W5-100-1DDA"},
+    {"level": 2, "week": 3, "score": 85, "name": "Sander de Vries", "expected": "ROCVA-N2-W3-85-8C1E"},
 )
 
 

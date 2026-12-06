@@ -67,7 +67,7 @@ def py_normalize_name(name: str) -> str:
 
 def py_verify_code(level: int, week: int, score: int, name: str) -> str:
     norm = py_normalize_name(name)
-    payload = f"v1|N{level}|W{week}|{score}|{norm}|ROCVA_CYBER_WESTPOORT_2026"
+    payload = f"v1|N{level}|W{week}|{score}|{norm}|ROCVA_CYBER_MBO_2026"
     h = 0x811C9DC5
     for b in payload.encode("utf-8"):
         h ^= b
@@ -776,7 +776,7 @@ class TestM4W5BrowserPlaywright(unittest.TestCase):
                 self.assertTrue(cert_panel.is_visible(), f"Certificate panel must appear naturally after finishing N{lvl}")
                 self.assertEqual(cert_panel.get_attribute("data-passed"), "true")
 
-                # Generate ROCvA Westpoort Certificate & verify FNV-1a code
+                # Generate ROC van Amsterdam Certificate & verify FNV-1a code
                 page.locator("[data-student-name-input]").fill("Sanne de Vries")
                 page.locator("[data-student-class-input]").fill(f"MBO{lvl}-W5")
                 page.locator("[data-generate-cert-btn]").click()

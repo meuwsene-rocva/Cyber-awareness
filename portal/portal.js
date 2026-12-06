@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROC van Amsterdam — MBO College Westpoort Portal & Teacher Hub Runtime
+   ROC van Amsterdam (Alle mbo-colleges) Portal & Teacher Hub Runtime
    Cyber Awareness MBO (Niveaus 1–4) | Features F13 & F14
    Classic Zero-CDN Script (HTTP, HTTPS, file://) — Zero Network Requests, Zero ES Modules
    ========================================================================== */
@@ -335,11 +335,11 @@
       '<text x="14" y="20" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700">PRAKTIJKROUTE · NIVEAU ' + level + '</text>' +
       '<rect x="260" y="7" width="98" height="18" rx="9" fill="' + badgeFill + '"/>' +
       '<text x="309" y="19.2" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="9.2" font-weight="700">' + passedCount + ' / 5 GEHAALD</text>' +
-      /* Left ROCvA mini shield */
+      /* Left ROCvA cyber-awareness shield emblem */
       '<g transform="translate(10, 48) scale(0.85)">' +
       '<path d="M32 4L8 12.8V30.4C8 44.6 18.2 55.8 32 60C45.8 55.8 56 44.6 56 30.4V12.8L32 4Z" fill="#ED1A3B"/>' +
       '<path d="M32 9.2L13.2 16V30.1C13.2 41.3 21.1 50.3 32 54.1C42.9 50.3 50.8 41.3 50.8 30.1V16L32 9.2Z" fill="#C8102E"/>' +
-      '<path d="M18.5 22L23.4 40.5H27.8L32 27.6L36.2 40.5H40.6L45.5 22H40.8L38.1 33.4L34.3 22H29.7L25.9 33.4L23.2 22H18.5Z" fill="#FFFFFF"/>' +
+      '<path d="M22 32.5L29 39.5L43 24.5" fill="none" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</g>' +
       '<line x1="62" y1="74" x2="82" y2="74" stroke="#DCE2EA" stroke-width="2.5" stroke-dasharray="4 3"/>' +
       connectorsHtml +

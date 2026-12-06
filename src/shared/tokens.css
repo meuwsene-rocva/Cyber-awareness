@@ -1,10 +1,10 @@
 /* ==========================================================================
-   ROC van Amsterdam — MBO College Westpoort Design Tokens
+   ROC van Amsterdam (Alle mbo-colleges) Design Tokens
    Cyber Awareness MBO (Niveaus 1–4) | Zero-CDN, WCAG 2.1 AA Verified Palette
    ========================================================================== */
 
 :root {
-  /* ROC van Amsterdam — MBO College Westpoort Brand Palette */
+  /* ROC van Amsterdam Brand Palette (#ED1A3B officieel ROCvA-rood) */
   --roc-red: #ED1A3B;           /* Brand accent, top stripe, crest, focus ring (4.36:1 vs #FFF -> UI/Large only) */
   --roc-red-dark: #C8102E;      /* WCAG AA normal text, links, primary button fill (5.88:1 vs #FFF) */
   --roc-red-hover: #C8102E;     /* Compatibility alias for PROJECT.md references */

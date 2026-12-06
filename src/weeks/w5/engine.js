@@ -84,7 +84,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     Custom Inline SVG Artwork Builders (ROCvA Westpoort Palette)
+     Custom Inline SVG Artwork Builders (ROC van Amsterdam Palette)
      -------------------------------------------------------------------------- */
   function buildStepIconSVG(stepId) {
     var inner = '';
@@ -279,7 +279,7 @@
     var q3Lbl = s3Done ? 'AVG OK' : 'AVG CHECK';
 
     var aria =
-      'ROCvA Westpoort Cyber Response Desk Niveau ' +
+      'ROC van Amsterdam Cyber Response Desk Niveau ' +
       levelNum +
       ': ' +
       doneCount +
@@ -1058,7 +1058,7 @@
             'Praktijkexamen afgerond (' + snap.scorePct + '%)!',
             cfg.level === 1
               ? 'Je hebt alle stations afgerond. Vul hieronder je naam in voor je certificaat.'
-              : 'Alle praktijkstations zijn voltooid met ' + snap.scorePct + '% (≥80%). Vul hieronder je naam in voor je ROCvA Westpoort Certificaat en verificatiecode.',
+              : 'Alle praktijkstations zijn voltooid met ' + snap.scorePct + '% (≥80%). Vul hieronder je naam in voor je ROC van Amsterdam Certificaat en verificatiecode.',
             cfg.themeRule
           );
         } else {
@@ -2095,7 +2095,7 @@
         '  <section class="w5-command-bar" aria-label="Cyber Response Desk overzicht">' +
         '    <div class="w5-command-scene">' +
         '      <div class="w5-command-head">' +
-        '        <span class="w5-command-title">ROCvA Westpoort Meldkamer</span>' +
+        '        <span class="w5-command-title">ROC van Amsterdam Meldkamer</span>' +
         '        <span class="w5-telemetry-badge">Niveau ' + esc(cfg.level) + ' • Week 5</span>' +
         '      </div>' +
         '      <div data-w5-desk-svg="true"></div>' +
@@ -2872,7 +2872,7 @@
         'Praktijkexamen gestart',
         cfg.level === 1
           ? 'Begin bij Station 1. Zet eerst stap 1 tot 4 op volgorde.'
-          : 'Werk alle ' + tasks.length + ' stations op de Cyber Response Desk door. Behaal minimaal 80% voor je ROCvA Westpoort Certificaat.',
+          : 'Werk alle ' + tasks.length + ' stations op de Cyber Response Desk door. Behaal minimaal 80% voor je ROC van Amsterdam Certificaat.',
         cfg.themeRule
       );
     }

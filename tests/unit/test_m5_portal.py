@@ -56,7 +56,7 @@ def py_normalize_name(name: str) -> str:
 
 def py_verify_code(level: int, week: int, score: int, name: str) -> str:
     norm = py_normalize_name(name)
-    payload = f"v1|N{level}|W{week}|{score}|{norm}|ROCVA_CYBER_WESTPOORT_2026"
+    payload = f"v1|N{level}|W{week}|{score}|{norm}|ROCVA_CYBER_MBO_2026"
     h = 0x811C9DC5
     for b in payload.encode("utf-8"):
         h ^= b
@@ -1064,11 +1064,11 @@ class TestM5PortalAndTeacherBrowser(unittest.TestCase):
             valid_vectors = [
                 (py_verify_code(1, 1, 80, "Jan de Vries"), "Jan de Vries", "Niveau 1", "Week 1", "80%"),
                 ("  " + py_verify_code(3, 3, 92, "Zoë-Élodie de Vries").lower() + "  ", "  Zoë-Élodie   de   Vries ", "Niveau 3", "Week 3", "92%"),
-                (py_verify_code(1, 1, 80, "Student 33"), "Student 33", "Niveau 1", "Week 1", "80%"),
+                (py_verify_code(1, 1, 80, "Student 24"), "Student 24", "Niveau 1", "Week 1", "80%"),
                 (py_verify_code(4, 5, 100, "Sanae El-Amrani"), "Sanae El-Amrani", "Niveau 4", "Week 5", "100%"),
             ]
-            # Confirm Student 33 exercises leading-zero 4HEX
-            self.assertTrue(py_verify_code(1, 1, 80, "Student 33").endswith("-0022"))
+            # Confirm Student 24 exercises leading-zero 4HEX
+            self.assertTrue(py_verify_code(1, 1, 80, "Student 24").endswith("-002A"))
 
             for code_str, name_str, exp_lvl, exp_wk, exp_score in valid_vectors:
                 code_in.fill(code_str)

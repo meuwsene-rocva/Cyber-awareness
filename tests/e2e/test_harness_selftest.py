@@ -157,7 +157,7 @@ def _build_synthetic_game_html(
     function fnv1aCode(level, week, score, rawName) {{
       const norm = String(rawName || "").trim().toLowerCase().replace(/\\s+/g, " ");
       if (!norm) return "";
-      const payload = `v1|N${{level}}|W${{week}}|${{score}}|${{norm}}|ROCVA_CYBER_WESTPOORT_2026`;
+      const payload = `v1|N${{level}}|W${{week}}|${{score}}|${{norm}}|ROCVA_CYBER_MBO_2026`;
       const bytes = new TextEncoder().encode(payload);
       let h = 0x811c9dc5;
       for (const b of bytes) {{
@@ -477,7 +477,7 @@ class TestHarnessUnitContracts(unittest.TestCase):
 
         # Leading-zero 4-hex check explicitly confirmed
         self.assertEqual(
-            compute_verify_checksum(1, 3, 100, "Daan Bakker"), "0C42"
+            compute_verify_checksum(1, 3, 100, "Lotte Smit"), "0EF3"
         )
 
         # ValueError on out-of-range / invalid generation args
@@ -496,19 +496,19 @@ class TestHarnessUnitContracts(unittest.TestCase):
 
         # Rejection probes in verify_completion_code
         self.assertFalse(verify_completion_code("", "Sanne de Vries")["valid"])
-        self.assertFalse(verify_completion_code("ROCVA-N1-W1-80-A500", "   ")["valid"])
-        self.assertFalse(verify_completion_code("ROCVA-N1-W1-80-A501", "Sanne de Vries")["valid"])
-        self.assertFalse(verify_completion_code("ROCVA-N1-W1-80-A500", "Andere Student")["valid"])
-        self.assertFalse(verify_completion_code("ROCVA-N1-W1-79-A500", "Sanne de Vries")["valid"])
-        self.assertFalse(verify_completion_code("ROCVA-N1-W1-101-A500", "Sanne de Vries")["valid"])
-        self.assertFalse(verify_completion_code("ROCVA-N1-W1-080-A500", "Sanne de Vries")["valid"])
-        self.assertFalse(verify_completion_code("ROCVA-N5-W1-80-A500", "Sanne de Vries")["valid"])
-        self.assertFalse(verify_completion_code("ROCVA-N1-W6-80-A500", "Sanne de Vries")["valid"])
+        self.assertFalse(verify_completion_code("ROCVA-N1-W1-80-87E7", "   ")["valid"])
+        self.assertFalse(verify_completion_code("ROCVA-N1-W1-80-87E8", "Sanne de Vries")["valid"])
+        self.assertFalse(verify_completion_code("ROCVA-N1-W1-80-87E7", "Andere Student")["valid"])
+        self.assertFalse(verify_completion_code("ROCVA-N1-W1-79-87E7", "Sanne de Vries")["valid"])
+        self.assertFalse(verify_completion_code("ROCVA-N1-W1-101-87E7", "Sanne de Vries")["valid"])
+        self.assertFalse(verify_completion_code("ROCVA-N1-W1-080-87E7", "Sanne de Vries")["valid"])
+        self.assertFalse(verify_completion_code("ROCVA-N5-W1-80-87E7", "Sanne de Vries")["valid"])
+        self.assertFalse(verify_completion_code("ROCVA-N1-W6-80-87E7", "Sanne de Vries")["valid"])
 
         # Regression #6: Reject non-ASCII Unicode digits (Arabic-Indic / fullwidth)
         for bad_unicode_code in (
-            "ROCVA-N\u0661-W\u0661-\u0668\u0660-A500",
-            "ROCVA-N\uff11-W\uff11-\uff18\uff10-A500",
+            "ROCVA-N\u0661-W\u0661-\u0668\u0660-87E7",
+            "ROCVA-N\uff11-W\uff11-\uff18\uff10-87E7",
         ):
             res_u = verify_completion_code(bad_unicode_code, "Sanne de Vries")
             self.assertFalse(res_u["valid"])
@@ -520,13 +520,13 @@ class TestHarnessUnitContracts(unittest.TestCase):
         self.assertEqual(normalize_student_name("Sanne\ufeffde Vries"), "sanne de vries")
         with self.assertRaises(ValueError):
             generate_verify_code(1, 1, 80, "\ufeff")
-        self.assertFalse(verify_completion_code("ROCVA-N1-W1-80-A500", "\ufeff")["valid"])
+        self.assertFalse(verify_completion_code("ROCVA-N1-W1-80-87E7", "\ufeff")["valid"])
         self.assertEqual(
             generate_verify_code(1, 1, 80, "\ufeffSanne\ufeffde Vries"),
-            "ROCVA-N1-W1-80-A500",
+            "ROCVA-N1-W1-80-87E7",
         )
         self.assertTrue(
-            verify_completion_code("\ufeffROCVA-N1-W1-80-A500\ufeff", "\ufeffSanne de Vries")["valid"]
+            verify_completion_code("\ufeffROCVA-N1-W1-80-87E7\ufeff", "\ufeffSanne de Vries")["valid"]
         )
 
     def test_static_site_server_concurrency_headers_and_teardown(self) -> None:
@@ -1580,7 +1580,7 @@ class TestHarnessPlaywrightBrowserProbes(unittest.TestCase):
                     self.assertTrue(res_80["unlocked"])
                     self.assertTrue(res_80["form_visible"])
                     self.assertTrue(res_80["cert_controls_visible"])
-                    self.assertEqual(res_80["code"], "ROCVA-N1-W1-80-A500")
+                    self.assertEqual(res_80["code"], "ROCVA-N1-W1-80-87E7")
                     self.assertTrue(res_80["has_svg_preview"])
                     self.assertTrue(res_80["print_visible"])
                     self.assertTrue(res_80["download_visible"])

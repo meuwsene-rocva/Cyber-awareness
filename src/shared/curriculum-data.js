@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROC van Amsterdam — MBO College Westpoort
+   ROC van Amsterdam — Alle mbo-colleges
    Authoritative Curriculum, Frameworks, Meldpunten & 21 Real-World Incidents
    Dual-runtime (Browser window.ROCVA_CURRICULUM + Node CommonJS module.exports)
    ========================================================================== */
@@ -1821,7 +1821,7 @@
   var ROCVA_CURRICULUM = {
     meta: {
       version: '1.0.0',
-      institution: 'MBO College Westpoort (ROC van Amsterdam)',
+      institution: 'ROC van Amsterdam (Alle mbo-colleges)',
       moduleTitle: 'Cyber Awareness MBO (Niveaus 1–4) — 5-Weekse Praktijkmodule',
       passThreshold: 80,
       contentDate: '2026-12-01',

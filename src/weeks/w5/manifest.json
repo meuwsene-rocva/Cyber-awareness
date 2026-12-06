@@ -546,7 +546,7 @@
       "taalniveau": "2F basis",
       "gameTitle": "Cyber Response Desk & Praktijkexamen (Niveau 2)",
       "subtitle": "Pas het 8-stappenplan, de 13 meldpunten, AVG-afscherming en spookfactuur-checks toe voor je ROCvA Certificaat.",
-      "introHtml": "<p>In dit praktijkexamen beman je de ROCvA Cyber Response Desk. Je doorloopt 4 praktijkstations: het vaste 8-stappenplan, het 13-meldpunten schakelbord (inclusief veilige hulp bij sextortion zonder schaamte), AVG-dataminimalisatie en een spookfactuur-controle. Bij een eindscore van 80% of hoger ontgrendel je jouw ROCvA Westpoort Certificaat met verificatiecode.</p>",
+      "introHtml": "<p>In dit praktijkexamen beman je de ROCvA Cyber Response Desk. Je doorloopt 4 praktijkstations: het vaste 8-stappenplan, het 13-meldpunten schakelbord (inclusief veilige hulp bij sextortion zonder schaamte), AVG-dataminimalisatie en een spookfactuur-controle. Bij een eindscore van 80% of hoger ontgrendel je jouw ROC van Amsterdam Certificaat met verificatiecode.</p>",
       "leerdoelen": [
         "Herkennen: Je spot spookfacturen (gewijzigd IBAN, vals domein, verkeerd telefoonnummer) en online fraude.",
         "Voorkomen: Je past AVG-dataminimalisatie toe op stageformulieren en herkent geldezel- en hackrisico's (HALT / ChangeYourGame).",
@@ -1070,7 +1070,7 @@
       "taalniveau": "2F beroepsgericht (BPV)",
       "gameTitle": "Cyber Response Desk, Welzijn & Praktijkexamen (Niveau 3)",
       "subtitle": "Beheer de BPV Cyber Response Desk: 8-stappenplan, 13 meldpunten, sextortion-omstanderhulp, AVG-export en spookfacturen.",
-      "introHtml": "<p>Op jouw BPV-stageplek run je de Cyber Response Desk. In 5 praktijkstations los je echte beroepssituaties op: een foutloze AI-phishingcrisis via het 8-stappenplan, 6 inkomende incident-tickets op het 13-meldpunten schakelbord, AVG-dataminimalisatie voor een externe bezorger, een Pathé/Bol.com-stijl spookfactuur én BPV collega-steun met account-opschoning. Behaal minimaal 80% voor je ROCvA Westpoort Certificaat.</p>",
+      "introHtml": "<p>Op jouw BPV-stageplek run je de Cyber Response Desk. In 5 praktijkstations los je echte beroepssituaties op: een foutloze AI-phishingcrisis via het 8-stappenplan, 6 inkomende incident-tickets op het 13-meldpunten schakelbord, AVG-dataminimalisatie voor een externe bezorger, een Pathé/Bol.com-stijl spookfactuur én BPV collega-steun met account-opschoning. Behaal minimaal 80% voor je ROC van Amsterdam Certificaat.</p>",
       "leerdoelen": [
         "Herkennen: Je ontmaskert foutloze AI-phishing, spookfacturen (Pathé/Bol.com) en signalen van accountovername op je stageplek.",
         "Voorkomen: Je minimaliseert persoonsgegevens in BPV-klantexports volgens de AVG en controleert facturen via het eigen crediteurenregister.",
@@ -1563,7 +1563,7 @@
           "incidentAnchor": "Echte incidenten: Pathé Nederland (€19,2M, 2018) & Bol.com/Brabantia (€750.000).",
           "invoice": {
             "invoiceNo": "FACTUUR #2026-9072",
-            "vendor": "Vervoer Westpoort B.V.",
+            "vendor": "Vervoer Amstel B.V.",
             "date": "01-12-2026",
             "amount": "€ 14.850,00",
             "noteBadge": "Gewijzigd rekeningnummer — SPOED",
@@ -1571,7 +1571,7 @@
               {
                 "id": "vendorKvk",
                 "label": "Bedrijf & KvK-nummer",
-                "value": "Vervoer Westpoort B.V. • KvK 34189201",
+                "value": "Vervoer Amstel B.V. • KvK 34189201",
                 "tampered": false,
                 "reason": "Let op: het KvK-nummer is echt, want oplichters kopiëren publieke KvK-data! Dit veld zelf is niet gewijzigd."
               },
@@ -1615,10 +1615,10 @@
           },
           "ledger": {
             "title": "Geverifieerd Crediteurenregister (BPV)",
-            "url": "https://erp.stagebedrijf.local/crediteuren/vervoer-westpoort",
+            "url": "https://erp.stagebedrijf.local/crediteuren/vervoer-amstel",
             "rows": [
-              { "label": "Leverancier & KvK", "value": "Vervoer Westpoort B.V. • KvK 34189201" },
-              { "label": "Officieel e-maildomein", "value": "administratie@vervoer-westpoort.nl" },
+              { "label": "Leverancier & KvK", "value": "Vervoer Amstel B.V. • KvK 34189201" },
+              { "label": "Officieel e-maildomein", "value": "administratie@vervoer-amstel.nl" },
               { "label": "Geverifieerd IBAN", "value": "NL55 INGB 0007 8213 04", "isIban": true },
               { "label": "Bekend vast telefoonnummer", "value": "020-411 22 00" },
               { "label": "Betalingsbeleid", "value": "IBAN-wijziging altijd telefonisch verifiëren; nooit geheimhouding" }
@@ -2248,7 +2248,7 @@
           "incidentAnchor": "Echte incidenten: Pathé Nederland (€19,2M), Crelan Bank (€70M) & Bol.com/Brabantia (€750k).",
           "invoice": {
             "invoiceNo": "FACTUUR #2026-CFO-71",
-            "vendor": "Westpoort Logistiek B.V.",
+            "vendor": "Amstel Logistiek B.V.",
             "date": "01-12-2026",
             "amount": "€ 68.400,00",
             "noteBadge": "STRIKT VERTROUWELIJK — OVERNAME",
@@ -2256,7 +2256,7 @@
               {
                 "id": "vendorMeta",
                 "label": "Leverancier, KvK & BTW",
-                "value": "Westpoort Logistiek B.V. • KvK 51904412 • BTW NL821409112B01",
+                "value": "Amstel Logistiek B.V. • KvK 51904412 • BTW NL821409112B01",
                 "tampered": false,
                 "reason": "KvK en BTW zijn publiek opzoekbaar en kloppen — dat maakt de factuur dus NIET automatisch echt."
               },
@@ -2270,9 +2270,9 @@
               {
                 "id": "senderDomain",
                 "label": "Afzenderdomein (subtiele spoof)",
-                "value": "finance@westpoort-loglstiek.nl",
+                "value": "finance@amstel-loglstiek.nl",
                 "tampered": true,
-                "reason": "Homoglyph/typosquat! Een kleine letter 'l' in 'loglstiek' in plaats van 'i' (@westpoort-logistiek.nl)!"
+                "reason": "Homoglyph/typosquat! Een kleine letter 'l' in 'loglstiek' in plaats van 'i' (@amstel-logistiek.nl)!"
               },
               {
                 "id": "iban",
@@ -2300,10 +2300,10 @@
           },
           "ledger": {
             "title": "Geverifieerd Crediteurenregister & 4-Ogenbeleid",
-            "url": "https://erp.westpoort-corp.local/finance/master-ledger",
+            "url": "https://erp.amstel-corp.local/finance/master-ledger",
             "rows": [
-              { "label": "Leverancier & KvK", "value": "Westpoort Logistiek B.V. • KvK 51904412" },
-              { "label": "Geverifieerd domein", "value": "finance@westpoort-logistiek.nl" },
+              { "label": "Leverancier & KvK", "value": "Amstel Logistiek B.V. • KvK 51904412" },
+              { "label": "Geverifieerd domein", "value": "finance@amstel-logistiek.nl" },
               { "label": "Geverifieerd IBAN", "value": "NL29 RABO 0349 8182 46", "isIban": true },
               { "label": "Bekend vast telefoonnummer", "value": "020-614 88 20" },
               { "label": "4-Ogenbeleid (>€5.000)", "value": "Verplichte tweede fiat + terugbelcheck; geen enkele uitzondering voor 'geheime overname'" }

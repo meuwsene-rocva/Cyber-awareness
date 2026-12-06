@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROC van Amsterdam — MBO College Westpoort Shared Interactive Core
+   ROC van Amsterdam (Alle mbo-colleges) Shared Interactive Core
    SafeStorage, EmbedMode, SoundFX, VerifyCode (FNV-1a), HUD, Certificate
    Zero top-level DOM/storage side effects | Browser + Node CommonJS
    ========================================================================== */
@@ -20,7 +20,7 @@
 
   var VERSION = '1.0.0';
   var STORAGE_KEY = 'rocva_cyber_v1';
-  var VERIFY_SALT = 'ROCVA_CYBER_WESTPOORT_2026';
+  var VERIFY_SALT = 'ROCVA_CYBER_MBO_2026';
   var FNV_OFFSET_BASIS = 0x811c9dc5;
   var FNV_PRIME = 0x01000193;
 
@@ -1361,11 +1361,11 @@
       var scoreNum = Math.round(Number(data.score) || 80);
 
       var svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 794" width="1120" height="794" role="img" aria-label="ROCvA Westpoort Certificaat voor ' + safeName + '">' +
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 794" width="1120" height="794" role="img" aria-label="ROC van Amsterdam Certificaat voor ' + safeName + '">' +
         '<rect x="0" y="0" width="1120" height="794" fill="#FFFFFF"/>' +
         '<rect x="24" y="24" width="1072" height="746" rx="8" fill="none" stroke="#1B1918" stroke-width="3"/>' +
         '<rect x="24" y="24" width="1072" height="16" fill="#ED1A3B"/>' +
-        '<text x="560" y="130" text-anchor="middle" fill="#1B1918" font-family="system-ui, sans-serif" font-size="22" font-weight="700">MBO College Westpoort — ROC van Amsterdam</text>' +
+        '<text x="560" y="130" text-anchor="middle" fill="#1B1918" font-family="system-ui, sans-serif" font-size="22" font-weight="700">ROC van Amsterdam — Alle mbo-colleges</text>' +
         '<text x="560" y="190" text-anchor="middle" fill="#C8102E" font-family="system-ui, sans-serif" font-size="16" font-weight="700">CERTIFICAAT CYBER AWARENESS MBO</text>' +
         '<text x="560" y="290" text-anchor="middle" fill="#1B1918" font-family="system-ui, sans-serif" font-size="34" font-weight="800">' + safeName + '</text>' +
         (safeClass ? '<text x="560" y="334" text-anchor="middle" fill="#4A5A6B" font-family="system-ui, sans-serif" font-size="16">Klas: ' + safeClass + '</text>' : '') +
@@ -1557,7 +1557,7 @@
           '<div class="cert-header">' +
           '<div>' +
           '<h2>Nog niet gehaald — probeer het nog een keer!</h2>' +
-          '<p>Je hebt <strong>' + finalScore + '%</strong> behaald. Voor het ROCvA Westpoort Certificaat heb je minimaal <strong>' + threshold + '%</strong> nodig.</p>' +
+          '<p>Je hebt <strong>' + finalScore + '%</strong> behaald. Voor het ROC van Amsterdam Certificaat heb je minimaal <strong>' + threshold + '%</strong> nodig.</p>' +
           '</div>' +
           '<span class="cert-score-pill cert-score-pill--retry">' + renderStatusIcon('warning', 20) + '<span>' + finalScore + '% / ' + threshold + '%</span></span>' +
           '</div>' +
@@ -1592,7 +1592,7 @@
         '<div class="cert-header cert-controls-no-print no-print">' +
         '<div>' +
         '<h2>Gefeliciteerd! Praktijkgame gehaald</h2>' +
-        '<p>Vul je naam in om jouw officiële ROCvA Westpoort Certificaat en Canvas verificatiecode aan te maken.</p>' +
+        '<p>Vul je naam in om jouw officiële ROC van Amsterdam Certificaat en Canvas verificatiecode aan te maken.</p>' +
         '</div>' +
         '<span class="cert-score-pill cert-score-pill--pass">' + renderStatusIcon('success', 20) + '<span>Score: ' + finalScore + '%</span></span>' +
         '</div>' +

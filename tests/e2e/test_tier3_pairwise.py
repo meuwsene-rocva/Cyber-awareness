@@ -1932,7 +1932,7 @@ class TestTier3TeacherVerificationEmbedSeam(_PairwiseBrowserMixin, unittest.Test
             self.assertTrue(r_rene["unlocked"])
             code_rene = r_rene["code"]
             self.assertEqual(code_rene, generate_verify_code(3, 3, 88, "René van 't Hof"))
-            self.assertEqual(code_rene, "ROCVA-N3-W3-88-FB3D")
+            self.assertEqual(code_rene, "ROCVA-N3-W3-88-410B")
             self.assertIn("rené van 't hof", r_rene["panel_text"].lower())
             ps.assert_no_runtime_errors()
 
@@ -1954,7 +1954,7 @@ class TestTier3TeacherVerificationEmbedSeam(_PairwiseBrowserMixin, unittest.Test
             self.assertTrue(r_umit["unlocked"])
             code_umit = r_umit["code"]
             self.assertEqual(code_umit, generate_verify_code(4, 1, 92, "Ümit Şahin"))
-            self.assertEqual(code_umit, "ROCVA-N4-W1-92-E401")
+            self.assertEqual(code_umit, "ROCVA-N4-W1-92-4C1B")
             ps.assert_no_runtime_errors()
 
         # 2. Verify in docent.html: exact, case/whitespace invariant, 2nd Unicode name, wrong name & tampered score

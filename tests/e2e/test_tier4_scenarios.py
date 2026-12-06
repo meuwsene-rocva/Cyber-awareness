@@ -1753,7 +1753,7 @@ class TestTier4RealWorldMboScenarios(_ScenarioBrowserMixin, unittest.TestCase):
                     self.assertEqual(blocked["code"], "")
                     self.assertNotIn("ROCVA-", blocked["panel_text"])
 
-                    # 100% unlocked -> golden vector ROCVA-N4-W5-100-6E08
+                    # 100% unlocked -> golden vector ROCVA-N4-W5-100-1DDA
                     passed = probe_certificate_contract(
                         w5_target,
                         level=4,
@@ -1767,7 +1767,7 @@ class TestTier4RealWorldMboScenarios(_ScenarioBrowserMixin, unittest.TestCase):
                     self.assertTrue(passed["has_svg_preview"])
                     self.assertTrue(passed["print_visible"])
                     self.assertTrue(passed["download_visible"])
-                    self.assertEqual(passed["code"], "ROCVA-N4-W5-100-6E08")
+                    self.assertEqual(passed["code"], "ROCVA-N4-W5-100-1DDA")
                     self.assertIn(student.lower(), passed["panel_text"].lower())
                     self.assertRegex(
                         passed["panel_text"],
@@ -1788,7 +1788,7 @@ class TestTier4RealWorldMboScenarios(_ScenarioBrowserMixin, unittest.TestCase):
                             self,
                             w5_target,
                             expected_name=student,
-                            expected_code="ROCVA-N4-W5-100-6E08",
+                            expected_code="ROCVA-N4-W5-100-1DDA",
                             expected_score=100,
                             ps=tracker if w5_popup is not None else ps,
                             label="S4 N4 W5 Exam",
@@ -1816,7 +1816,7 @@ class TestTier4RealWorldMboScenarios(_ScenarioBrowserMixin, unittest.TestCase):
                 viewport=VIEWPORT_DESKTOP,
                 reduced_motion=False,
             ) as ps:
-                r_ok, _ = _submit_verify_form(ps.page, "ROCVA-N4-W5-100-6E08", student)
+                r_ok, _ = _submit_verify_form(ps.page, "ROCVA-N4-W5-100-1DDA", student)
                 _assert_verifier_valid(self, r_ok, level=4, week=5, score=100, context="S4 docent 100%")
 
                 forged_79 = f"ROCVA-N4-W5-79-{_raw_fnv1a_forged_checksum(4, 5, 79, student)}"

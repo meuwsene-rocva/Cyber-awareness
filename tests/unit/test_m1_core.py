@@ -62,7 +62,7 @@ def py_normalize_name(name: str) -> str:
 
 def py_verify_code(level: int, week: int, score: int, name: str) -> str:
     norm = py_normalize_name(name)
-    payload = f"v1|N{level}|W{week}|{score}|{norm}|ROCVA_CYBER_WESTPOORT_2026"
+    payload = f"v1|N{level}|W{week}|{score}|{norm}|ROCVA_CYBER_MBO_2026"
     h = 0x811C9DC5
     for b in payload.encode("utf-8"):
         h ^= b
@@ -1031,17 +1031,17 @@ class TestM1SVGScenesAndXML(unittest.TestCase):
 
 class TestM1VerifyCodeCrossRuntime(unittest.TestCase):
     VECTORS = [
-        (1, 1, 80, "Jan de Vries", "ROCVA-N1-W1-80-9B55"),
-        (2, 2, 85, "René van 't Hof", "ROCVA-N2-W2-85-FAC7"),
-        (3, 3, 92, "Zoë-Élodie  de   Vries", "ROCVA-N3-W3-92-9249"),
-        (3, 3, 92, "  Zoë-Élodie   de\t\nVries  ", "ROCVA-N3-W3-92-9249"),
-        (4, 5, 100, "Sanae El-Amrani", "ROCVA-N4-W5-100-5466"),
-        (1, 5, 80, "Çiğdem Öztürk", "ROCVA-N1-W5-80-40F2"),
-        (1, 1, 80, "Student 33", "ROCVA-N1-W1-80-0022"),
-        (2, 3, 90, "Leerling 6", "ROCVA-N2-W3-90-03AE"),
-        (4, 1, 95, "A", "ROCVA-N4-W1-95-EEB9"),
-        (2, 4, 88, "Jan   de\u00A0Vries", "ROCVA-N2-W4-88-4A35"),
-        (3, 5, 100, "Jürgen Müller-Weiß", "ROCVA-N3-W5-100-8F46"),
+        (1, 1, 80, "Jan de Vries", "ROCVA-N1-W1-80-CE37"),
+        (2, 2, 85, "René van 't Hof", "ROCVA-N2-W2-85-174A"),
+        (3, 3, 92, "Zoë-Élodie  de   Vries", "ROCVA-N3-W3-92-7509"),
+        (3, 3, 92, "  Zoë-Élodie   de\t\nVries  ", "ROCVA-N3-W3-92-7509"),
+        (4, 5, 100, "Sanae El-Amrani", "ROCVA-N4-W5-100-B7A7"),
+        (1, 5, 80, "Çiğdem Öztürk", "ROCVA-N1-W5-80-04B9"),
+        (1, 1, 80, "Student 33", "ROCVA-N1-W1-80-2291"),
+        (2, 3, 90, "Leerling 6", "ROCVA-N2-W3-90-DF65"),
+        (4, 1, 95, "A", "ROCVA-N4-W1-95-DE20"),
+        (2, 4, 88, "Jan   de\u00A0Vries", "ROCVA-N2-W4-88-3D91"),
+        (3, 5, 100, "Jürgen Müller-Weiß", "ROCVA-N3-W5-100-55C9"),
     ]
 
     def test_all_11_vectors_identical_python_and_node(self) -> None:
@@ -1092,15 +1092,15 @@ class TestM1VerifyCodeCrossRuntime(unittest.TestCase):
               tWeek0: throwsRange(() => VerifyCode.generate(1, 0, 80, 'Jan')),
               tWeek6: throwsRange(() => VerifyCode.generate(1, 6, 80, 'Jan')),
               tEmptyName: throwsRange(() => VerifyCode.generate(1, 1, 80, '   \\t\\n ')),
-              vMessyValid: VerifyCode.verify('  rocva-n1-w1-80-9b55  ', '  JAN   DE  VRIES '),
-              vTamperHex: VerifyCode.verify('ROCVA-N1-W1-80-9B56', 'Jan de Vries'),
-              vTamperLevel: VerifyCode.verify('ROCVA-N2-W1-80-9B55', 'Jan de Vries'),
-              vTamperWeek: VerifyCode.verify('ROCVA-N1-W2-80-9B55', 'Jan de Vries'),
-              vTamperScore79: VerifyCode.verify('ROCVA-N1-W1-79-9B55', 'Jan de Vries'),
-              vTamperScore101: VerifyCode.verify('ROCVA-N1-W1-101-9B55', 'Jan de Vries'),
-              vWrongName: VerifyCode.verify('ROCVA-N1-W1-80-9B55', 'Piet de Vries'),
-              vLeadingZeroScore: VerifyCode.verify('ROCVA-N1-W1-080-9B55', 'Jan de Vries'),
-              vLeadingZeroLevel: VerifyCode.verify('ROCVA-N01-W1-80-9B55', 'Jan de Vries'),
+              vMessyValid: VerifyCode.verify('  rocva-n1-w1-80-ce37  ', '  JAN   DE  VRIES '),
+              vTamperHex: VerifyCode.verify('ROCVA-N1-W1-80-CE38', 'Jan de Vries'),
+              vTamperLevel: VerifyCode.verify('ROCVA-N2-W1-80-CE37', 'Jan de Vries'),
+              vTamperWeek: VerifyCode.verify('ROCVA-N1-W2-80-CE37', 'Jan de Vries'),
+              vTamperScore79: VerifyCode.verify('ROCVA-N1-W1-79-CE37', 'Jan de Vries'),
+              vTamperScore101: VerifyCode.verify('ROCVA-N1-W1-101-CE37', 'Jan de Vries'),
+              vWrongName: VerifyCode.verify('ROCVA-N1-W1-80-CE37', 'Piet de Vries'),
+              vLeadingZeroScore: VerifyCode.verify('ROCVA-N1-W1-080-CE37', 'Jan de Vries'),
+              vLeadingZeroLevel: VerifyCode.verify('ROCVA-N01-W1-80-CE37', 'Jan de Vries'),
               vNullInputs: VerifyCode.verify(null, undefined),
               nodeRec: prog.games['n1-w1'],
               nodeCompleted: prog.summary.completedCount
@@ -2761,7 +2761,7 @@ class TestM1BuildGamesPipeline(unittest.TestCase):
             )
             zfp_markup = (
                 '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80">'
-                '<title>ROCvA Westpoort Scène</title>'
+                '<title>ROC van Amsterdam Scène</title>'
                 '<desc>Veilige lokale SVG-beschrijving</desc>'
                 '<defs>'
                 '<linearGradient id="rocva-cert-accent-1"><stop offset="0%" stop-color="#ED1A3B"/></linearGradient>'
@@ -3330,7 +3330,7 @@ class TestM1BrowserRuntimePlaywright(unittest.TestCase):
                 const levelName = curr.levels[lvl].name;
                 host.innerHTML = svgApi.buildCertificateSVG({
                   studentName: 'W'.repeat(56),
-                  studentClass: 'MBO4-SD-WESTPOORT-KLAS-2026X',
+                  studentClass: 'MBO4-SD-AMSTERDAM-KLAS-2026X',
                   level: lvl,
                   levelName: levelName,
                   week: 5,
@@ -3345,7 +3345,7 @@ class TestM1BrowserRuntimePlaywright(unittest.TestCase):
                 const findText = (needle) => texts.find(t => (t.textContent || '').includes(needle));
                 const nameEl = findText('WWWW');
                 const col1El = findText('MBO Niveau');
-                const col2El = findText('MBO4-SD-WESTPOORT');
+                const col2El = findText('MBO4-SD-AMSTERDAM');
                 const col3El = findText('31 september 2026');
                 const gtEl = findText('AAAA');
                 const boxOf = (el) => {
@@ -4071,7 +4071,7 @@ class TestM1BrowserRuntimePlaywright(unittest.TestCase):
             '<!-- Veilige HTML-opmerking: <img src="https://example.com/comment-only.png"> -->'
             '<textarea aria-label="Voorbeeld"><img src="https://example.com/ta-only.png"></textarea>'
             '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40">'
-            "<title>ROCvA Westpoort Schild</title>"
+            "<title>ROC van Amsterdam Schild</title>"
             "<style><!-- veilige comment --> .rocva-i5-box { fill: #ED1A3B; }</style>"
             "<style><![CDATA[/* veilige CDATA */ .rocva-i5-stroke { stroke: #1B1918; }]]></style>"
             '<rect class="rocva-i5-box rocva-i5-stroke" width="80" height="40" rx="6"/>'

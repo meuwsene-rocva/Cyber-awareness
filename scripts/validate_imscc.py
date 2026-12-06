@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ROC van Amsterdam — MBO College Westpoort
+ROC van Amsterdam — Alle mbo-colleges
 Strict Canvas LMS Common Cartridge 1.1.0 + Canvas Extensions (.imscc) Validator.
 
 100% self-contained Python 3.12 standard library (zero third-party packages,

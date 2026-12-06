@@ -1,6 +1,6 @@
 # Cyber Awareness MBO (Niveaus 1–4) — 5-Weekse Praktijkmodule
 
-**MBO College Westpoort — ROC van Amsterdam**
+**ROC van Amsterdam — Alle mbo-colleges**
 
 Een volledige, praktijkgerichte **5-weekse lessenserie Cyber Awareness** voor **alle vier de niveaus van het mbo** (Niveau 1 Entree, Niveau 2 Basisberoeps, Niveau 3 Vakopleiding en Niveau 4 Middenkader). Elke opdracht is een **praktische, actiegestuurde HTML-game** met browser-native SVG- en HTML5 Canvas 2D-graphics, 21 geverifieerde echte cyberincidenten (2011–2026) en heldere Nederlandse uitleg volgens de 3-pijlerdidactiek **Herkennen → Voorkomen → Handelen & Melden**.
 
@@ -61,7 +61,7 @@ Elke link hieronder opent rechtstreeks de zelfstandige, zero-CDN HTML-game:
 
 ## ROCvA Certificaat (≥80%) & Verificatiecodes
 
-- Elke praktijkgame ontgrendelt bij een score van **≥80%** het printbare/PDF/SVG **ROCvA Westpoort Certificaat** en een deterministische verificatiecode in het formaat:
+- Elke praktijkgame ontgrendelt bij een score van **≥80%** het printbare/PDF/SVG **ROC van Amsterdam Certificaat** en een deterministische verificatiecode in het formaat:
   `ROCVA-N<1-4>-W<1-5>-<80-100>-<4HEX>`
 - De 4-tekens hex-checksum wordt berekend met **FNV-1a 32-bit** over het UTF-8-payload met genormaliseerde studentnaam, niveau, week en score.
 - Studenten leveren hun code (via **Tekstinvoer**) of certificaat (PDF/SVG) in via Canvas, of drukken hun complete 5-weken **Voortgangspaspoort** af in [index.html](index.html).
@@ -130,7 +130,7 @@ Cyber-awareness/
 ├── index.html                  # Studentenportaal (5-Weekse Route, Uitleg, 21 Incidenten, Voortgangspaspoort)
 ├── docent.html                 # Docentenhub (Verificatiecode-Checker, Embed-Generator, Dekkingsmatrix, Canvas-gids)
 ├── portal/
-│   ├── portal.css              # ROCvA Westpoort portaal- & printstijlen (WCAG 2.1 AA, zero-CDN)
+│   ├── portal.css              # ROC van Amsterdam portaal- & printstijlen (WCAG 2.1 AA, zero-CDN)
 │   └── portal.js               # Klassieke portaal- & docentenruntime (zero fetch, zero ES modules)
 ├── src/
 │   ├── shared/                 # Gedeelde tokens, basis-CSS, curriculum-data, SVG-bibliotheek en kernruntime
@@ -150,5 +150,5 @@ Cyber-awareness/
 
 ## Bronnen & Pedagogische Zorg
 
-- **Nederlandse & Europese kernbronnen**: ROC van Amsterdam / MBO College Westpoort, NCSC / Veiliginternetten.nl, Digital Trust Center (DTC), Alert Online, Politie Nederland, Fraudehelpdesk, HALT (incl. `ChangeYourGame`), Rijksoverheid (`KopieID-app`, CMI), Autoriteit Persoonsgegevens (AP), EBA (European Banking Authority), MBO Raad Servicedocument 3.1 (mei 2026) en Europese Commissie / JRC DigComp 3.0 (2025).
+- **Nederlandse & Europese kernbronnen**: ROC van Amsterdam (alle mbo-colleges), NCSC / Veiliginternetten.nl, Digital Trust Center (DTC), Alert Online, Politie Nederland, Fraudehelpdesk, HALT (incl. `ChangeYourGame`), Rijksoverheid (`KopieID-app`, CMI), Autoriteit Persoonsgegevens (AP), EBA (European Banking Authority), MBO Raad Servicedocument 3.1 (mei 2026) en Europese Commissie / JRC DigComp 3.0 (2025).
 - **Trauma-informed zorgregel (Sextortion & Deepnudes)**: alle lesmaterialen en praktijkgames hanteren strikt een niet-beschuldigende benadering (*"Het is nooit jouw schuld. Het is niet jouw schuld."*) met directe routering naar **Helpwanted.nl**, **Politie afdeling Zeden (`0900-8844`)**, **Meldknop.nl** en **Slachtofferhulp Nederland (`0900-0101`)**, en stimuleren een open, veilige meldcultuur op school en stage.

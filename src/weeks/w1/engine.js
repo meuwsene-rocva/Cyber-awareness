@@ -1,6 +1,6 @@
 /* ==========================================================================
    Week 1 Engine: Phishing, Smishing, Quishing & Social Engineering (N1–N4)
-   ROCvA MBO College Westpoort — Practical Investigation Workbench
+   ROC van Amsterdam (Alle mbo-colleges) — Practical Investigation Workbench
    Registers window.initWeekGame(cfg, core). Zero CDN, zero MCQ radios,
    zero hover-only clues, >=44px touch targets, full keyboard accessibility.
    ========================================================================== */
@@ -538,10 +538,10 @@
         '<rect x="292" y="106" width="234" height="148" rx="10" fill="#1B1918" stroke="' + pinStroke(s1) + '" stroke-width="3"/>' +
         '<rect x="304" y="118" width="210" height="122" rx="4" fill="#FFFFFF"/>' +
         '<rect x="304" y="118" width="210" height="22" fill="#FEE2E2"/>' +
-        '<text x="314" y="133" font-family="monospace" font-size="9.5" font-weight="700" fill="#991B1B">login-office-westpoort.xyz</text>' +
+        '<text x="314" y="133" font-family="monospace" font-size="9.5" font-weight="700" fill="#991B1B">login-office-rocva.xyz</text>' +
         '<text x="409" y="160" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#1B1918">M365 Inlog — Verzonden!</text>' +
         '<rect x="330" y="170" width="158" height="18" rx="3" fill="#F4F5F7" stroke="#B8C3D1" stroke-width="1"/>' +
-        '<text x="338" y="182" font-family="monospace" font-size="9.5" fill="#4A5A6B">stagiair@westpoort...</text>' +
+        '<text x="338" y="182" font-family="monospace" font-size="9.5" fill="#4A5A6B">stagiair@rocva-stage...</text>' +
         '<rect x="330" y="194" width="158" height="18" rx="3" fill="#FEF1F3" stroke="#ED1A3B" stroke-width="1.2"/>' +
         '<text x="338" y="206" font-family="monospace" font-size="10" fill="#C8102E">••••••••••••••</text>' +
         '<rect x="366" y="218" width="86" height="16" rx="4" fill="#B91C1C"/>' +

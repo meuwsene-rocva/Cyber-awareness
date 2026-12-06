@@ -1462,7 +1462,7 @@ class TestTier2A8TeacherHubBoundaries(_PortalBoundaryMixin, unittest.TestCase):
 
     @e2e_meta(tier=2, area="A8", features=("F04", "F14"))
     def test_t2_a8_verificatiecode_checker_rejects_tampered_checksum_and_wrong_name(self) -> None:
-        vec0 = VERIFY_CODE_GOLDEN_VECTORS[0]  # ROCVA-N1-W1-80-A500 / Sanne de Vries
+        vec0 = VERIFY_CODE_GOLDEN_VECTORS[0]  # ROCVA-N1-W1-80-87E7 / Sanne de Vries
         with open_page(
             self.browser,
             self.server.url("docent.html"),
@@ -1477,10 +1477,10 @@ class TestTier2A8TeacherHubBoundaries(_PortalBoundaryMixin, unittest.TestCase):
             )
 
             tampered_cases = (
-                ("checksum-1hex-flip", "ROCVA-N1-W1-80-A501", "Sanne de Vries"),
-                ("wrong-student-name", "ROCVA-N1-W1-80-A500", "Piet Jansen"),
-                ("tampered-score", "ROCVA-N1-W1-100-A500", "Sanne de Vries"),
-                ("tampered-level-week", "ROCVA-N4-W5-80-A500", "Sanne de Vries"),
+                ("checksum-1hex-flip", "ROCVA-N1-W1-80-87E8", "Sanne de Vries"),
+                ("wrong-student-name", "ROCVA-N1-W1-80-87E7", "Piet Jansen"),
+                ("tampered-score", "ROCVA-N1-W1-100-87E7", "Sanne de Vries"),
+                ("tampered-level-week", "ROCVA-N4-W5-80-87E7", "Sanne de Vries"),
             )
             for label, code, name in tampered_cases:
                 res_text, _ = _submit_verify_form(ps.page, code, name)
@@ -1501,7 +1501,7 @@ class TestTier2A8TeacherHubBoundaries(_PortalBoundaryMixin, unittest.TestCase):
             ("level-5-exact-hash", f"ROCVA-N5-W1-85-{_raw_fnv1a_forged_checksum(5, 1, 85, student)}"),
             ("week-0-exact-hash", f"ROCVA-N1-W0-85-{_raw_fnv1a_forged_checksum(1, 0, 85, student)}"),
             ("week-6-exact-hash", f"ROCVA-N1-W6-85-{_raw_fnv1a_forged_checksum(1, 6, 85, student)}"),
-            ("leading-zero-level", "ROCVA-N01-W1-80-A500"),
+            ("leading-zero-level", "ROCVA-N01-W1-80-87E7"),
             ("malformed-garbage", "NIET-EEN-CODE"),
         ]
         with open_page(
@@ -1589,7 +1589,7 @@ class TestTier2A8TeacherHubBoundaries(_PortalBoundaryMixin, unittest.TestCase):
 
             xss_cases = (
                 (VERIFY_CODE_GOLDEN_VECTORS[8]["expected"], VERIFY_CODE_GOLDEN_VECTORS[8]["name"], True),
-                ("ROCVA-N1-W1-80-A500", '<img src=x onerror="window.__xss_hit=true">', False),
+                ("ROCVA-N1-W1-80-87E7", '<img src=x onerror="window.__xss_hit=true">', False),
                 ('<svg onload="window.__xss_hit=true">', "Sanne de Vries", False),
             )
             for code, name, expect_valid in xss_cases:

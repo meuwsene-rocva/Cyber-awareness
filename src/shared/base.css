@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROC van Amsterdam — MBO College Westpoort Base Stylesheet
+   ROC van Amsterdam (Alle mbo-colleges) Base Stylesheet
    Cyber Awareness MBO (Niveaus 1–4) | Accessible, Tactile, Zero-CDN
    ========================================================================== */
 
@@ -184,6 +184,14 @@ html[data-embed="true"] .game-shell {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  line-height: 0;
+}
+
+.brand-crest svg {
+  display: block;
 }
 
 .brand-text {
@@ -1522,7 +1530,7 @@ html[data-embed="true"] .game-shell {
 }
 
 /* ==========================================================================
-   Print Stylesheet — Crisp A4 Landscape ROCvA Westpoort Certificate
+   Print Stylesheet — Crisp A4 Landscape ROC van Amsterdam Certificate
    Scoped to standalone games (body[data-standalone-game="true"]) so M5 Portal's
    Voortgangspaspoort prints independently without interference.
    ========================================================================== */

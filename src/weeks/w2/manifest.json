@@ -159,7 +159,7 @@
           "stepLabel": "3. School-PC uitloggen",
           "title": "Maak de schoolcomputer pauzeklaar",
           "instruction": "Je gaat lunchen. Klik op de 3 rode punten. Los ze op.",
-          "sceneLabel": "Gedeelde schoolcomputer op bureau bij ROCvA Westpoort",
+          "sceneLabel": "Gedeelde schoolcomputer op bureau bij ROC van Amsterdam",
           "clockTime": "12:15",
           "hazards": [
             {
@@ -344,12 +344,12 @@
               "id": "n2-mfa-1",
               "app": "ROCvA Stage-Portaal",
               "time": "14:10 (zojuist)",
-              "location": "Amsterdam-Westpoort (NL)",
+              "location": "Amsterdam (NL)",
               "device": "Stage-Chromebook (ChromeOS)",
               "trigger": "Eigen inlogpoging tijdens stage",
               "message": "Goedkeuringsverzoek voor jouw eigen login op het stage-portaal.",
               "inspectItems": [
-                { "key": "loc", "label": "Inspecteer locatie & IP", "detail": "Amsterdam-Westpoort (NL) — komt overeen met jouw stageplek." },
+                { "key": "loc", "label": "Inspecteer locatie & IP", "detail": "Amsterdam (NL) — komt overeen met jouw stageplek." },
                 { "key": "dev", "label": "Inspecteer apparaat", "detail": "Stage-Chromebook waar jij net op inlogde." }
               ],
               "correctAction": "approve",
@@ -486,7 +486,7 @@
           "requiredRedact": ["bsn", "docNumber", "mrz"],
           "mustKeepVisible": ["holderName"],
           "defaultDate": "02-12-2026",
-          "watermarkExample": "Scooterverhuur Westpoort",
+          "watermarkExample": "Scooterverhuur Amsterdam",
           "extraCheck": {
             "kind": "id_loan",
             "title": "Extra DM van klasgenoot:",
@@ -606,12 +606,12 @@
               "id": "n3-mfa-1",
               "app": "BPV Microsoft 365",
               "time": "09:05 (nu)",
-              "location": "Amsterdam-Westpoort (NL)",
+              "location": "Amsterdam (NL)",
               "device": "Stage-laptop (Windows 11 — vertrouwd)",
               "trigger": "Eigen login voor BPV-ochtendoverleg",
               "message": "Inlogverzoek Microsoft 365 met number-matching code op jouw eigen werkplek.",
               "inspectItems": [
-                { "key": "loc", "label": "Inspecteer locatie & netwerk", "detail": "Bedrijfsnetwerk Amsterdam-Westpoort — exact jouw huidige locatie." },
+                { "key": "loc", "label": "Inspecteer locatie & netwerk", "detail": "Bedrijfsnetwerk Amsterdam — exact jouw huidige locatie." },
                 { "key": "dev", "label": "Inspecteer apparaat", "detail": "Vertrouwde stage-laptop waar jij net inlogde." }
               ],
               "correctAction": "approve",
@@ -667,7 +667,7 @@
           "stepLabel": "3. Account-Herstel",
           "title": "Gekaapt BPV-account opschonen (Stap 4 Incidentplan)",
           "instruction": "Je BPV-account vertoont sporen van overname. Voer een Checkjehack.nl-scan uit, trek alléén de vreemde sessies in, verwijder alléén de kwaadaardige doorstuurregel en vreemde herstelmail, en roteer je wachtwoord + 2FA.",
-          "accountEmail": "s.devries@westpoort-stage.nl",
+          "accountEmail": "s.devries@amstel-stage.nl",
           "breaches": [
             { "source": "Webshop-Datalek 2024", "year": "2024", "exposed": "E-mail + zwak gehasht wachtwoord (credential stuffing!)" },
             { "source": "Forum-Leak 2023", "year": "2023", "exposed": "E-mail + gebruikersnaam" }
@@ -750,7 +750,7 @@
           "requiredRedact": ["bsn", "docNumber", "mrz", "photo"],
           "mustKeepVisible": ["holderName"],
           "defaultDate": "02-12-2026",
-          "watermarkExample": "BPV-toegangspas Westpoort",
+          "watermarkExample": "BPV-toegangspas Stagebedrijf",
           "extraCheck": {
             "kind": "report_route",
             "title": "Noodgeval: een collega stuurde eerder een onafgeschermde ID-kopie naar een oplichter. Welke 2 instanties schakel je direct in?",

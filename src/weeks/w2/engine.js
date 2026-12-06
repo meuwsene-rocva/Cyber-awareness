@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROC van Amsterdam — MBO College Westpoort | Week 2 Practical Game Engine
+   ROC van Amsterdam (Alle mbo-colleges) | Week 2 Practical Game Engine
    Accounts, Wachtwoorden, 2FA & KopieID (Niveaus 1–4)
    Zero-CDN | Zero MCQ Radios | Live Canvas 2D + Interactive SVG Simulations
    ========================================================================== */
@@ -707,7 +707,7 @@
         '<rect x="92" y="64" width="600" height="292" rx="6" fill="#EFF6FF"/>' +
         // Browser top bar
         '<rect x="92" y="64" width="600" height="32" rx="6" fill="#1B1918"/>' +
-        '<text x="110" y="84" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="12" font-weight="700">Schoolbrowser — ROCvA Westpoort</text>' +
+        '<text x="110" y="84" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="12" font-weight="700">Schoolbrowser — ROC van Amsterdam</text>' +
         // Session pane (left)
         '<rect x="104" y="112" width="292" height="148" rx="6" fill="' + (sessionFixed ? '#F0FDF4' : '#FFFFFF') + '" stroke="' + (sessionFixed ? '#15803D' : '#B91C1C') + '" stroke-width="1.5"/>' +
         '<text x="118" y="138" fill="#1B1918" font-family="system-ui,sans-serif" font-size="13" font-weight="800">' + (sessionFixed ? 'UITGELOGD ✓' : 'OPEN: CANVAS &amp; MAIL') + '</text>' +
@@ -2351,7 +2351,7 @@
         ? window.ROCvASVG.wrapLaptopFrame({
             mode: 'browser',
             title: 'Account-Beveiliging & Herstel',
-            url: 'https://account.westpoort-stage.nl/beveiliging',
+            url: 'https://account.amstel-stage.nl/beveiliging',
             isHttps: true,
             screenLabel: 'BPV accountbeveiligingsconsole op laptopscherm',
             contentHtml: consoleBody

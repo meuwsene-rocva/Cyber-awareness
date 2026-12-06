@@ -1033,8 +1033,8 @@ class TestTier2A5BoundariesW5Exam(_BrowserGameBoundaryMixin, unittest.TestCase):
     def test_t2_a5_certificate_accented_and_multispace_name_normalization(self) -> None:
         cases = (
             (1, 80, "  Sanne   de   Vries  ", generate_verify_code(1, 5, 80, "sanne de vries"), "SANNE DE VRIES"),
-            (4, 100, "Renée van 't Hof", "ROCVA-N4-W5-100-6E08", "renée van 't hof"),
-            (4, 100, "Fatima el-Mansouri", "ROCVA-N4-W5-100-62B3", "  FATIMA   EL-MANSOURI "),
+            (4, 100, "Renée van 't Hof", "ROCVA-N4-W5-100-1DDA", "renée van 't hof"),
+            (4, 100, "Fatima el-Mansouri", "ROCVA-N4-W5-100-9BD6", "  FATIMA   EL-MANSOURI "),
             (2, 84, "Zoë-Chloé O'Brien", generate_verify_code(2, 5, 84, "Zoë-Chloé O'Brien"), "zoë-chloé o'brien"),
             (3, 92, "Groß\tMüller", generate_verify_code(3, 5, 92, "Groß\tMüller"), "groß müller"),
         )

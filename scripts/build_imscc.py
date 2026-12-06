@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ROC van Amsterdam — MBO College Westpoort
+ROC van Amsterdam — Alle mbo-colleges
 Canvas LMS Common Cartridge 1.1.0 + Canvas Extensions (.imscc) Export Builder.
 
 100% pure Python 3.12 standard library (zero Node.js subprocess, zero third-party
@@ -166,7 +166,7 @@ N1_STAT_SHORT: dict[str, tuple[str, str]] = {
     ),
 }
 
-# Producer-strict ROCvA Westpoort inline CSS snippets
+# Producer-strict ROC van Amsterdam inline CSS snippets
 # Strictly within CanvasSanitize::SANITIZE's exact 122 CSS properties:
 # ZERO font-weight (use <strong>), ZERO box-shadow, ZERO box-sizing, ZERO rel on <a>.
 # WCAG 2.1 AA contrast >= 4.5:1 on all text/background pairs (#C8102E on light, #ED1A3B accents).
@@ -686,7 +686,7 @@ def _render_welkom_page(
         lvl = levels_data["1"]
         parts.append(
             f'<div style="{STYLE_HERO}">'
-            '<p style="margin: 0 0 6px 0; font-size: 13px; color: #E5E7EB;"><strong>MBO College Westpoort · ROC van Amsterdam</strong></p>'
+            '<p style="margin: 0 0 10px 0;"><span style="display: inline-block; background-color: #FFFFFF; color: #C8102E; padding: 4px 10px; font-size: 13px; border: 1px solid #DCE2EA;"><strong>roc van amsterdam</strong></span><span style="display: inline-block; background-color: #ED1A3B; color: #FFFFFF; padding: 4px 10px; font-size: 13px; border: 1px solid #ED1A3B;"><strong>podium voor talent</strong></span></p><p style="margin: 0 0 6px 0; font-size: 13px; color: #E5E7EB;"><strong>ROC van Amsterdam · Alle mbo-colleges</strong></p>'
             '<h2 style="margin: 0 0 8px 0; font-size: 24px; color: #FFFFFF;">Cyber Awareness — MBO Niveau 1</h2>'
             '<p style="margin: 0; font-size: 15px; color: #FFFFFF;">Welkom! Je leert in 5 weken veilig online werken. Elke week speel je een echte game.</p>'
             "</div>"
@@ -780,7 +780,7 @@ def _render_welkom_page(
 
     parts.append(
         f'<div style="{STYLE_HERO}">'
-        '<p style="margin: 0 0 6px 0; font-size: 13px; color: #E5E7EB;"><strong>MBO College Westpoort · ROC van Amsterdam</strong></p>'
+        '<p style="margin: 0 0 10px 0;"><span style="display: inline-block; background-color: #FFFFFF; color: #C8102E; padding: 4px 10px; font-size: 13px; border: 1px solid #DCE2EA;"><strong>roc van amsterdam</strong></span><span style="display: inline-block; background-color: #ED1A3B; color: #FFFFFF; padding: 4px 10px; font-size: 13px; border: 1px solid #ED1A3B;"><strong>podium voor talent</strong></span></p><p style="margin: 0 0 6px 0; font-size: 13px; color: #E5E7EB;"><strong>ROC van Amsterdam · Alle mbo-colleges</strong></p>'
         f'<h2 style="margin: 0 0 8px 0; font-size: 24px; color: #FFFFFF;">{esc(spec.course_title)}</h2>'
         f'<p style="margin: 0 0 10px 0; font-size: 15px; color: #FFFFFF;">{esc(subtitle_line)}</p>'
         f'<p style="margin: 0; font-size: 13px; color: #E5E7EB;"><strong>{esc(badge_line)}</strong></p>'
@@ -892,7 +892,7 @@ def _render_welkom_page(
     parts.append(
         f'<div style="{STYLE_SUCCESS}">'
         f'<h2 style="{STYLE_H2}">Certificaat (≥80%), Naslagwerk &amp; Online Portaal</h2>'
-        '<p style="margin: 0 0 8px 0;">Behaal in elke praktijkgame minimaal <strong>80%</strong> om je <strong>ROCvA Westpoort Certificaat</strong> (PDF/SVG) en unieke verificatiecode <code>ROCVA-N&lt;1-4&gt;-W&lt;1-5&gt;-&lt;SCORE&gt;-&lt;4HEX&gt;</code> vrij te spelen en in te leveren in Canvas SpeedGrader.</p>'
+        '<p style="margin: 0 0 8px 0;">Behaal in elke praktijkgame minimaal <strong>80%</strong> om je <strong>ROC van Amsterdam Certificaat</strong> (PDF/SVG) en unieke verificatiecode <code>ROCVA-N&lt;1-4&gt;-W&lt;1-5&gt;-&lt;SCORE&gt;-&lt;4HEX&gt;</code> vrij te spelen en in te leveren in Canvas SpeedGrader.</p>'
         '<ul style="margin: 0; padding-left: 20px;">'
         f'<li style="margin-bottom: 5px;"><a href="$WIKI_REFERENCE$/pages/basisregels-en-rode-vlaggen" style="{STYLE_LINK_RED}"><strong>De 6 Basisregels, 9 Rode Vlaggen &amp; DTC Phishing Bingo</strong></a></li>'
         f'<li style="margin-bottom: 5px;"><a href="$WIKI_REFERENCE$/pages/stappenplan-en-meldpunten" style="{STYLE_LINK_RED}"><strong>Vast 8-Stappenplan, 13 Nederlandse Meldpunten &amp; 6 Check-tools</strong></a></li>'
@@ -925,7 +925,7 @@ def _render_basisregels_page(spec: PackageSpec, curriculum: dict[str, Any]) -> s
         parts.append(
             f'<div style="{STYLE_HERO}">'
             '<h2 style="margin: 0 0 6px 0; font-size: 22px; color: #FFFFFF;">De 6 Basisregels, 9 Rode Vlaggen &amp; DTC Phishing Bingo</h2>'
-            '<p style="margin: 0; font-size: 15px; color: #FFFFFF;">Het vaste herkenningskader van MBO College Westpoort tegen phishing, smishing, quishing en online fraude.</p>'
+            '<p style="margin: 0; font-size: 15px; color: #FFFFFF;">Het vaste herkenningskader van het ROC van Amsterdam tegen phishing, smishing, quishing en online fraude.</p>'
             "</div>"
         )
 
@@ -1320,7 +1320,7 @@ def _render_docentenhandleiding_page(
     parts: list[str] = []
     parts.append(
         f'<div style="{STYLE_HERO}">'
-        '<p style="margin: 0 0 6px 0; font-size: 13px; color: #E5E7EB;"><strong>MBO College Westpoort · ROC van Amsterdam · Docentenhandleiding</strong></p>'
+        '<p style="margin: 0 0 10px 0;"><span style="display: inline-block; background-color: #FFFFFF; color: #C8102E; padding: 4px 10px; font-size: 13px; border: 1px solid #DCE2EA;"><strong>roc van amsterdam</strong></span><span style="display: inline-block; background-color: #ED1A3B; color: #FFFFFF; padding: 4px 10px; font-size: 13px; border: 1px solid #ED1A3B;"><strong>podium voor talent</strong></span></p><p style="margin: 0 0 6px 0; font-size: 13px; color: #E5E7EB;"><strong>ROC van Amsterdam · Alle mbo-colleges · Docentenhandleiding</strong></p>'
         '<h2 style="margin: 0 0 8px 0; font-size: 22px; color: #FFFFFF;">Verantwoording, Kaders &amp; Beoordeling in Canvas SpeedGrader</h2>'
         f'<p style="margin: 0; font-size: 14px; color: #FFFFFF;">Pakket: <strong>{esc(spec.course_title)}</strong> ({esc(spec.course_code)})</p>'
         "</div>"
@@ -1330,11 +1330,11 @@ def _render_docentenhandleiding_page(
     parts.append(
         f'<div style="{STYLE_SUCCESS}">'
         f'<h2 style="{STYLE_H2}">1. Nakijken in Canvas SpeedGrader &amp; Verificatiecode (FNV-1a)</h2>'
-        '<p style="margin: 0 0 8px 0;">Elke praktijkgame ontgrendelt bij <strong>≥80%</strong> score een printbaar/downloadbaar <strong>ROCvA Westpoort Certificaat</strong> (PDF/SVG) én een unieke verificatiecode in het formaat:</p>'
+        '<p style="margin: 0 0 8px 0;">Elke praktijkgame ontgrendelt bij <strong>≥80%</strong> score een printbaar/downloadbaar <strong>ROC van Amsterdam Certificaat</strong> (PDF/SVG) én een unieke verificatiecode in het formaat:</p>'
         '<p style="margin: 0 0 8px 0;"><code>ROCVA-N&lt;1-4&gt;-W&lt;1-5&gt;-&lt;SCORE&gt;-&lt;4HEX&gt;</code></p>'
         '<ul style="margin: 0 0 10px 0; padding-left: 20px;">'
         '<li style="margin-bottom: 5px;"><strong>Inlevering door student:</strong> via Canvas-opdracht (<code>online_text_entry</code> voor naam + code, of <code>online_upload</code> voor PDF/SVG/PNG/JPG-certificaat).</li>'
-        '<li style="margin-bottom: 5px;"><strong>Algoritme (deterministisch FNV-1a 32-bit):</strong> naam wordt genormaliseerd (trim, lowercase, enkele spaties), gecombineerd tot <code>v1|N&lt;L&gt;|W&lt;W&gt;|&lt;SCORE&gt;|&lt;naam&gt;|ROCVA_CYBER_WESTPOORT_2026</code>, gehasht met FNV-1a (<code>0x811c9dc5</code> / <code>0x01000193</code>) en gevouwen tot 4 hex-tekens.</li>'
+        '<li style="margin-bottom: 5px;"><strong>Algoritme (deterministisch FNV-1a 32-bit):</strong> naam wordt genormaliseerd (trim, lowercase, enkele spaties), gecombineerd tot <code>v1|N&lt;L&gt;|W&lt;W&gt;|&lt;SCORE&gt;|&lt;naam&gt;|ROCVA_CYBER_MBO_2026</code>, gehasht met FNV-1a (<code>0x811c9dc5</code> / <code>0x01000193</code>) en gevouwen tot 4 hex-tekens.</li>'
         f'<li style="margin-bottom: 0;"><strong>Direct controleren:</strong> open de <a href="{esc(base_url)}/docent.html" target="_blank" style="{STYLE_LINK_RED}"><strong>ROCvA Docentenhub &amp; Verificatiecode-Checker (docent.html)</strong></a> om studentcodes in 1 klik te verifiëren en extra Canvas-embedcodes te kopiëren.</li>'
         "</ul>"
         "</div>"
@@ -1787,7 +1787,7 @@ def _render_assignment_html(
     if is_n1:
         header_block = (
             f'<div style="{STYLE_SURFACE}">'
-            f'<p style="margin: 0 0 6px 0; font-size: 13px; color: #4A5A6B;"><strong>MBO College Westpoort</strong> · Week {week} · Niveau 1</p>'
+            f'<p style="margin: 0 0 6px 0; font-size: 13px; color: #4A5A6B;"><strong>ROC van Amsterdam</strong> · Week {week} · Niveau 1</p>'
             f'<h2 style="{STYLE_H2}">Game: {esc(game_title)}</h2>'
             f'<p style="margin: 0 0 8px 0; font-size: 15px; color: #2B3440;">{esc(subtitle)}</p>'
             f'<p style="margin: 0; font-size: 14px;">Lees eerst de <a href="$WIKI_REFERENCE$/pages/n1-week-{week}-uitleg" style="{STYLE_LINK_RED}"><strong>uitleg van Week {week}</strong></a>.</p>'
@@ -1809,14 +1809,14 @@ def _render_assignment_html(
             '<li style="margin-bottom: 6px;">Speel het hele spel. Haal minimaal <strong>80%</strong>.</li>'
             '<li style="margin-bottom: 6px;">Typ je voor- en achternaam op het certificaat.</li>'
             f'<li style="margin-bottom: 6px;"><strong>Tekstinvoer:</strong> plak je code <code>ROCVA-N1-W{week}-&lt;SCORE&gt;-&lt;4HEX&gt;</code> en je naam.</li>'
-            '<li style="margin-bottom: 0;"><strong>Of bestand:</strong> upload je <strong>ROCvA Westpoort Certificaat</strong> (PDF of SVG).</li>'
+            '<li style="margin-bottom: 0;"><strong>Of bestand:</strong> upload je <strong>ROC van Amsterdam Certificaat</strong> (PDF of SVG).</li>'
             "</ol>"
             "</div>"
         )
     else:
         header_block = (
             f'<div style="{STYLE_SURFACE}">'
-            f'<p style="margin: 0 0 6px 0; font-size: 13px; color: #4A5A6B;"><strong>MBO College Westpoort (ROC van Amsterdam)</strong> · Week {week} · {esc(level_name)}</p>'
+            f'<p style="margin: 0 0 6px 0; font-size: 13px; color: #4A5A6B;"><strong>ROC van Amsterdam (Alle mbo-colleges)</strong> · Week {week} · {esc(level_name)}</p>'
             f'<h2 style="{STYLE_H2}">Praktijkgame — {esc(game_title)}</h2>'
             f'<p style="margin: 0 0 8px 0; font-size: 15px; color: #2B3440;">{esc(subtitle)}</p>'
             f'<p style="margin: 0; font-size: 14px; color: #1B1918;">Lees zo nodig eerst de <a href="$WIKI_REFERENCE$/pages/n{level}-week-{week}-uitleg" style="{STYLE_LINK_RED}"><strong>uitleg en echte gebeurtenissen van Week {week}</strong></a>.</p>'
@@ -1840,7 +1840,7 @@ def _render_assignment_html(
             '<li style="margin-bottom: 0;">Kies één van deze twee inlevermanieren via de knop <strong>Opdracht inleveren</strong>:'
             '<ul style="margin: 6px 0 0 0; padding-left: 18px;">'
             f'<li style="margin-bottom: 4px;"><strong>Tekstinvoer (snelst):</strong> kopieer en plak je unieke <strong>verificatiecode</strong> in het formaat <code>ROCVA-N{level}-W{week}-&lt;SCORE&gt;-&lt;4HEX&gt;</code> samen met je volledige naam (exact zoals op het certificaat).</li>'
-            '<li><strong>Bestandsupload:</strong> sla je <strong>ROCvA Westpoort Certificaat</strong> op als <strong>PDF</strong> (via <em>Printen / Opslaan als PDF</em>) of download het <strong>SVG-certificaat</strong> (<code>.pdf</code>, <code>.svg</code>, <code>.png</code>, <code>.jpg</code>) en upload dit bestand.</li>'
+            '<li><strong>Bestandsupload:</strong> sla je <strong>ROC van Amsterdam Certificaat</strong> op als <strong>PDF</strong> (via <em>Printen / Opslaan als PDF</em>) of download het <strong>SVG-certificaat</strong> (<code>.pdf</code>, <code>.svg</code>, <code>.png</code>, <code>.jpg</code>) en upload dit bestand.</li>'
             "</ul>"
             "</li>"
             "</ol>"
@@ -1920,7 +1920,7 @@ def _build_course_settings_xml(spec: PackageSpec, course_id: str) -> bytes:
         ("default_view", "wiki"),
         ("license", "cc_by_nc_sa"),
         ("group_weighting_scheme", "equal"),
-        ("root_account_uuid", "rocva-westpoort-cyber-awareness-2026"),
+        ("root_account_uuid", "rocva-mbo-cyber-awareness-2026"),
     )
     for tag, val in children:
         _add_el(root, f"{{{CCC_NS}}}{tag}", val)
@@ -1937,9 +1937,9 @@ def _build_context_xml(spec: PackageSpec, course_id: str) -> bytes:
     for tag, val in (
         ("course_id", course_id),
         ("course_name", spec.course_title),
-        ("root_account_id", "rocva-westpoort-01"),
-        ("root_account_name", "MBO College Westpoort (ROC van Amsterdam)"),
-        ("root_account_uuid", "rocva-westpoort-cyber-awareness-2026"),
+        ("root_account_id", "rocva-mbo-01"),
+        ("root_account_name", "ROC van Amsterdam (Alle mbo-colleges)"),
+        ("root_account_uuid", "rocva-mbo-cyber-awareness-2026"),
         ("canvas_domain", "canvas.rocva.nl"),
     ):
         _add_el(root, f"{{{CCC_NS}}}{tag}", val)
@@ -1991,7 +1991,7 @@ def _build_files_meta_xml(file_entries: list[tuple[str, str]]) -> bytes:
             f"{{{CCC_NS}}}usage_rights",
             attrib={"use_justification": "creative_commons"},
         )
-        _add_el(ur, f"{{{CCC_NS}}}legal_copyright", "MBO College Westpoort (ROC van Amsterdam)")
+        _add_el(ur, f"{{{CCC_NS}}}legal_copyright", "ROC van Amsterdam (Alle mbo-colleges)")
         _add_el(ur, f"{{{CCC_NS}}}license", "cc_by_nc_sa")
     return _serialize_xml(root)
 

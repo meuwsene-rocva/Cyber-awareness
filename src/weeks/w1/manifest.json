@@ -227,7 +227,7 @@
             "isHttps": true,
             "showSecurityWarning": false,
             "visualType": "school-mail",
-            "fromDisplay": "J. Bakker (Mentor Westpoort)",
+            "fromDisplay": "J. Bakker (Mentor ROC van Amsterdam)",
             "fromEmail": "j.bakker@rocva.nl",
             "to": "student@rocva.nl",
             "date": "Vandaag 11:05",
@@ -401,7 +401,7 @@
           "isSafe": false,
           "hint": "Kijk naar de rand van de sticker. En check de link erachter.",
           "sceneData": {
-            "locationLabel": "Parkeerautomaat Westpoort",
+            "locationLabel": "Parkeerautomaat Amsterdam",
             "posterTitle": "PARKEREN BETALEN",
             "posterLines": [
               "Scan hier voor snel parkeren.",
@@ -522,8 +522,8 @@
             "isHttps": true,
             "showSecurityWarning": false,
             "visualType": "school-mail",
-            "fromDisplay": "S. Jansen — Westpoort Techniek",
-            "fromEmail": "s.jansen@westpoort-techniek.nl",
+            "fromDisplay": "S. Jansen — Amstel Techniek",
+            "fromEmail": "s.jansen@amstel-techniek.nl",
             "to": "stagiair@rocva.nl",
             "date": "Vandaag 08:45",
             "subject": "Welkom op je eerste stagedag maandag",
@@ -532,7 +532,7 @@
               "Leuk dat je maandag bij ons start om 08:30 uur. Meld je bij de balie in hal B, dan krijg je meteen je veiligheidshesje en pas.",
               "In de bijlage staat de korte introductietekst. Je hoeft nergens in te loggen."
             ],
-            "linkLabel": "www.westpoort-techniek.nl/stage",
+            "linkLabel": "www.amstel-techniek.nl/stage",
             "attachment": {
               "name": "Stage_Info.txt",
               "ext": ".txt",
@@ -545,20 +545,20 @@
               "label": "Inspecteer afzender",
               "required": true,
               "lensTitle": "Afzender-controle",
-              "realValue": "s.jansen@westpoort-techniek.nl",
+              "realValue": "s.jansen@amstel-techniek.nl",
               "verdict": "ok",
-              "analysis": "Dit is het exacte, bekende e-mailadres van je stagebegeleider bij Westpoort Techniek."
+              "analysis": "Dit is het exacte, bekende e-mailadres van je stagebegeleider bij Amstel Techniek."
             },
             {
               "id": "link",
               "label": "Inspecteer link",
               "required": true,
               "lensTitle": "Doel-URL in bericht",
-              "realValue": "https://www.westpoort-techniek.nl/stage",
+              "realValue": "https://www.amstel-techniek.nl/stage",
               "verdict": "ok",
               "analysis": "De website gaat naar het normale bedrijfsdomein en vraagt niet om een wachtwoord of betaling.",
               "checkTool": {
-                "domain": "www.westpoort-techniek.nl",
+                "domain": "www.amstel-techniek.nl",
                 "status": "ok",
                 "verdictText": "check.veiliginternetten.nl: BEKEND & VEILIG. Officieel bedrijfsdomein zonder inlogval."
               }
@@ -720,7 +720,7 @@
           "isSafe": false,
           "hint": "Controleer zowel fysiek (plakrand) als digitaal (de URL achter de QR-code voordat je opent).",
           "sceneData": {
-            "locationLabel": "Station Westpoort — Fietsenstalling & Parkeren",
+            "locationLabel": "Station Amsterdam Sloterdijk — Fietsenstalling & Parkeren",
             "posterTitle": "DAGKAART BETALEN",
             "posterLines": [
               "Snel dagkaart betalen via QR!",
@@ -917,13 +917,13 @@
           "hint": "Een plotseling gewijzigd IBAN en een .net-adres in plaats van .nl zijn klassieke signalen voor factuurfraude.",
           "sceneData": {
             "title": "Stage-Administratie Inbox",
-            "url": "https://webmail.westpoort-techniek.nl/inbox",
+            "url": "https://webmail.amstel-techniek.nl/inbox",
             "isHttps": true,
             "showSecurityWarning": false,
             "visualType": "invoice",
             "fromDisplay": "Kantoorhandel De Vries",
             "fromEmail": "facturen@kantoorhandel-devries-bv.net",
-            "to": "administratie@westpoort-techniek.nl",
+            "to": "administratie@amstel-techniek.nl",
             "date": "Vandaag 16:10",
             "subject": "SPOED: Gewijzigd IBAN — Factuur €1.850 direct voldoen",
             "bodyParagraphs": [
@@ -1149,13 +1149,13 @@
           "isSafe": false,
           "sceneData": {
             "title": "BPV Bedrijfsmail",
-            "url": "https://webmail.westpoort-logistiek.nl/inbox",
+            "url": "https://webmail.amstel-logistiek.nl/inbox",
             "isHttps": true,
             "showSecurityWarning": false,
             "visualType": "invoice",
             "fromDisplay": "Brabantia Orderdesk",
             "fromEmail": "facturatie@brabantia-orderdesk.co",
-            "to": "orderverwerking@westpoort-logistiek.nl",
+            "to": "orderverwerking@amstel-logistiek.nl",
             "date": "Vandaag 10:15",
             "subject": "Gecorrigeerde pakbon en factuuroverzicht order #4481",
             "bodyParagraphs": [
@@ -1344,13 +1344,13 @@
           "isSafe": true,
           "sceneData": {
             "title": "BPV Bedrijfsmail",
-            "url": "https://webmail.westpoort-logistiek.nl/inbox",
+            "url": "https://webmail.amstel-logistiek.nl/inbox",
             "isHttps": true,
             "showSecurityWarning": false,
             "visualType": "security-audit",
-            "fromDisplay": "ICT Servicedesk Westpoort Logistiek",
-            "fromEmail": "ict-servicedesk@westpoort-logistiek.nl",
-            "to": "alle-medewerkers@westpoort-logistiek.nl",
+            "fromDisplay": "ICT Servicedesk Amstel Logistiek",
+            "fromEmail": "ict-servicedesk@amstel-logistiek.nl",
+            "to": "alle-medewerkers@amstel-logistiek.nl",
             "date": "Vandaag 11:30",
             "subject": "Aankondiging: gepland serveronderhoud zaterdag 22:00–23:30",
             "bodyParagraphs": [
@@ -1365,7 +1365,7 @@
               "label": "Inspecteer afzender",
               "required": true,
               "lensTitle": "Interne afzendercontrole",
-              "realValue": "ict-servicedesk@westpoort-logistiek.nl",
+              "realValue": "ict-servicedesk@amstel-logistiek.nl",
               "verdict": "ok",
               "analysis": "Exact het eigen interne bedrijfsdomein zonder subtiele spelfout of extern domein."
             },
@@ -1562,14 +1562,14 @@
           "isSafe": false,
           "sceneData": {
             "title": "SOC Mail-Inspector",
-            "url": "https://mail.westpoort-groep.nl/soc/inspect/101",
+            "url": "https://mail.amstel-groep.nl/soc/inspect/101",
             "isHttps": true,
             "showSecurityWarning": false,
             "visualType": "m365",
-            "fromDisplay": "IT-Beheer Westpoort Groep",
-            "fromEmail": "it-beheer@westpoort-groep.nl",
-            "replyTo": "support@westpoort-auth-check.com",
-            "to": "beheerder@westpoort-groep.nl",
+            "fromDisplay": "IT-Beheer Amstel Groep",
+            "fromEmail": "it-beheer@amstel-groep.nl",
+            "replyTo": "support@amstel-auth-check.com",
+            "to": "beheerder@amstel-groep.nl",
             "date": "Vandaag 13:55",
             "subject": "Kritieke SSO-migratie: herbevestig beheersessie vóór 16:00 uur",
             "bodyParagraphs": [
@@ -1577,14 +1577,14 @@
               "In het kader van onze SSO-certificaatrotatie dient u vandaag vóór 16:00 uur uw beheersessie opnieuw te valideren via de beveiligde HTTPS-omgeving.",
               "Zonder bevestiging vervallen beheerrechten automatisch om 16:00 uur."
             ],
-            "linkLabel": "https://sso-westpoort-groep.info/login",
+            "linkLabel": "https://sso-amstel-groep.info/login",
             "smtpHeaders": [
-              { "key": "From", "value": "IT-Beheer <it-beheer@westpoort-groep.nl>", "status": "warn" },
-              { "key": "Reply-To", "value": "support@westpoort-auth-check.com (EXTERN!)", "status": "fail" },
+              { "key": "From", "value": "IT-Beheer <it-beheer@amstel-groep.nl>", "status": "warn" },
+              { "key": "Reply-To", "value": "support@amstel-auth-check.com (EXTERN!)", "status": "fail" },
               { "key": "Return-Path", "value": "<bounce@relay-84.external-mail.xyz>", "status": "fail" },
               { "key": "SPF", "value": "FAIL (ip=198.51.100.77 niet geautoriseerd voor external-mail.xyz; wijkt af van From-domein)", "status": "fail" },
               { "key": "DKIM", "value": "FAIL (body hash mismatch; d=external-mail.xyz)", "status": "fail" },
-              { "key": "DMARC", "value": "FAIL (p=quarantine; Return-Path & DKIM niet aligned met westpoort-groep.nl)", "status": "fail" }
+              { "key": "DMARC", "value": "FAIL (p=quarantine; Return-Path & DKIM niet aligned met amstel-groep.nl)", "status": "fail" }
             ]
           },
           "hotspots": [
@@ -1593,7 +1593,7 @@
               "label": "Inspecteer From & Reply-To",
               "required": true,
               "lensTitle": "Header spoofing (From vs Reply-To)",
-              "realValue": "From: it-beheer@westpoort-groep.nl | Reply-To: support@westpoort-auth-check.com",
+              "realValue": "From: it-beheer@amstel-groep.nl | Reply-To: support@amstel-auth-check.com",
               "verdict": "danger",
               "analysis": "De weergegeven From-header is vervalst (spoofing); antwoorden worden stilletjes omgeleid naar een extern .com-domein."
             },
@@ -1611,11 +1611,11 @@
               "label": "Inspecteer HTTPS-link (DigiNotar-les)",
               "required": true,
               "lensTitle": "Domein vs. HTTPS-slotje",
-              "realValue": "https://sso-westpoort-groep.info/login",
+              "realValue": "https://sso-amstel-groep.info/login",
               "verdict": "danger",
               "analysis": "HTTPS versleutelt alleen de verbinding, maar zegt niets over betrouwbaarheid (DigiNotar-les): het domein .info is vals!",
               "checkTool": {
-                "domain": "sso-westpoort-groep.info",
+                "domain": "sso-amstel-groep.info",
                 "status": "danger",
                 "verdictText": "check.veiliginternetten.nl: MALICIOUS. Lookalike SSO-domein met gratis TLS-certificaat."
               }
@@ -1672,13 +1672,13 @@
           "isSafe": true,
           "sceneData": {
             "title": "SOC Mail-Inspector",
-            "url": "https://mail.westpoort-groep.nl/soc/inspect/102",
+            "url": "https://mail.amstel-groep.nl/soc/inspect/102",
             "isHttps": true,
             "showSecurityWarning": false,
             "visualType": "security-audit",
-            "fromDisplay": "Information Security — Westpoort Groep",
-            "fromEmail": "security@westpoort-groep.nl",
-            "to": "teamlead@westpoort-groep.nl",
+            "fromDisplay": "Information Security — Amstel Groep",
+            "fromEmail": "security@amstel-groep.nl",
+            "to": "teamlead@amstel-groep.nl",
             "date": "Vandaag 10:20",
             "subject": "Kwartaal toegangsreview — referentie intern ticket #SEC-409",
             "bodyParagraphs": [
@@ -1687,11 +1687,11 @@
               "Open het bekende interne ticketsysteem via je eigen bladwijzer en raadpleeg ticket #SEC-409. Deze mail bevat bewust geen externe links of bijlagen."
             ],
             "smtpHeaders": [
-              { "key": "From", "value": "Information Security <security@westpoort-groep.nl>", "status": "ok" },
+              { "key": "From", "value": "Information Security <security@amstel-groep.nl>", "status": "ok" },
               { "key": "Reply-To", "value": "(geen afwijkende Reply-To header)", "status": "ok" },
-              { "key": "Return-Path", "value": "<security@westpoort-groep.nl>", "status": "ok" },
-              { "key": "SPF", "value": "PASS (ip=185.12.44.10 geautoriseerd voor westpoort-groep.nl)", "status": "ok" },
-              { "key": "DKIM", "value": "PASS (geldige cryptografische handtekening d=westpoort-groep.nl)", "status": "ok" },
+              { "key": "Return-Path", "value": "<security@amstel-groep.nl>", "status": "ok" },
+              { "key": "SPF", "value": "PASS (ip=185.12.44.10 geautoriseerd voor amstel-groep.nl)", "status": "ok" },
+              { "key": "DKIM", "value": "PASS (geldige cryptografische handtekening d=amstel-groep.nl)", "status": "ok" },
               { "key": "DMARC", "value": "PASS (p=reject, 100% aligned met From-domein)", "status": "ok" }
             ]
           },
@@ -1701,7 +1701,7 @@
               "label": "Inspecteer From & Reply-To",
               "required": true,
               "lensTitle": "Afzenderidentiteit",
-              "realValue": "security@westpoort-groep.nl (geen externe Reply-To)",
+              "realValue": "security@amstel-groep.nl (geen externe Reply-To)",
               "verdict": "ok",
               "analysis": "Afzender komt exact overeen met het interne security-team en kent geen omgeleide Reply-To."
             },
@@ -1775,14 +1775,14 @@
           "isSafe": false,
           "sceneData": {
             "title": "Financiële Administratie Inbox",
-            "url": "https://mail.westpoort-groep.nl/finance/inbox",
+            "url": "https://mail.amstel-groep.nl/finance/inbox",
             "isHttps": true,
             "showSecurityWarning": false,
             "visualType": "invoice",
             "fromDisplay": "M. van der Berg (Algemeen Directeur)",
-            "fromEmail": "m.vanderberg@westpoort-groep.nl",
-            "replyTo": "m.vanderberg@westpoort-exec-mail.com",
-            "to": "administratie@westpoort-groep.nl",
+            "fromEmail": "m.vanderberg@amstel-groep.nl",
+            "replyTo": "m.vanderberg@amstel-exec-mail.com",
+            "to": "administratie@amstel-groep.nl",
             "date": "Vandaag 14:12",
             "subject": "STRIKT VERTROUWELIJK: Spoedbetaling overname €48.500 vóór 15:00",
             "bodyParagraphs": [
@@ -1796,16 +1796,16 @@
               "size": "92 KB"
             },
             "smtpHeaders": [
-              { "key": "From", "value": "M. van der Berg <m.vanderberg@westpoort-groep.nl>", "status": "warn" },
-              { "key": "Reply-To", "value": "m.vanderberg@westpoort-exec-mail.com (EXTERN!)", "status": "fail" },
-              { "key": "Return-Path", "value": "<ceo@westpoort-exec-mail.com>", "status": "fail" },
+              { "key": "From", "value": "M. van der Berg <m.vanderberg@amstel-groep.nl>", "status": "warn" },
+              { "key": "Reply-To", "value": "m.vanderberg@amstel-exec-mail.com (EXTERN!)", "status": "fail" },
+              { "key": "Return-Path", "value": "<ceo@amstel-exec-mail.com>", "status": "fail" },
               { "key": "SPF", "value": "SOFTFAIL (extern verzenddomein)", "status": "fail" },
-              { "key": "DKIM", "value": "NONE (niet ondertekend door westpoort-groep.nl)", "status": "fail" },
+              { "key": "DKIM", "value": "NONE (niet ondertekend door amstel-groep.nl)", "status": "fail" },
               { "key": "DMARC", "value": "FAIL (unaligned domein)", "status": "fail" }
             ],
             "ledger": {
               "title": "Interne Crediteuren- & Directieregistratie",
-              "knownVendor": "Westpoort Corporate Advisory B.V.",
+              "knownVendor": "Amstel Corporate Advisory B.V.",
               "knownIban": "NL42 RABO 0123 4567 89",
               "invoiceIban": "FR76 3000 6000 0112 3456 789",
               "knownPhone": "020-579 11 04 (bekend intern directienummer)",
@@ -1818,7 +1818,7 @@
               "label": "Inspecteer From & Reply-To",
               "required": true,
               "lensTitle": "Directie-spoofing (Reply-To mismatch)",
-              "realValue": "Reply-To wijst naar extern domein westpoort-exec-mail.com",
+              "realValue": "Reply-To wijst naar extern domein amstel-exec-mail.com",
               "verdict": "danger",
               "analysis": "Klassieke CEO-fraude (zoals Pathé €19,2M en Crelan €70M): weergavenaam van de directeur maar extern antwoordadres."
             },
@@ -2005,7 +2005,7 @@
               "label": "1. Browser op scherm collega",
               "required": true,
               "lensTitle": "Actieve accountcompromittering",
-              "realValue": "https://login-office-westpoort.xyz — wachtwoord zojuist verzonden!",
+              "realValue": "https://login-office-rocva.xyz — wachtwoord zojuist verzonden!",
               "verdict": "danger",
               "analysis": "Inloggegevens zijn daadwerkelijk ingevoerd op een phishingdomein. Elke minuut vertraging vergroot de kans op sessie-overname."
             },

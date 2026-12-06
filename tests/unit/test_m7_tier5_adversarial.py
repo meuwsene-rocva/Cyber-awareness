@@ -116,7 +116,7 @@ def sha256_file(path: Path) -> str:
 def py_verify_code_checksum(level: int, week: int, score: int, name: str) -> str:
     """Independent Python oracle for FNV-1a 32-bit folded 4-hex checksum."""
     normalized = re.sub(r"\s+", " ", name.strip().lower())
-    payload = f"v1|N{level}|W{week}|{score}|{normalized}|ROCVA_CYBER_WESTPOORT_2026".encode("utf-8")
+    payload = f"v1|N{level}|W{week}|{score}|{normalized}|ROCVA_CYBER_MBO_2026".encode("utf-8")
     h = 0x811C9DC5
     for byte in payload:
         h ^= byte

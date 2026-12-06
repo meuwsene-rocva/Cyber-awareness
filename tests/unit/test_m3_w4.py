@@ -63,7 +63,7 @@ FORBIDDEN_PURPLE_HEXES = (
 def compute_fnv1a_verify_code(level: int, week: int, score: int, name: str) -> str:
     """Normative Python reference implementation of ROCvA FNV-1a completion code."""
     normalized = re.sub(r"\s+", " ", name.strip().lower())
-    payload = f"v1|N{level}|W{week}|{score}|{normalized}|ROCVA_CYBER_WESTPOORT_2026".encode("utf-8")
+    payload = f"v1|N{level}|W{week}|{score}|{normalized}|ROCVA_CYBER_MBO_2026".encode("utf-8")
     h = 0x811C9DC5
     for b in payload:
         h ^= b

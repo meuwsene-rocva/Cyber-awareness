@@ -1,6 +1,6 @@
 # Canvas LMS Import- & Beheerhandleiding — Cyber Awareness MBO (Niveaus 1–4)
 
-**MBO College Westpoort (ROC van Amsterdam)**  
+**ROC van Amsterdam (Alle mbo-colleges)**  
 5-weekse praktijkmodule *Cyber Awareness MBO* als spec-conforme **IMS Common Cartridge 1.1.0 + Canvas Extensions (`cccv1p0.xsd`)** exportpakketten (`.imscc`).
 
 ---
@@ -42,7 +42,7 @@ Elke cursus kan als totaalpakket (alle 4 MBO-niveaus samen) of per afzonderlijk 
 7. Klik op **Importeren** (*Import*) en wacht tot de status op **Voltooid** (*Completed*) staat (meestal 5–20 seconden, zonder foutmeldingen).
 
 ### Controle-checklist na import
-- **Startpagina (Home):** opent automatisch op *Welkom & Start — Cyber Awareness MBO* met de ROCvA Westpoort-banner en 5-weken routekaart.
+- **Startpagina (Home):** opent automatisch op *Welkom & Start — Cyber Awareness MBO* met de ROC van Amsterdam-banner en 5-weken routekaart.
 - **Modules:** 6 gepubliceerde modules (*Start & Naslagwerk* + *Week 1* t/m *Week 5*) met correcte subheaders en inspringing.
 - **Pagina's:** alle 10 (per niveau) of 25 (master) pagina's staan netjes onder *Pagina's*, met werkende interne links (automatisch omgezet vanaf `$WIKI_REFERENCE$`, `$CANVAS_OBJECT_REFERENCE$` en `$CANVAS_COURSE_REFERENCE$`).
 - **Opdrachten:** 5 (per niveau) of 20 (master) gepubliceerde opdrachten in de juiste opdrachtengroep(en), met `100` punten en inlevervormen **Tekstinvoer** en **Bestandsupload**.
@@ -80,10 +80,10 @@ Zodra een student minimaal **80%** haalt in de game, vult de student op het cert
    ROCVA-N<1-4>-W<1-5>-<SCORE>-<4HEX>
    ```
    *(Voorbeeld: `ROCVA-N2-W1-92-A3F4`)*
-2. **Bestandsupload:** student drukt op *Printen / Opslaan als PDF* of *Download Certificaat (SVG)* en uploadt het **ROCvA Westpoort Certificaat** (`.pdf`, `.svg`, `.png` of `.jpg`).
+2. **Bestandsupload:** student drukt op *Printen / Opslaan als PDF* of *Download Certificaat (SVG)* en uploadt het **ROC van Amsterdam Certificaat** (`.pdf`, `.svg`, `.png` of `.jpg`).
 
 ### Hoe controleert de docent de code?
-Open de **Docentenhub (`docent.html`)** op uw hosting-URL (standaard `https://meuwsene-rocva.github.io/Cyber-awareness/docent.html`) en vul de code + volledige naam van de student in de **Verificatiecode-Checker** in. De checker herberekent deterministisch de FNV-1a 32-bit checksum (`v1|N<L>|W<W>|<SCORE>|<genormaliseerde naam>|ROCVA_CYBER_WESTPOORT_2026`) — 100% lokaal in de browser, zonder server of account.
+Open de **Docentenhub (`docent.html`)** op uw hosting-URL (standaard `https://meuwsene-rocva.github.io/Cyber-awareness/docent.html`) en vul de code + volledige naam van de student in de **Verificatiecode-Checker** in. De checker herberekent deterministisch de FNV-1a 32-bit checksum (`v1|N<L>|W<W>|<SCORE>|<genormaliseerde naam>|ROCVA_CYBER_MBO_2026`) — 100% lokaal in de browser, zonder server of account.
 
 ---
 
@@ -98,7 +98,7 @@ Wilt u de 20 losse HTML-games en `docent.html` op een eigen ROCvA-webserver of i
 
 ```bash
 python3 -I scripts/build_imscc.py \
-  --base-url https://cyber.rocva-westpoort.nl/awareness \
+  --base-url https://cyber.rocva.nl/awareness \
   --out-dir canvas-export
 ```
 

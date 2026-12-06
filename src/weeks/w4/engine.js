@@ -1,6 +1,6 @@
 /* ==========================================================================
    Week 4 Interactive Simulation Engine: Ransomware, Updates, Netwerken & BYOD
-   MBO College Westpoort (ROC van Amsterdam) — Niveaus 1–4
+   ROC van Amsterdam (Alle mbo-colleges) — Niveaus 1–4
    Phase A: Interactive SVG Floorplan Scan + 6 Hands-On Workbenches
    Phase B: Live HiDPI <canvas> 2D Ransomware Propagation Crisis & Protocol
    ========================================================================== */

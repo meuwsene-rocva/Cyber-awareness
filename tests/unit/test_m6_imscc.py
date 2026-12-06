@@ -625,8 +625,8 @@ class TestBuildImsccDeterminismAndCustomization(unittest.TestCase):
                 self.assertEqual(h_run1, h_committed, f"Committed {name} out of sync with build_imscc.py")
 
     def test_custom_base_url_flag_rewrites_embeds_and_normalizes_trailing_slash(self) -> None:
-        custom = "https://cyber.rocva-westpoort.nl/module/"
-        expected_prefix = "https://cyber.rocva-westpoort.nl/module/games/"
+        custom = "https://cyber.rocva.nl/module/"
+        expected_prefix = "https://cyber.rocva.nl/module/games/"
         with tempfile.TemporaryDirectory() as tmpdir:
             res = _run_py_isolated(BUILD_SCRIPT, "--base-url", custom, "--out-dir", tmpdir)
             self.assertEqual(res.returncode, 0, res.stderr)
@@ -644,7 +644,7 @@ class TestBuildImsccDeterminismAndCustomization(unittest.TestCase):
                     self.assertNotIn("meuwsene-rocva.github.io", txt)
                     self.assertIn("$IMS-CC-FILEBASE$/games/", txt)
                 docent_html = zf.read("wiki_content/docentenhandleiding.html").decode("utf-8")
-                self.assertIn("https://cyber.rocva-westpoort.nl/module/docent.html", docent_html)
+                self.assertIn("https://cyber.rocva.nl/module/docent.html", docent_html)
 
     def test_invalid_base_url_rejected_by_builder(self) -> None:
         bad_urls = [
