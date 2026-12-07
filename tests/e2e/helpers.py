@@ -12,14 +12,18 @@ Step 0 survey specifications (strict opaque-box boundary).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import datetime
+import email.utils
 import functools
 import hashlib
 from html.parser import HTMLParser
+from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 import sys
 import threading
@@ -61,6 +65,30 @@ GAME_PATHS: dict[tuple[int, int], str] = {
     for level in LEVELS
 }
 
+LESSON_PATHS: dict[tuple[int, int], str] = {
+    (level, week): f"lessons/n{level}-w{week}-les.html"
+    for week in WEEKS
+    for level in LEVELS
+}
+
+MEDIA_VIDEO_PATHS: dict[int, dict[str, str]] = {
+    week: {
+        "mp4": f"media/w{week}-uitleg.mp4",
+        "webm": f"media/w{week}-uitleg.webm",
+        "vtt": f"media/w{week}-uitleg.vtt",
+    }
+    for week in WEEKS
+}
+
+NARRATION_MANIFEST_PATH: str = "assets/audio/narration-manifest.json"
+PHASES: tuple[int, ...] = (1, 2, 3, 4, 5)
+MODEL3D_STEPS: tuple[int, ...] = (1, 2, 3, 4, 5)
+VALID_VOICE_SOURCES: frozenset[str] = frozenset(
+    {"elevenlabs", "speech-synthesis", "captions-only"}
+)
+VALID_3D_RENDERERS: frozenset[str] = frozenset({"webgl", "canvas2d"})
+MAX_MEDIA_TOTAL_BYTES: int = 6 * 1024 * 1024
+
 IMSCC_FILES: tuple[str, ...] = (
     "canvas-export/cyber-awareness-mbo-alle-niveaus.imscc",
     "canvas-export/cyber-awareness-mbo-niveau-1.imscc",
@@ -100,6 +128,14 @@ _DOCENT_SELECTORS: dict[str, str] = {
     "embed_level": "[data-embed-level]",
     "embed_week": "[data-embed-week]",
     "embed_code": "[data-embed-code]",
+    "embed_target": "[data-embed-target]",
+    "lesplannen_section": "#lesplannen",
+    "plan_level": "[data-plan-level]",
+    "plan_week": "[data-plan-week]",
+    "teacher_plan_view": "[data-teacher-plan-view]",
+    "print_lesson_plan": "[data-print-lesson-plan]",
+    "elevenlabs_section": "#elevenlabs-audio",
+    "elevenlabs_status": "[data-elevenlabs-status]",
 }
 
 DOM_SELECTORS: dict[str, dict[str, str]] = {
@@ -112,6 +148,8 @@ DOM_SELECTORS: dict[str, dict[str, str]] = {
         "tab_gebeurtenissen": '[data-tab="gebeurtenissen"]',
         "tab_paspoort": '[data-tab="paspoort"]',
         "launch_game": "[data-launch-game]",
+        "launch_lesson": "[data-launch-lesson]",
+        "lesson_progress_badge": "[data-lesson-progress-badge]",
         "print_passport": "[data-print-passport]",
     },
     "docent": _DOCENT_SELECTORS,
@@ -140,6 +178,45 @@ DOM_SELECTORS: dict[str, dict[str, str]] = {
     "embed": {
         "hide_in_embed": "[data-hide-in-embed]",
         "embed_root": 'html[data-embed="true"]',
+    },
+    "lesson": {
+        "root": "[data-lesson-root]",
+        "lesson_root": "[data-lesson-root]",
+        "level": "[data-lesson-level]",
+        "lesson_level": "[data-lesson-level]",
+        "week": "[data-lesson-week]",
+        "lesson_week": "[data-lesson-week]",
+        "hide_in_embed": "[data-hide-in-embed]",
+        "phase_nav": "[data-phase-nav]",
+        "phase_btn": "[data-phase-btn]",
+        "phase_panel": "[data-phase-panel]",
+        "opener_option": "[data-opener-option]",
+        "model3d_stage": "[data-model3d-stage]",
+        "model3d_canvas": "[data-model3d-canvas]",
+        "model3d_hotspots": "[data-model3d-hotspots]",
+        "hotspot_id": "[data-hotspot-id]",
+        "model3d_step": "[data-model3d-step]",
+        "model3d_callout": "[data-model3d-callout]",
+        "model3d_rotate": "[data-model3d-rotate]",
+        "model3d_zoom": "[data-model3d-zoom]",
+        "video_player": "[data-video-player]",
+        "video_canvas": "[data-video-canvas]",
+        "video_play": "[data-video-play]",
+        "video_prev": "[data-video-prev]",
+        "video_next": "[data-video-next]",
+        "video_scrubber": "[data-video-scrubber]",
+        "video_captions": "[data-video-captions]",
+        "video_captions_toggle": "[data-video-captions-toggle]",
+        "video_transcript_toggle": "[data-video-transcript-toggle]",
+        "video_speed": "[data-video-speed]",
+        "voice_source_badge": "[data-voice-source-badge]",
+        "case_dossier": "[data-case-dossier]",
+        "checklist_root": "[data-checklist-root]",
+        "print_naslagkaart": "[data-print-naslagkaart]",
+        "launch_game": "[data-lesson-launch-game]",
+        "reflection_form": "[data-reflection-form]",
+        "reflection_save": "[data-reflection-save]",
+        "reflection_copy": "[data-reflection-copy]",
     },
 }
 
@@ -178,6 +255,59 @@ def sel_launch(level: int, week: int) -> str:
     if isinstance(week, bool) or week not in WEEKS:
         raise ValueError(f"Invalid week {week!r}; expected 1..5")
     return f'[data-launch-game="n{level}-w{week}"]'
+
+
+def sel_launch_lesson(level: int, week: int) -> str:
+    """Return `[data-launch-lesson="n<level>-w<week>"]` selector."""
+    if isinstance(level, bool) or level not in LEVELS:
+        raise ValueError(f"Invalid MBO level {level!r}; expected 1..4")
+    if isinstance(week, bool) or week not in WEEKS:
+        raise ValueError(f"Invalid week {week!r}; expected 1..5")
+    return f'[data-launch-lesson="n{level}-w{week}"]'
+
+
+def sel_lesson_progress(week: int) -> str:
+    """Return `[data-lesson-progress-badge="<week>"]` selector."""
+    if isinstance(week, bool) or week not in WEEKS:
+        raise ValueError(f"Invalid week {week!r}; expected 1..5")
+    return f'[data-lesson-progress-badge="{week}"]'
+
+
+def sel_lesson_launch_game(level: int, week: int) -> str:
+    """Return `[data-lesson-launch-game="n<level>-w<week>"]` selector."""
+    if isinstance(level, bool) or level not in LEVELS:
+        raise ValueError(f"Invalid MBO level {level!r}; expected 1..4")
+    if isinstance(week, bool) or week not in WEEKS:
+        raise ValueError(f"Invalid week {week!r}; expected 1..5")
+    return f'[data-lesson-launch-game="n{level}-w{week}"]'
+
+
+def sel_phase_btn(phase: int) -> str:
+    """Return `[data-phase-btn="<phase>"]` selector for lesson phase 1..5."""
+    if isinstance(phase, bool) or phase not in PHASES:
+        raise ValueError(f"Invalid lesson phase {phase!r}; expected 1..5")
+    return f'[data-phase-btn="{phase}"]'
+
+
+def sel_phase_panel(phase: int) -> str:
+    """Return `[data-phase-panel="<phase>"]` selector for lesson phase 1..5."""
+    if isinstance(phase, bool) or phase not in PHASES:
+        raise ValueError(f"Invalid lesson phase {phase!r}; expected 1..5")
+    return f'[data-phase-panel="{phase}"]'
+
+
+def sel_model3d_step(step: int) -> str:
+    """Return `[data-model3d-step="<step>"]` selector for 3D model step 1..5."""
+    if isinstance(step, bool) or step not in MODEL3D_STEPS:
+        raise ValueError(f"Invalid 3D model step {step!r}; expected 1..5")
+    return f'[data-model3d-step="{step}"]'
+
+
+def sel_hotspot(step: int) -> str:
+    """Return `[data-hotspot-id="h<step>"]` selector for 3D hotspot 1..5."""
+    if isinstance(step, bool) or step not in MODEL3D_STEPS:
+        raise ValueError(f"Invalid 3D hotspot index {step!r}; expected 1..5")
+    return f'[data-hotspot-id="h{step}"]'
 
 
 # =============================================================================
@@ -515,8 +645,81 @@ class _QuietThreadingHTTPServer(ThreadingHTTPServer):
         super().handle_error(request, client_address)
 
 
+_RANGE_UNIT_RE = re.compile(r"^([A-Za-z0-9!#$%&'*+.^_`|~-]+)=(.*)$")
+_RANGE_CLOSED_RE = re.compile(r"^([0-9]+)-([0-9]+)$")
+_RANGE_OPEN_RE = re.compile(r"^([0-9]+)-$")
+_RANGE_SUFFIX_RE = re.compile(r"^-([0-9]+)$")
+
+
+def _parse_byte_range(
+    range_header: str,
+    file_size: int,
+) -> tuple[str, tuple[int, int] | None]:
+    """Parse an HTTP `Range` header per RFC 9110 §14.1–14.2.
+
+    Returns:
+      - `("ignore", None)` to serve full `200 OK` (empty, unknown unit, or valid multi-range)
+      - `("ok", (start, end))` to serve `206 Partial Content` (inclusive bounds)
+      - `("unsatisfiable", None)` to serve `416 Range Not Satisfiable`
+    """
+    raw = (range_header or "").strip()
+    if not raw:
+        return ("ignore", None)
+    m = _RANGE_UNIT_RE.fullmatch(raw)
+    if not m:
+        if raw.lower().startswith("bytes"):
+            return ("unsatisfiable", None)
+        return ("ignore", None)
+    unit = m.group(1).lower()
+    if unit != "bytes":
+        return ("ignore", None)
+    spec_str = m.group(2).strip()
+    if not spec_str:
+        return ("unsatisfiable", None)
+
+    parts = [p.strip() for p in spec_str.split(",")]
+
+    def _parse_single(part: str) -> tuple[str, tuple[int, int] | None]:
+        mc = _RANGE_CLOSED_RE.fullmatch(part)
+        if mc:
+            start, end = int(mc.group(1)), int(mc.group(2))
+            if start > end:
+                return ("invalid", None)
+            if file_size == 0 or start >= file_size:
+                return ("unsatisfiable", None)
+            return ("ok", (start, min(end, file_size - 1)))
+        mo = _RANGE_OPEN_RE.fullmatch(part)
+        if mo:
+            start = int(mo.group(1))
+            if file_size == 0 or start >= file_size:
+                return ("unsatisfiable", None)
+            return ("ok", (start, file_size - 1))
+        ms = _RANGE_SUFFIX_RE.fullmatch(part)
+        if ms:
+            suffix = int(ms.group(1))
+            if suffix == 0 or file_size == 0:
+                return ("unsatisfiable", None)
+            length = min(suffix, file_size)
+            return ("ok", (file_size - length, file_size - 1))
+        return ("invalid", None)
+
+    if len(parts) == 1:
+        kind, bounds = _parse_single(parts[0])
+        if kind == "ok" and bounds is not None:
+            return ("ok", bounds)
+        return ("unsatisfiable", None)
+
+    # Multi-range: invalid syntax or all-unsatisfiable -> 416; valid multi-range -> RFC 9110 §14.2 200 OK
+    results = [_parse_single(p) for p in parts]
+    if any(kind == "invalid" for kind, _ in results):
+        return ("unsatisfiable", None)
+    if all(kind == "unsatisfiable" for kind, _ in results):
+        return ("unsatisfiable", None)
+    return ("ignore", None)
+
+
 class _StaticHandler(SimpleHTTPRequestHandler):
-    """Quiet static file handler with explicit UTF-8 MIME headers and no-store caching."""
+    """Quiet static file handler with UTF-8 MIME headers, no-store caching & RFC 9110 Range support."""
 
     _CUSTOM_MIME: dict[str, str] = {
         ".html": "text/html; charset=utf-8",
@@ -530,7 +733,52 @@ class _StaticHandler(SimpleHTTPRequestHandler):
         ".txt": "text/plain; charset=utf-8",
         ".md": "text/markdown; charset=utf-8",
         ".imscc": "application/vnd.ims.imsccv1p1",
+        ".mp4": "video/mp4",
+        ".webm": "video/webm",
+        ".vtt": "text/vtt; charset=utf-8",
+        ".mp3": "audio/mpeg",
+        ".ogg": "audio/ogg",
+        ".wav": "audio/wav",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
     }
+
+    def __init__(
+        self,
+        *args: Any,
+        directory: str | None = None,
+        record_request: Callable[[dict[str, Any]], None] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        self._record_request = record_request
+        self._range_bounds: tuple[int, int] | None = None
+        super().__init__(*args, directory=directory, **kwargs)
+
+    def _log_req(
+        self,
+        status: int,
+        *,
+        content_range: str | None = None,
+        length: int | None = None,
+    ) -> None:
+        cb = getattr(self, "_record_request", None)
+        if cb is None:
+            return
+        try:
+            cb(
+                {
+                    "method": getattr(self, "command", ""),
+                    "path": getattr(self, "path", ""),
+                    "range": self.headers.get("Range") if getattr(self, "headers", None) else None,
+                    "status": int(status),
+                    "content_range": content_range,
+                    "length": length,
+                }
+            )
+        except Exception:
+            pass
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         return
@@ -548,26 +796,183 @@ class _StaticHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store, max-age=0")
         super().end_headers()
 
-    def copyfile(self, source: Any, outputfile: Any) -> None:
+    def do_HEAD(self) -> None:
+        self._range_bounds = None
+        f = self.send_head()
+        if f:
+            f.close()
+        self._range_bounds = None
+
+    def send_head(self) -> Any:
+        self._range_bounds = None
+        path = self.translate_path(self.path)
+        f = None
+        if os.path.isdir(path):
+            parts = urllib.parse.urlsplit(self.path)
+            if not parts.path.endswith("/"):
+                self.send_response(HTTPStatus.MOVED_PERMANENTLY)
+                new_parts = (parts[0], parts[1], parts[2] + "/", parts[3], parts[4])
+                new_url = urllib.parse.urlunsplit(new_parts)
+                self.send_header("Location", new_url)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                self._log_req(HTTPStatus.MOVED_PERMANENTLY, length=0)
+                return None
+            for index in getattr(self, "index_pages", ("index.html", "index.htm")):
+                index_path = os.path.join(path, index)
+                if os.path.isfile(index_path):
+                    path = index_path
+                    break
+            else:
+                self._log_req(HTTPStatus.OK)
+                return self.list_directory(path)
+
+        ctype = self.guess_type(path)
+        if path.endswith("/"):
+            self._log_req(HTTPStatus.NOT_FOUND, length=0)
+            self.send_error(HTTPStatus.NOT_FOUND, "File not found")
+            return None
         try:
-            super().copyfile(source, outputfile)
+            f = open(path, "rb")
+        except OSError:
+            self._log_req(HTTPStatus.NOT_FOUND, length=0)
+            self.send_error(HTTPStatus.NOT_FOUND, "File not found")
+            return None
+
+        try:
+            fs = os.fstat(f.fileno())
+            if (
+                "If-Modified-Since" in self.headers
+                and "If-None-Match" not in self.headers
+            ):
+                try:
+                    ims = email.utils.parsedate_to_datetime(
+                        self.headers["If-Modified-Since"]
+                    )
+                except (TypeError, IndexError, OverflowError, ValueError):
+                    pass
+                else:
+                    if ims.tzinfo is None:
+                        ims = ims.replace(tzinfo=datetime.timezone.utc)
+                    if ims.tzinfo is datetime.timezone.utc:
+                        last_modif = datetime.datetime.fromtimestamp(
+                            fs.st_mtime, datetime.timezone.utc
+                        ).replace(microsecond=0)
+                        if last_modif <= ims:
+                            self.send_response(HTTPStatus.NOT_MODIFIED)
+                            self.end_headers()
+                            self._log_req(HTTPStatus.NOT_MODIFIED, length=0)
+                            f.close()
+                            return None
+
+            file_size = fs.st_size
+            range_header = self.headers.get("Range")
+            if range_header is not None:
+                status, bounds = _parse_byte_range(range_header, file_size)
+                if status == "unsatisfiable":
+                    crange = f"bytes */{file_size}"
+                    self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                    self.send_header("Content-Range", crange)
+                    self.send_header("Accept-Ranges", "bytes")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    self._log_req(
+                        HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE,
+                        content_range=crange,
+                        length=0,
+                    )
+                    f.close()
+                    return None
+                if status == "ok" and bounds is not None:
+                    start, end = bounds
+                    length = end - start + 1
+                    crange = f"bytes {start}-{end}/{file_size}"
+                    f.seek(start)
+                    self._range_bounds = (start, end)
+                    self.send_response(HTTPStatus.PARTIAL_CONTENT)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Accept-Ranges", "bytes")
+                    self.send_header("Content-Range", crange)
+                    self.send_header("Content-Length", str(length))
+                    self.send_header("Last-Modified", self.date_time_string(fs.st_mtime))
+                    self.end_headers()
+                    self._log_req(
+                        HTTPStatus.PARTIAL_CONTENT,
+                        content_range=crange,
+                        length=length,
+                    )
+                    return f
+
+            self._range_bounds = None
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(file_size))
+            self.send_header("Last-Modified", self.date_time_string(fs.st_mtime))
+            self.end_headers()
+            self._log_req(HTTPStatus.OK, length=file_size)
+            return f
+        except Exception:
+            f.close()
+            raise
+
+    def copyfile(self, source: Any, outputfile: Any) -> None:
+        bounds = getattr(self, "_range_bounds", None)
+        self._range_bounds = None
+        try:
+            if bounds is None:
+                super().copyfile(source, outputfile)
+                return
+            remaining = bounds[1] - bounds[0] + 1
+            bufsize = 64 * 1024
+            while remaining > 0:
+                chunk = source.read(min(bufsize, remaining))
+                if not chunk:
+                    break
+                outputfile.write(chunk)
+                remaining -= len(chunk)
         except (BrokenPipeError, ConnectionResetError):
             return
 
 
 class StaticSiteServer:
-    """Ephemeral `127.0.0.1:0` static HTTP server for opaque-box E2E tests."""
+    """Ephemeral `127.0.0.1:0` static HTTP server with RFC 9110 Range `206`/`416` support."""
+
+    _MAX_LOG_ENTRIES: int = 2000
 
     def __init__(self, root: Path | str | None = None) -> None:
         self.root: Path = Path(root).resolve() if root is not None else get_project_root()
         self._server: _QuietThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._port: int | None = None
+        self._log_lock = threading.Lock()
+        self._request_log: list[dict[str, Any]] = []
+
+    def _record_request(self, entry: dict[str, Any]) -> None:
+        with self._log_lock:
+            self._request_log.append(entry)
+            if len(self._request_log) > self._MAX_LOG_ENTRIES:
+                del self._request_log[: len(self._request_log) - self._MAX_LOG_ENTRIES]
+
+    @property
+    def request_log(self) -> list[dict[str, Any]]:
+        """Thread-safe snapshot of recorded HTTP requests served by this instance."""
+        with self._log_lock:
+            return list(self._request_log)
+
+    def clear_request_log(self) -> None:
+        """Clear all recorded HTTP request log entries."""
+        with self._log_lock:
+            self._request_log.clear()
 
     def start(self) -> "StaticSiteServer":
         if self._server is not None:
             return self
-        handler_factory = functools.partial(_StaticHandler, directory=str(self.root))
+        handler_factory = functools.partial(
+            _StaticHandler,
+            directory=str(self.root),
+            record_request=self._record_request,
+        )
         self._server = _QuietThreadingHTTPServer(("127.0.0.1", 0), handler_factory)
         self._port = int(self._server.server_address[1])
         self._thread = threading.Thread(
@@ -664,6 +1069,44 @@ STORAGE_SECURITY_ERROR_METHODS_JS: str = """
   });
 })();
 """.strip()
+
+WEBGL_UNAVAILABLE_JS: str = """
+(() => {
+  const orig = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(type, opts) {
+    if (type === "webgl" || type === "experimental-webgl" || type === "webgl2") {
+      return null;
+    }
+    return orig.call(this, type, opts);
+  };
+})();
+""".strip()
+
+SPEECH_SYNTHESIS_UNAVAILABLE_JS: str = """
+(() => {
+  try { delete window.speechSynthesis; } catch (_) {}
+  try { delete Window.prototype.speechSynthesis; } catch (_) {}
+  if ("speechSynthesis" in window) {
+    try {
+      Object.defineProperty(window, "speechSynthesis", {
+        value: undefined,
+        configurable: true,
+        writable: true,
+      });
+    } catch (_) {}
+  }
+})();
+""".strip()
+
+
+def stub_webgl_unavailable_script() -> str:
+    """Return an `add_init_script` payload that disables WebGL1/WebGL2 while keeping Canvas2D."""
+    return WEBGL_UNAVAILABLE_JS
+
+
+def stub_speech_synthesis_unavailable_script() -> str:
+    """Return an `add_init_script` payload that cleanly removes getter-only `window.speechSynthesis`."""
+    return SPEECH_SYNTHESIS_UNAVAILABLE_JS
 
 
 def is_allowed_offline_url(url: str, *, allow_file_scheme: bool = False) -> bool:
@@ -860,6 +1303,8 @@ def open_page(
     *,
     block_external: bool = True,
     stub_storage_error: bool | str = False,
+    stub_webgl_unavailable: bool = False,
+    stub_no_speech: bool = False,
     reduced_motion: bool = False,
     has_touch: bool = False,
     viewport: dict[str, int] | None = VIEWPORT_DESKTOP,
@@ -943,6 +1388,10 @@ def open_page(
                     f"Unsupported stub_storage_error={stub_storage_error!r}; "
                     "expected False, True, 'getter', or 'methods'"
                 )
+        if stub_webgl_unavailable:
+            page.add_init_script(stub_webgl_unavailable_script())
+        if stub_no_speech:
+            page.add_init_script(stub_speech_synthesis_unavailable_script())
 
         def _on_console(msg: Any) -> None:
             if getattr(msg, "type", "") == "error":
@@ -990,6 +1439,8 @@ def open_page(
     loopback_subresource_aborts: list[str] = []
 
     def _on_requestfailed(req: Any) -> None:
+        if getattr(req, "resource_type", "") == "media":
+            return
         req_url = getattr(req, "url", "") or ""
         failure = getattr(req, "failure", "") or ""
         if _is_loopback_http_url(req_url) and _is_loopback_transport_abort(str(failure)):
@@ -1220,6 +1671,8 @@ def assert_min_touch_targets(
                     const isControlAttr =
                         el.hasAttribute('role') ||
                         el.hasAttribute('data-launch-game') ||
+                        el.hasAttribute('data-launch-lesson') ||
+                        el.hasAttribute('data-lesson-launch-game') ||
                         el.hasAttribute('data-tab') ||
                         el.hasAttribute('data-level-select') ||
                         el.hasAttribute('data-btn-print-cert') ||
@@ -1577,7 +2030,7 @@ def assert_zero_external_asset_refs_in_html(
 
 
 def assert_rocva_palette_present(page_or_html: Any) -> None:
-    """Verify ROCvA Westpoort palette tokens (`#ED1A3B`, `#1B1918`, `#F4F5F7`) are present."""
+    """Verify ROC van Amsterdam palette tokens (`#ED1A3B`, `#1B1918`, `#F4F5F7`) are present."""
     if isinstance(page_or_html, str):
         haystack = page_or_html.lower()
     else:
@@ -1614,8 +2067,210 @@ def assert_rocva_palette_present(page_or_html: Any) -> None:
             missing.append(label)
     if missing:
         raise AssertionError(
-            "ROCvA Westpoort palette token(s) missing: " + ", ".join(missing)
+            "ROC van Amsterdam palette token(s) missing: " + ", ".join(missing)
         )
+
+
+_WESTPOORT_RE = re.compile(r"west[\s_-]*poort", re.IGNORECASE)
+_WESTPOORT_EXCLUDED_DIRS: frozenset[str] = frozenset(
+    {
+        ".git",
+        ".agents",
+        "tests",
+        "src",
+        "scripts",
+        "__pycache__",
+        "node_modules",
+        ".venv",
+        "venv",
+    }
+)
+_WESTPOORT_EXCLUDED_ROOT_FILES: frozenset[str] = frozenset(
+    {"PROJECT.md", "TEST_INFRA.md", "TEST_READY.md", "SCOPE.md"}
+)
+_WESTPOORT_TEXT_EXTS: frozenset[str] = frozenset(
+    {
+        ".html",
+        ".htm",
+        ".css",
+        ".js",
+        ".mjs",
+        ".svg",
+        ".json",
+        ".vtt",
+        ".md",
+        ".txt",
+        ".xml",
+    }
+)
+
+
+def _scan_text_for_westpoort(text: str, label: str) -> list[str]:
+    hits: list[str] = []
+    if not text:
+        return hits
+    for m in _WESTPOORT_RE.finditer(text):
+        lineno = text.count("\n", 0, m.start()) + 1
+        start = max(0, m.start() - 25)
+        end = min(len(text), m.end() + 25)
+        snippet = re.sub(r"\s+", " ", text[start:end]).strip()
+        hits.append(f"{label}:{lineno}: {snippet!r}")
+    return hits
+
+
+def _scan_zip_for_westpoort(zip_path: Path, label: str) -> list[str]:
+    hits: list[str] = []
+    try:
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            for info in zf.infolist():
+                if info.is_dir() or info.filename.endswith("/"):
+                    continue
+                ext = Path(info.filename).suffix.lower()
+                if ext and ext not in _WESTPOORT_TEXT_EXTS:
+                    continue
+                try:
+                    raw = zf.read(info.filename)
+                except Exception:
+                    continue
+                text = raw.decode("utf-8", errors="ignore")
+                hits.extend(_scan_text_for_westpoort(text, f"{label}!{info.filename}"))
+    except zipfile.BadZipFile:
+        try:
+            raw_text = zip_path.read_bytes().decode("latin-1", errors="ignore")
+            hits.extend(_scan_text_for_westpoort(raw_text, f"{label}[raw]"))
+        except OSError:
+            pass
+        return hits
+    except Exception:
+        return hits
+    return hits
+
+
+def find_westpoort_refs(
+    root_or_text: Any = None,
+    source_name: str = "<input>",
+) -> list[str]:
+    """Find any forbidden `Westpoort` branding references across text, Page, file, `.imscc`, or public root dir.
+
+    When passed a directory `Path` (or `None` -> `get_project_root()`), strictly prunes
+    `.git/`, `.agents/`, `tests/`, `src/`, `scripts/`, and repo meta docs (`PROJECT.md`,
+    `TEST_INFRA.md`, `TEST_READY.md`) to maintain 100% opaque-box purity while auditing
+    every public deliverable and every text entry inside `.imscc`/`.zip` archives.
+    """
+    if root_or_text is None:
+        root_or_text = get_project_root()
+
+    if isinstance(root_or_text, str):
+        return _scan_text_for_westpoort(root_or_text, source_name)
+
+    if hasattr(root_or_text, "evaluate") and callable(root_or_text.evaluate):
+        payload = root_or_text.evaluate(
+            """() => ({
+                html: document.documentElement ? document.documentElement.outerHTML : '',
+                text: document.body ? (document.body.innerText || '') : '',
+            })"""
+        )
+        hits = _scan_text_for_westpoort(payload.get("html", ""), f"{source_name}[outerHTML]")
+        text_hits = _scan_text_for_westpoort(payload.get("text", ""), f"{source_name}[innerText]")
+        # Include innerText hits only when outerHTML didn't already catch them (e.g. shadow/CSS)
+        if not hits and text_hits:
+            hits.extend(text_hits)
+        return hits
+
+    if isinstance(root_or_text, os.PathLike):
+        p = Path(root_or_text)
+        if not p.exists():
+            return []
+        if p.is_file():
+            label = source_name if source_name != "<input>" else str(p)
+            if p.suffix.lower() in {".imscc", ".zip"} or zipfile.is_zipfile(p):
+                return _scan_zip_for_westpoort(p, label)
+            return _scan_text_for_westpoort(
+                p.read_text(encoding="utf-8", errors="replace"), label
+            )
+        if p.is_dir():
+            hits: list[str] = []
+            base = p.resolve()
+            for dirpath, dirnames, filenames in os.walk(base):
+                dirnames[:] = sorted(
+                    d for d in dirnames if d not in _WESTPOORT_EXCLUDED_DIRS
+                )
+                cur = Path(dirpath)
+                is_top = cur == base
+                for fname in sorted(filenames):
+                    if is_top and fname in _WESTPOORT_EXCLUDED_ROOT_FILES:
+                        continue
+                    fpath = cur / fname
+                    rel = fpath.relative_to(base).as_posix()
+                    ext = fpath.suffix.lower()
+                    if ext in {".imscc", ".zip"}:
+                        hits.extend(_scan_zip_for_westpoort(fpath, rel))
+                    elif ext in _WESTPOORT_TEXT_EXTS:
+                        try:
+                            content = fpath.read_text(encoding="utf-8", errors="replace")
+                        except OSError:
+                            continue
+                        hits.extend(_scan_text_for_westpoort(content, rel))
+            return hits
+
+    raise TypeError(f"Unsupported input type for find_westpoort_refs: {type(root_or_text)!r}")
+
+
+def assert_zero_westpoort(
+    root_or_text: Any = None,
+    source_name: str = "<input>",
+) -> None:
+    """Assert zero `Westpoort` references exist in text, Page, file, `.imscc`, or public root dir."""
+    hits = find_westpoort_refs(root_or_text, source_name=source_name)
+    if hits:
+        sample = "\n  - ".join(hits[:20])
+        more = f"\n  ... (+{len(hits) - 20} more)" if len(hits) > 20 else ""
+        raise AssertionError(
+            f"Found {len(hits)} forbidden Westpoort branding reference(s):\n  - {sample}{more}"
+        )
+
+
+def inspect_mp4_faststart(path: Path | str) -> dict[str, Any]:
+    """Pure-stdlib ISO BMFF top-level box parser verifying `ftyp` and `+faststart` (`moov < mdat`)."""
+    p = Path(path)
+    raw = p.read_bytes()
+    total_size = len(raw)
+    boxes: list[dict[str, Any]] = []
+    offset = 0
+    while offset + 8 <= total_size:
+        size32, btype_bytes = struct.unpack(">I4s", raw[offset : offset + 8])
+        btype = btype_bytes.decode("latin-1", errors="replace")
+        header_len = 8
+        if size32 == 1:
+            if offset + 16 > total_size:
+                break
+            box_size = struct.unpack(">Q", raw[offset + 8 : offset + 16])[0]
+            header_len = 16
+        elif size32 == 0:
+            box_size = total_size - offset
+        else:
+            box_size = size32
+        if box_size < header_len or offset + box_size > total_size:
+            break
+        boxes.append({"type": btype, "offset": offset, "size": box_size})
+        offset += box_size
+
+    moov_offset = next((b["offset"] for b in boxes if b["type"] == "moov"), None)
+    mdat_offset = next((b["offset"] for b in boxes if b["type"] == "mdat"), None)
+    has_ftyp = any(b["type"] == "ftyp" for b in boxes)
+    has_moov = moov_offset is not None
+    has_mdat = mdat_offset is not None
+    faststart = bool(has_ftyp and has_moov and has_mdat and moov_offset < mdat_offset)
+    return {
+        "file_size": total_size,
+        "boxes": boxes,
+        "has_ftyp": has_ftyp,
+        "has_moov": has_moov,
+        "has_mdat": has_mdat,
+        "moov_offset": moov_offset,
+        "mdat_offset": mdat_offset,
+        "faststart": faststart,
+    }
 
 
 def _sample_graphics_dom(
@@ -1695,17 +2350,32 @@ def _sample_graphics_dom(
                 let nonTransparent = 0;
                 let distinctColors = 0;
                 try {
+                    let data = null;
+                    let sw = canvas.width;
+                    let sh = canvas.height;
                     const ctx = canvas.getContext('2d');
                     if (ctx) {
-                        const w = canvas.width;
-                        const h = canvas.height;
-                        const data = ctx.getImageData(0, 0, w, h).data;
+                        data = ctx.getImageData(0, 0, sw, sh).data;
+                    } else {
+                        // Bound WebGL canvas: read back via offscreen 2D canvas drawImage
+                        sw = Math.min(canvas.width, 96);
+                        sh = Math.min(canvas.height, 54);
+                        const off = document.createElement('canvas');
+                        off.width = sw;
+                        off.height = sh;
+                        const octx = off.getContext('2d', { willReadFrequently: true });
+                        if (octx) {
+                            octx.drawImage(canvas, 0, 0, sw, sh);
+                            data = octx.getImageData(0, 0, sw, sh).data;
+                        }
+                    }
+                    if (data) {
                         const colors = new Set();
-                        const stepX = Math.max(1, Math.floor(w / 24));
-                        const stepY = Math.max(1, Math.floor(h / 24));
-                        for (let y = 0; y < h; y += stepY) {
-                            for (let x = 0; x < w; x += stepX) {
-                                const idx = (y * w + x) * 4;
+                        const stepX = Math.max(1, Math.floor(sw / 24));
+                        const stepY = Math.max(1, Math.floor(sh / 24));
+                        for (let y = 0; y < sh; y += stepY) {
+                            for (let x = 0; x < sw; x += stepX) {
+                                const idx = (y * sw + x) * 4;
                                 const a = data[idx + 3];
                                 if (a > 0) {
                                     nonTransparent++;
@@ -2787,6 +3457,1288 @@ def assert_four_level_differentiation(
 
 
 # =============================================================================
+# 6B. ROUND 4 INTERACTIVE 3D STAGE, VIDEO STUDIO & HTML5 VIDEO PLAYBACK PROBES
+# =============================================================================
+
+
+def _sample_canvas_pixels_3d(
+    page: Any,
+    stage_selector: str,
+) -> dict[str, Any]:
+    """Sample `[data-model3d-canvas]` using native WebGL `gl.readPixels` or Canvas2D `getImageData`."""
+    return page.evaluate(
+        """async (stageSel) => {
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            const stage = document.querySelector(stageSel);
+            if (!stage) return { found: false };
+            const canvas = stage.querySelector('[data-model3d-canvas]') || stage.querySelector('canvas');
+            const renderer = (stage.getAttribute('data-model3d-renderer') || '').trim().toLowerCase();
+            const yawRaw = stage.getAttribute('data-model3d-yaw');
+            const pitchRaw = stage.getAttribute('data-model3d-pitch');
+            const zoomRaw = stage.getAttribute('data-model3d-zoom');
+            const activeStep = (stage.getAttribute('data-model3d-active-step') || '').trim();
+            const calloutEl =
+                stage.querySelector('[data-model3d-callout]') ||
+                document.querySelector('[data-model3d-callout]');
+            const calloutText = calloutEl ? (calloutEl.innerText || calloutEl.textContent || '').trim() : '';
+
+            const stageRect = stage.getBoundingClientRect();
+            const cRect = canvas ? canvas.getBoundingClientRect() : { width: 0, height: 0, left: 0, top: 0 };
+
+            let contextMatchesRenderer = false;
+            let preserveDrawingBuffer = null;
+            let readbackMethod = 'none';
+            let nonTransparent = 0;
+            let distinctColors = 0;
+            let digest = '';
+            let sampleFlat = [];
+
+            const extractMetrics = (pixels, width, height) => {
+                const colors = new Set();
+                let nonTrans = 0;
+                const stepX = Math.max(1, Math.floor(width / 24));
+                const stepY = Math.max(1, Math.floor(height / 18));
+                let hash = 0x811c9dc5;
+                const flat = [];
+                for (let y = 0; y < height; y += stepY) {
+                    for (let x = 0; x < width; x += stepX) {
+                        const idx = (y * width + x) * 4;
+                        const r = pixels[idx];
+                        const g = pixels[idx + 1];
+                        const b = pixels[idx + 2];
+                        const a = pixels[idx + 3];
+                        flat.push(r, g, b, a);
+                        hash ^= (r ^ (g << 8) ^ (b << 16) ^ (a << 24));
+                        hash = Math.imul(hash, 0x01000193) >>> 0;
+                        if (a > 0) {
+                            nonTrans++;
+                            colors.add(`${r},${g},${b},${a}`);
+                        }
+                    }
+                }
+                return {
+                    nonTransparent: nonTrans,
+                    distinctColors: colors.size,
+                    digest: hash.toString(16).padStart(8, '0'),
+                    sampleFlat: flat,
+                };
+            };
+
+            if (canvas && canvas.width > 0 && canvas.height > 0) {
+                const w = canvas.width;
+                const h = canvas.height;
+                let pixels = null;
+                let pw = w;
+                let ph = h;
+                if (renderer === 'webgl') {
+                    const gl =
+                        canvas.getContext('webgl') ||
+                        canvas.getContext('experimental-webgl');
+                    if (gl) {
+                        const attrs = gl.getContextAttributes ? gl.getContextAttributes() : null;
+                        preserveDrawingBuffer = Boolean(attrs && attrs.preserveDrawingBuffer);
+                    } else {
+                        preserveDrawingBuffer = false;
+                    }
+                    contextMatchesRenderer = Boolean(gl) && preserveDrawingBuffer === true;
+                    if (gl) {
+                        try {
+                            const buf = new Uint8Array(w * h * 4);
+                            gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+                            pixels = buf;
+                            readbackMethod = 'webgl_readPixels';
+                        } catch (_) {}
+                    }
+                } else if (renderer === 'canvas2d') {
+                    const ctx = canvas.getContext('2d');
+                    preserveDrawingBuffer = null;
+                    contextMatchesRenderer = Boolean(ctx);
+                    if (ctx) {
+                        try {
+                            pixels = ctx.getImageData(0, 0, w, h).data;
+                            readbackMethod = 'canvas2d_getImageData';
+                        } catch (_) {}
+                    }
+                } else {
+                    const ctx2d = canvas.getContext('2d');
+                    if (ctx2d) {
+                        try {
+                            pixels = ctx2d.getImageData(0, 0, w, h).data;
+                            readbackMethod = 'canvas2d_getImageData';
+                        } catch (_) {}
+                    }
+                }
+
+                // Cross-check fallback via offscreen 2D drawImage when primary readback yielded nothing
+                let m = pixels ? extractMetrics(pixels, pw, ph) : null;
+                if (!m || m.nonTransparent === 0) {
+                    try {
+                        const offW = Math.min(w, 128);
+                        const offH = Math.min(h, 72);
+                        const off = document.createElement('canvas');
+                        off.width = offW;
+                        off.height = offH;
+                        const octx = off.getContext('2d', { willReadFrequently: true });
+                        if (octx) {
+                            octx.drawImage(canvas, 0, 0, offW, offH);
+                            const odata = octx.getImageData(0, 0, offW, offH).data;
+                            const om = extractMetrics(odata, offW, offH);
+                            if (!m || om.nonTransparent > m.nonTransparent) {
+                                m = om;
+                                readbackMethod = readbackMethod === 'none'
+                                    ? 'offscreen_drawImage'
+                                    : `${readbackMethod}+offscreen_drawImage`;
+                            }
+                        }
+                    } catch (_) {}
+                }
+                if (m) {
+                    nonTransparent = m.nonTransparent;
+                    distinctColors = m.distinctColors;
+                    digest = m.digest;
+                    sampleFlat = m.sampleFlat;
+                }
+            }
+
+            const hotspotContainer = stage.querySelector('[data-model3d-hotspots]') || stage;
+            const hotspotEls = Array.from(hotspotContainer.querySelectorAll('[data-hotspot-id]'));
+            const hotspots = hotspotEls.map((el) => {
+                const r = el.getBoundingClientRect();
+                const st = getComputedStyle(el);
+                const visible =
+                    st.display !== 'none' &&
+                    st.visibility !== 'hidden' &&
+                    parseFloat(st.opacity || '1') > 0 &&
+                    r.width > 0 &&
+                    r.height > 0;
+                const inBounds =
+                    r.left >= stageRect.left - 4 &&
+                    r.top >= stageRect.top - 4 &&
+                    r.right <= stageRect.right + 4 &&
+                    r.bottom <= stageRect.bottom + 4;
+                return {
+                    id: el.getAttribute('data-hotspot-id') || '',
+                    tag: el.tagName.toLowerCase(),
+                    visible,
+                    width: Math.round(r.width * 10) / 10,
+                    height: Math.round(r.height * 10) / 10,
+                    min44: r.width >= 43.5 && r.height >= 43.5,
+                    inBounds,
+                };
+            });
+
+            return {
+                found: true,
+                renderer,
+                contextMatchesRenderer,
+                preserveDrawingBuffer,
+                readbackMethod,
+                canvasWidth: Math.round(cRect.width),
+                canvasHeight: Math.round(cRect.height),
+                canvasBackingWidth: canvas ? canvas.width : 0,
+                canvasBackingHeight: canvas ? canvas.height : 0,
+                canvasCenter: {
+                    x: cRect.left + cRect.width / 2,
+                    y: cRect.top + cRect.height / 2,
+                },
+                camera: {
+                    yaw: yawRaw !== null ? parseFloat(yawRaw) : null,
+                    pitch: pitchRaw !== null ? parseFloat(pitchRaw) : null,
+                    zoom: zoomRaw !== null ? parseFloat(zoomRaw) : null,
+                    activeStep,
+                },
+                nonTransparent,
+                distinctColors,
+                digest,
+                sampleFlat,
+                calloutText,
+                hotspots,
+            };
+        }""",
+        stage_selector,
+    )
+
+
+def _pixel_sample_diff_count(a: Sequence[int], b: Sequence[int]) -> int:
+    if not a or not b:
+        return 0
+    n = min(len(a), len(b))
+    diff = 0
+    for i in range(0, n, 4):
+        if (
+            abs(a[i] - b[i]) > 2
+            or abs(a[i + 1] - b[i + 1]) > 2
+            or abs(a[i + 2] - b[i + 2]) > 2
+            or abs(a[i + 3] - b[i + 3]) > 2
+        ):
+            diff += 1
+    return diff
+
+
+def _camera_changed(before: dict[str, Any], after: dict[str, Any], eps: float = 1e-4) -> bool:
+    for key in ("yaw", "pitch", "zoom"):
+        v1, v2 = before.get(key), after.get(key)
+        if v1 is None or v2 is None:
+            continue
+        try:
+            if abs(float(v1) - float(v2)) > eps:
+                return True
+        except (TypeError, ValueError):
+            if v1 != v2:
+                return True
+    return False
+
+
+def probe_3d_stage(
+    page: Any,
+    *,
+    stage_selector: str = "[data-model3d-stage]",
+    test_drag: bool = True,
+    test_keyboard: bool = True,
+    test_hotspots: bool = True,
+    test_steps: bool = True,
+    test_zoom: bool = True,
+) -> dict[str, Any]:
+    """Opaque-box probe for `[data-model3d-stage]` verifying dual-renderer pixel output & controls.
+
+    Uses native WebGL `gl.readPixels()` when `data-model3d-renderer="webgl"` and
+    Canvas2D `ctx.getImageData()` when `data-model3d-renderer="canvas2d"` (plus context
+    type verification and offscreen `drawImage` cross-check).
+    """
+    stage_loc = page.locator(stage_selector).first
+    if stage_loc.count() == 0:
+        return {
+            "found": False,
+            "renderer": "",
+            "context_matches_renderer": False,
+            "preserve_drawing_buffer": None,
+            "readback_method": "none",
+            "canvas_width": 0,
+            "canvas_height": 0,
+            "non_transparent_pixels": 0,
+            "distinct_colors": 0,
+            "initial_digest": "",
+            "hotspot_count": 0,
+            "visible_hotspot_count": 0,
+            "hotspot_ids": [],
+            "hotspots_are_buttons": False,
+            "hotspots_min_44px": False,
+            "hotspots_in_bounds": False,
+            "step_count": 0,
+            "initial_camera": {},
+            "drag_changed_camera": False,
+            "drag_changed_pixels": False,
+            "keyboard_changed_state": False,
+            "keyboard_step_3_active": False,
+            "reset_restored_camera": False,
+            "hotspot_click_changed_step": False,
+            "step_click_changed_callout": False,
+            "step_click_changed_pixels": False,
+            "zoom_changed": False,
+            "callout_texts": [],
+        }
+
+    try:
+        stage_loc.scroll_into_view_if_needed(timeout=3000)
+    except Exception:
+        pass
+
+    initial = _sample_canvas_pixels_3d(page, stage_selector)
+    if not initial.get("found"):
+        return {"found": False}
+
+    hotspots = initial["hotspots"]
+    hotspot_ids = [h["id"] for h in hotspots]
+    visible_hotspots = [h for h in hotspots if h["visible"]]
+    all_hotspots_visible = bool(hotspots) and len(visible_hotspots) == len(hotspots)
+    hotspots_are_buttons = bool(hotspots) and all(h["tag"] == "button" for h in hotspots)
+    hotspots_min_44px = all_hotspots_visible and all(h["min44"] for h in visible_hotspots)
+    hotspots_in_bounds = all_hotspots_visible and all(h["inBounds"] for h in visible_hotspots)
+
+    def _focus_stage_without_mutation() -> bool:
+        return bool(
+            page.evaluate(
+                """(stageSel) => {
+                    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                        document.activeElement.blur();
+                    }
+                    const st = document.querySelector(stageSel);
+                    if (!st) return false;
+                    const target =
+                        st.querySelector('[data-model3d-canvas][tabindex]') ||
+                        (st.hasAttribute('tabindex') ? st : null) ||
+                        st.querySelector('[data-model3d-canvas]') ||
+                        st;
+                    if (target && typeof target.focus === 'function') {
+                        target.focus();
+                        return document.activeElement === target || st.contains(document.activeElement);
+                    }
+                    return false;
+                }""",
+                stage_selector,
+            )
+        )
+
+    drag_changed_camera = False
+    drag_changed_pixels = False
+    if test_drag and initial["canvasWidth"] > 20 and initial["canvasHeight"] > 20:
+        before_drag = _sample_canvas_pixels_3d(page, stage_selector)
+        drag_pt = page.evaluate(
+            """(stageSel) => {
+                const st = document.querySelector(stageSel);
+                const canvas = st ? (st.querySelector('[data-model3d-canvas]') || st.querySelector('canvas')) : null;
+                if (!canvas) return null;
+                const r = canvas.getBoundingClientRect();
+                const candidates = [
+                    [0.5, 0.5],
+                    [0.25, 0.25],
+                    [0.75, 0.25],
+                    [0.25, 0.75],
+                    [0.75, 0.75],
+                    [0.5, 0.2],
+                    [0.5, 0.8],
+                ];
+                for (const [fx, fy] of candidates) {
+                    const x = r.left + r.width * fx;
+                    const y = r.top + r.height * fy;
+                    if (document.elementFromPoint(x, y) === canvas) {
+                        const dx = fx >= 0.65 ? -80 : 80;
+                        const dy = fy >= 0.65 ? -24 : 24;
+                        return { x, y, dx, dy };
+                    }
+                }
+                return { x: r.left + r.width / 2, y: r.top + r.height / 2, dx: 80, dy: 24 };
+            }""",
+            stage_selector,
+        )
+        cx = drag_pt["x"] if drag_pt else before_drag["canvasCenter"]["x"]
+        cy = drag_pt["y"] if drag_pt else before_drag["canvasCenter"]["y"]
+        dx = drag_pt["dx"] if drag_pt else 80
+        dy = drag_pt["dy"] if drag_pt else 24
+        try:
+            page.mouse.move(cx, cy)
+            page.mouse.down()
+            page.mouse.move(cx + dx, cy + dy, steps=6)
+            page.mouse.up()
+            page.wait_for_timeout(120)
+        except Exception:
+            pass
+        after_drag = _sample_canvas_pixels_3d(page, stage_selector)
+        drag_changed_camera = _camera_changed(before_drag["camera"], after_drag["camera"])
+        drag_changed_pixels = (
+            after_drag["digest"] != before_drag["digest"]
+            or _pixel_sample_diff_count(before_drag["sampleFlat"], after_drag["sampleFlat"]) > 0
+        )
+
+    zoom_changed = False
+    if test_zoom:
+        before_zoom = _sample_canvas_pixels_3d(page, stage_selector)
+
+        def _zoom_delta_ok() -> bool:
+            after_z = _sample_canvas_pixels_3d(page, stage_selector)
+            z1 = before_zoom["camera"].get("zoom")
+            z2 = after_z["camera"].get("zoom")
+            return z1 is not None and z2 is not None and abs(float(z1) - float(z2)) > 1e-4
+
+        zoom_controls = page.locator(
+            f"{stage_selector} [data-model3d-zoom]:not([data-model3d-stage]), "
+            "[data-model3d-zoom]:not([data-model3d-stage])"
+        )
+        for i in range(min(zoom_controls.count(), 6)):
+            ctrl = zoom_controls.nth(i)
+            try:
+                if not ctrl.is_visible():
+                    continue
+                cinfo = ctrl.evaluate(
+                    "el => ({ tag: el.tagName.toLowerCase(), type: (el.getAttribute('type') || '').toLowerCase() })"
+                )
+                if cinfo["tag"] == "input" and cinfo["type"] == "range":
+                    ctrl.evaluate(
+                        """(el) => {
+                            const min = el.min !== '' ? parseFloat(el.min) : 0;
+                            const max = el.max !== '' ? parseFloat(el.max) : 100;
+                            const span = max - min;
+                            const cur = parseFloat(el.value || String((min + max) / 2));
+                            const cand1 = min + span * 0.8;
+                            const cand2 = min + span * 0.2;
+                            const target = Math.abs(cur - cand1) > Math.max(0.05, span * 0.15) ? cand1 : cand2;
+                            el.value = String(target);
+                            el.dispatchEvent(new Event('input', { bubbles: true }));
+                            el.dispatchEvent(new Event('change', { bubbles: true }));
+                        }"""
+                    )
+                    page.wait_for_timeout(100)
+                    if _zoom_delta_ok():
+                        zoom_changed = True
+                        break
+                elif cinfo["tag"] not in {"button", "input"}:
+                    inner_btns = ctrl.locator("button")
+                    if inner_btns.count() > 0:
+                        for j in range(min(inner_btns.count(), 4)):
+                            ib = inner_btns.nth(j)
+                            if ib.is_visible():
+                                ib.click(timeout=2000)
+                                page.wait_for_timeout(100)
+                                if _zoom_delta_ok():
+                                    zoom_changed = True
+                                    break
+                        if zoom_changed:
+                            break
+                    else:
+                        ctrl.click(timeout=2000)
+                        page.wait_for_timeout(100)
+                        if _zoom_delta_ok():
+                            zoom_changed = True
+                            break
+                else:
+                    ctrl.click(timeout=2000)
+                    page.wait_for_timeout(100)
+                    if _zoom_delta_ok():
+                        zoom_changed = True
+                        break
+            except Exception:
+                continue
+
+        if not zoom_changed:
+            try:
+                _focus_stage_without_mutation()
+                for key in ("+", "-"):
+                    page.keyboard.press(key)
+                    page.wait_for_timeout(100)
+                    if _zoom_delta_ok():
+                        zoom_changed = True
+                        break
+            except Exception:
+                pass
+
+    keyboard_changed_state = False
+    keyboard_step_3_active = False
+    reset_restored_camera = False
+    if test_keyboard:
+        before_kb = _sample_canvas_pixels_3d(page, stage_selector)
+        try:
+            _focus_stage_without_mutation()
+            page.keyboard.press("ArrowRight")
+            page.wait_for_timeout(90)
+            after_arrow = _sample_canvas_pixels_3d(page, stage_selector)
+            if (
+                _camera_changed(before_kb["camera"], after_arrow["camera"])
+                or after_arrow["digest"] != before_kb["digest"]
+            ):
+                keyboard_changed_state = True
+
+            page.keyboard.press("3")
+            page.wait_for_timeout(90)
+            after_3 = _sample_canvas_pixels_3d(page, stage_selector)
+            if after_3["camera"].get("activeStep") == "3":
+                keyboard_step_3_active = True
+                keyboard_changed_state = True
+
+            before_r = after_3
+            page.keyboard.press("r")
+            page.wait_for_timeout(90)
+            after_r = _sample_canvas_pixels_3d(page, stage_selector)
+            if _camera_changed(before_r["camera"], after_r["camera"]):
+                reset_restored_camera = True
+                keyboard_changed_state = True
+            else:
+                # If already at default, rotate once then press R
+                page.keyboard.press("ArrowLeft")
+                page.wait_for_timeout(70)
+                mid = _sample_canvas_pixels_3d(page, stage_selector)
+                page.keyboard.press("r")
+                page.wait_for_timeout(90)
+                after_r2 = _sample_canvas_pixels_3d(page, stage_selector)
+                if _camera_changed(mid["camera"], after_r2["camera"]):
+                    reset_restored_camera = True
+                    keyboard_changed_state = True
+        except Exception:
+            pass
+
+    hotspot_click_changed_step = False
+    if test_hotspots and hotspots:
+        before_hs = _sample_canvas_pixels_3d(page, stage_selector)
+        cur_step = before_hs["camera"].get("activeStep") or ""
+        hs_loc = page.locator(f"{stage_selector} [data-hotspot-id]")
+        target_indices: list[int] = []
+        for i in range(hs_loc.count()):
+            hid = (hs_loc.nth(i).get_attribute("data-hotspot-id") or "").strip()
+            step_num = re.sub(r"\D+", "", hid)
+            if step_num and step_num != cur_step:
+                target_indices.append(i)
+        if not target_indices and hs_loc.count() > 0:
+            target_indices = [0]
+        for idx in target_indices[:2]:
+            try:
+                btn = hs_loc.nth(idx)
+                if btn.is_visible():
+                    btn.click(timeout=2000)
+                    page.wait_for_timeout(120)
+                    after_hs = _sample_canvas_pixels_3d(page, stage_selector)
+                    if (
+                        after_hs["camera"].get("activeStep") != cur_step
+                        or (
+                            after_hs["calloutText"]
+                            and after_hs["calloutText"] != before_hs["calloutText"]
+                        )
+                    ):
+                        hotspot_click_changed_step = True
+                        break
+            except Exception:
+                continue
+
+    step_btns = page.locator("[data-model3d-step]")
+    step_count = step_btns.count()
+    callout_texts: list[str] = []
+    step_digests: set[str] = set()
+    step_click_changed_callout = False
+    step_click_changed_pixels = False
+    if test_steps and step_count > 0:
+        sample_indices = sorted(
+            {0, min(1, step_count - 1), min(3, step_count - 1), step_count - 1}
+        )
+        for idx in sample_indices:
+            try:
+                sb = step_btns.nth(idx)
+                sb.scroll_into_view_if_needed(timeout=2000)
+                if sb.is_visible():
+                    sb.click(timeout=2000)
+                    page.wait_for_timeout(120)
+                    snap = _sample_canvas_pixels_3d(page, stage_selector)
+                    if snap["calloutText"]:
+                        callout_texts.append(snap["calloutText"])
+                    if snap["digest"]:
+                        step_digests.add(snap["digest"])
+            except Exception:
+                continue
+        step_click_changed_callout = len(set(callout_texts)) >= 2
+        step_click_changed_pixels = len(step_digests) >= 2
+
+    return {
+        "found": True,
+        "renderer": initial["renderer"],
+        "context_matches_renderer": bool(initial["contextMatchesRenderer"]),
+        "preserve_drawing_buffer": initial["preserveDrawingBuffer"],
+        "readback_method": initial["readbackMethod"],
+        "canvas_width": initial["canvasWidth"],
+        "canvas_height": initial["canvasHeight"],
+        "canvas_backing_width": initial["canvasBackingWidth"],
+        "canvas_backing_height": initial["canvasBackingHeight"],
+        "non_transparent_pixels": initial["nonTransparent"],
+        "distinct_colors": initial["distinctColors"],
+        "initial_digest": initial["digest"],
+        "hotspot_count": len(hotspots),
+        "visible_hotspot_count": len(visible_hotspots),
+        "hotspot_ids": hotspot_ids,
+        "hotspots_are_buttons": hotspots_are_buttons,
+        "hotspots_min_44px": hotspots_min_44px,
+        "hotspots_in_bounds": hotspots_in_bounds,
+        "step_count": step_count,
+        "initial_camera": initial["camera"],
+        "drag_changed_camera": drag_changed_camera,
+        "drag_changed_pixels": drag_changed_pixels,
+        "keyboard_changed_state": keyboard_changed_state,
+        "keyboard_step_3_active": keyboard_step_3_active,
+        "reset_restored_camera": reset_restored_camera,
+        "hotspot_click_changed_step": hotspot_click_changed_step,
+        "step_click_changed_callout": step_click_changed_callout,
+        "step_click_changed_pixels": step_click_changed_pixels,
+        "zoom_changed": zoom_changed,
+        "callout_texts": callout_texts,
+    }
+
+
+def _sample_video_studio_state(page: Any, player_selector: str) -> dict[str, Any]:
+    return page.evaluate(
+        """async (playerSel) => {
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            const player = document.querySelector(playerSel);
+            if (!player) return { found: false };
+            const canvas = player.querySelector('[data-video-canvas]') || player.querySelector('canvas');
+            const cRect = canvas ? canvas.getBoundingClientRect() : { width: 0, height: 0 };
+            let nonTransparent = 0;
+            let distinctColors = 0;
+            let digest = '';
+
+            if (canvas && canvas.width > 0 && canvas.height > 0) {
+                let data = null;
+                let sw = canvas.width;
+                let sh = canvas.height;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    try { data = ctx.getImageData(0, 0, sw, sh).data; } catch (_) {}
+                }
+                if (!data) {
+                    try {
+                        sw = Math.min(canvas.width, 128);
+                        sh = Math.min(canvas.height, 72);
+                        const off = document.createElement('canvas');
+                        off.width = sw;
+                        off.height = sh;
+                        const octx = off.getContext('2d', { willReadFrequently: true });
+                        if (octx) {
+                            octx.drawImage(canvas, 0, 0, sw, sh);
+                            data = octx.getImageData(0, 0, sw, sh).data;
+                        }
+                    } catch (_) {}
+                }
+                if (data) {
+                    const colors = new Set();
+                    const stepX = Math.max(1, Math.floor(sw / 24));
+                    const stepY = Math.max(1, Math.floor(sh / 16));
+                    let hash = 0x811c9dc5;
+                    for (let y = 0; y < sh; y += stepY) {
+                        for (let x = 0; x < sw; x += stepX) {
+                            const idx = (y * sw + x) * 4;
+                            const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+                            hash ^= (r ^ (g << 8) ^ (b << 16) ^ (a << 24));
+                            hash = Math.imul(hash, 0x01000193) >>> 0;
+                            if (a > 0) {
+                                nonTransparent++;
+                                colors.add(`${r},${g},${b},${a}`);
+                            }
+                        }
+                    }
+                    distinctColors = colors.size;
+                    digest = hash.toString(16).padStart(8, '0');
+                }
+            }
+
+            const capEl = player.querySelector('[data-video-captions]');
+            const capVisible = Boolean(
+                capEl &&
+                !capEl.hidden &&
+                getComputedStyle(capEl).display !== 'none' &&
+                getComputedStyle(capEl).visibility !== 'hidden' &&
+                parseFloat(getComputedStyle(capEl).opacity || '1') > 0
+            );
+            const capText = capEl ? (capEl.innerText || capEl.textContent || '').trim() : '';
+
+            const badge =
+                player.querySelector('[data-voice-source-badge]') ||
+                document.querySelector('[data-voice-source-badge]');
+            const voiceSource = badge ? (badge.getAttribute('data-voice-source') || '').trim() : '';
+            const badgeText = badge ? (badge.innerText || badge.textContent || '').trim() : '';
+
+            const playBtn = player.querySelector('[data-video-play]');
+            const scrubber = player.querySelector('[data-video-scrubber]');
+            const speedEls = Array.from(player.querySelectorAll('[data-video-speed]'));
+            const speedEl = speedEls[0] || null;
+            const transBtn = player.querySelector('[data-video-transcript-toggle]');
+
+            const readSpeedValue = () => {
+                if (speedEls.length === 0) return '';
+                const readOne = (el) => {
+                    const tag = el.tagName.toLowerCase();
+                    if (tag === 'select' || tag === 'input') {
+                        return String(el.value || '').trim();
+                    }
+                    return String(
+                        el.value ||
+                        el.innerText ||
+                        el.getAttribute('aria-label') ||
+                        el.getAttribute('data-video-speed') ||
+                        ''
+                    ).trim();
+                };
+                if (speedEls.length > 1) {
+                    return speedEls.map((el) => {
+                        const pressed =
+                            el.getAttribute('aria-pressed') ||
+                            el.getAttribute('aria-checked') ||
+                            (el.classList.contains('active') || el.classList.contains('is-active') ? 'active' : '');
+                        return `${readOne(el)}:${pressed}`;
+                    }).join('|');
+                }
+                return readOne(speedEl);
+            };
+
+            return {
+                found: true,
+                canvasWidth: Math.round(cRect.width),
+                canvasHeight: Math.round(cRect.height),
+                aspectRatio: cRect.height > 0 ? Math.round((cRect.width / cRect.height) * 100) / 100 : 0,
+                nonTransparent,
+                distinctColors,
+                digest,
+                captionVisible: capVisible,
+                captionText: capText,
+                voiceSource,
+                badgeText,
+                playPressed: playBtn ? (playBtn.getAttribute('aria-pressed') || '') : '',
+                playLabel: playBtn ? (playBtn.innerText || playBtn.getAttribute('aria-label') || '').trim() : '',
+                scrubberValue: scrubber ? (scrubber.value ?? '') : '',
+                speedValue: readSpeedValue(),
+                transcriptExpanded: transBtn ? (transBtn.getAttribute('aria-expanded') || '') : '',
+                hasPlay: Boolean(playBtn),
+                hasPrev: Boolean(player.querySelector('[data-video-prev]')),
+                hasNext: Boolean(player.querySelector('[data-video-next]')),
+                hasScrubber: Boolean(scrubber),
+                hasSpeed: speedEls.length > 0,
+                hasCaptionsToggle: Boolean(player.querySelector('[data-video-captions-toggle]')),
+                hasTranscriptToggle: Boolean(transBtn),
+            };
+        }""",
+        player_selector,
+    )
+
+
+def probe_video_studio(
+    page: Any,
+    *,
+    player_selector: str = "[data-video-player]",
+    exercise_controls: bool = True,
+) -> dict[str, Any]:
+    """Opaque-box probe for `[data-video-player]` Motion-Video Studio canvas, scenes & controls."""
+    player_loc = page.locator(player_selector).first
+    if player_loc.count() == 0:
+        return {
+            "found": False,
+            "canvas_width": 0,
+            "canvas_height": 0,
+            "is_16_9": False,
+            "non_transparent_pixels": 0,
+            "distinct_colors": 0,
+            "initial_digest": "",
+            "voice_source": "",
+            "badge_text": "",
+            "initial_caption": "",
+            "next_caption": "",
+            "play_toggled": False,
+            "play_changed_pixels": False,
+            "scene_next_changed_pixels": False,
+            "scene_next_changed_captions": False,
+            "scene_prev_worked": False,
+            "scrubber_present": False,
+            "scrubber_changed": False,
+            "speed_control_present": False,
+            "speed_changed": False,
+            "captions_toggled": False,
+            "transcript_toggled": False,
+        }
+
+    try:
+        player_loc.scroll_into_view_if_needed(timeout=3000)
+    except Exception:
+        pass
+
+    init = _sample_video_studio_state(page, player_selector)
+    if not init.get("found"):
+        return {"found": False}
+
+    is_16_9 = 1.5 <= float(init["aspectRatio"]) <= 2.0
+    play_toggled = False
+    play_changed_pixels = False
+    scene_next_changed_pixels = False
+    scene_next_changed_captions = False
+    scene_prev_worked = False
+    scrubber_changed = False
+    speed_changed = False
+    captions_toggled = False
+    transcript_toggled = False
+    next_caption = ""
+
+    if exercise_controls:
+        # 1. Play / Pause
+        play_btn = player_loc.locator("[data-video-play]").first
+        if play_btn.count() > 0 and play_btn.is_visible():
+            before_play = _sample_video_studio_state(page, player_selector)
+            play_btn.click(timeout=2000)
+            page.wait_for_timeout(380)
+            during_play = _sample_video_studio_state(page, player_selector)
+            play_toggled = (
+                during_play["playPressed"] != before_play["playPressed"]
+                or during_play["playLabel"] != before_play["playLabel"]
+                or during_play["scrubberValue"] != before_play["scrubberValue"]
+            )
+            play_changed_pixels = during_play["digest"] != before_play["digest"]
+            # Pause cleanly
+            play_btn.click(timeout=2000)
+            page.wait_for_timeout(100)
+
+        # 2. Scene Next / Prev
+        next_btn = player_loc.locator("[data-video-next]").first
+        prev_btn = player_loc.locator("[data-video-prev]").first
+        if next_btn.count() > 0 and next_btn.is_visible():
+            before_next = _sample_video_studio_state(page, player_selector)
+            next_btn.click(timeout=2000)
+            page.wait_for_timeout(140)
+            after_next = _sample_video_studio_state(page, player_selector)
+            next_caption = after_next["captionText"]
+            scene_next_changed_pixels = after_next["digest"] != before_next["digest"]
+            scene_next_changed_captions = (
+                bool(after_next["captionText"])
+                and after_next["captionText"] != before_next["captionText"]
+            )
+            if prev_btn.count() > 0 and prev_btn.is_visible():
+                prev_btn.click(timeout=2000)
+                page.wait_for_timeout(140)
+                after_prev = _sample_video_studio_state(page, player_selector)
+                scene_prev_worked = (
+                    after_prev["digest"] != after_next["digest"]
+                    or after_prev["captionText"] != after_next["captionText"]
+                )
+
+        # 3. Scrubber
+        scrubber = player_loc.locator("[data-video-scrubber]").first
+        if scrubber.count() > 0 and scrubber.is_visible():
+            before_scrub = _sample_video_studio_state(page, player_selector)
+            try:
+                page.evaluate(
+                    """(playerSel) => {
+                        const s = document.querySelector(`${playerSel} [data-video-scrubber]`);
+                        if (!s) return;
+                        const min = parseFloat(s.min || '0');
+                        const max = parseFloat(s.max || '100');
+                        const cur = parseFloat(s.value || '0');
+                        const target = Math.abs(cur - (min + (max - min) * 0.6)) > 0.1
+                            ? (min + (max - min) * 0.6)
+                            : (min + (max - min) * 0.25);
+                        s.value = String(target);
+                        s.dispatchEvent(new Event('input', { bubbles: true }));
+                        s.dispatchEvent(new Event('change', { bubbles: true }));
+                    }""",
+                    player_selector,
+                )
+                page.wait_for_timeout(120)
+                after_scrub = _sample_video_studio_state(page, player_selector)
+                scrubber_changed = (
+                    after_scrub["digest"] != before_scrub["digest"]
+                    or after_scrub["captionText"] != before_scrub["captionText"]
+                )
+            except Exception:
+                pass
+
+        # 4. Speed control (supports <select>, single cycle <button>, and multi-button groups)
+        speed_els = player_loc.locator("[data-video-speed]")
+        speed_count = speed_els.count()
+        if speed_count > 0:
+            before_speed = _sample_video_studio_state(page, player_selector)
+            try:
+                if speed_count > 1:
+                    target_btn = None
+                    for i in range(speed_count):
+                        cand = speed_els.nth(i)
+                        if not cand.is_visible():
+                            continue
+                        pressed = (cand.get_attribute("aria-pressed") or "").strip().lower()
+                        if pressed != "true":
+                            target_btn = cand
+                            break
+                    if target_btn is None:
+                        target_btn = speed_els.first
+                    if target_btn.is_visible():
+                        target_btn.click(timeout=2000)
+                else:
+                    speed_el = speed_els.first
+                    if speed_el.is_visible():
+                        tag = speed_el.evaluate("el => el.tagName.toLowerCase()")
+                        if tag == "select":
+                            opts = speed_el.evaluate(
+                                "el => Array.from(el.options).map(o => o.value)"
+                            )
+                            other = next((o for o in opts if o != before_speed["speedValue"]), None)
+                            if other is not None:
+                                speed_el.select_option(other)
+                        else:
+                            speed_el.click(timeout=2000)
+                page.wait_for_timeout(80)
+                after_speed = _sample_video_studio_state(page, player_selector)
+                speed_changed = after_speed["speedValue"] != before_speed["speedValue"]
+            except Exception:
+                pass
+
+        # 5. Captions toggle
+        cap_toggle = player_loc.locator("[data-video-captions-toggle]").first
+        if cap_toggle.count() > 0 and cap_toggle.is_visible():
+            before_cap = _sample_video_studio_state(page, player_selector)
+            cap_toggle.click(timeout=2000)
+            page.wait_for_timeout(80)
+            mid_cap = _sample_video_studio_state(page, player_selector)
+            captions_toggled = mid_cap["captionVisible"] != before_cap["captionVisible"]
+            # Restore captions visibility
+            cap_toggle.click(timeout=2000)
+            page.wait_for_timeout(60)
+
+        # 6. Transcript toggle
+        trans_toggle = player_loc.locator("[data-video-transcript-toggle]").first
+        if trans_toggle.count() > 0 and trans_toggle.is_visible():
+            before_tr = _sample_video_studio_state(page, player_selector)
+            before_text_len = len(player_loc.inner_text())
+            trans_toggle.click(timeout=2000)
+            page.wait_for_timeout(80)
+            after_tr = _sample_video_studio_state(page, player_selector)
+            after_text_len = len(player_loc.inner_text())
+            transcript_toggled = (
+                after_tr["transcriptExpanded"] != before_tr["transcriptExpanded"]
+                or after_text_len != before_text_len
+            )
+
+    final_state = _sample_video_studio_state(page, player_selector)
+    return {
+        "found": True,
+        "canvas_width": init["canvasWidth"],
+        "canvas_height": init["canvasHeight"],
+        "aspect_ratio": init["aspectRatio"],
+        "is_16_9": is_16_9,
+        "non_transparent_pixels": init["nonTransparent"],
+        "distinct_colors": init["distinctColors"],
+        "initial_digest": init["digest"],
+        "voice_source": final_state["voiceSource"] or init["voiceSource"],
+        "badge_text": final_state["badgeText"] or init["badgeText"],
+        "initial_caption": init["captionText"],
+        "next_caption": next_caption,
+        "play_toggled": play_toggled,
+        "play_changed_pixels": play_changed_pixels,
+        "scene_next_changed_pixels": scene_next_changed_pixels,
+        "scene_next_changed_captions": scene_next_changed_captions,
+        "scene_prev_worked": scene_prev_worked,
+        "scrubber_present": init["hasScrubber"],
+        "scrubber_changed": scrubber_changed,
+        "speed_control_present": init["hasSpeed"],
+        "speed_changed": speed_changed,
+        "captions_toggled": captions_toggled,
+        "transcript_toggled": transcript_toggled,
+    }
+
+
+def probe_video_playback(
+    page: Any,
+    video_selector: str = "video",
+    *,
+    seek_seconds: float = 0.8,
+    seek_ratio: float | None = None,
+    play_ms: int = 450,
+    timeout_ms: int = 10000,
+    server: StaticSiteServer | None = None,
+) -> dict[str, Any]:
+    """Verify real HTML5 `<video>` decode, frame render, muted play, seek (`206`), and WebVTT cues."""
+    http_statuses: list[int] = []
+    media_responses: list[dict[str, Any]] = []
+    media_206_from_listener = False
+    log_start_idx = len(server.request_log) if server is not None else 0
+
+    def _on_response(resp: Any) -> None:
+        nonlocal media_206_from_listener
+        try:
+            u = (resp.url or "").lower()
+            path_part = urllib.parse.urlsplit(u).path
+            is_av_media = path_part.endswith((".mp4", ".webm", ".mp3", ".ogg"))
+            is_vtt = path_part.endswith(".vtt")
+            if is_av_media or is_vtt:
+                st = int(resp.status)
+                http_statuses.append(st)
+                if st == 206 and is_av_media:
+                    media_206_from_listener = True
+                media_responses.append(
+                    {
+                        "url": resp.url,
+                        "status": st,
+                        "content_range": resp.headers.get("content-range", ""),
+                        "accept_ranges": resp.headers.get("accept-ranges", ""),
+                        "content_type": resp.headers.get("content-type", ""),
+                    }
+                )
+        except Exception:
+            pass
+
+    page.on("response", _on_response)
+    try:
+        if page.locator(video_selector).count() == 0:
+            return {
+                "found": False,
+                "current_src": "",
+                "ready_state": 0,
+                "network_state": 0,
+                "media_error_code": None,
+                "duration": 0.0,
+                "video_width": 0,
+                "video_height": 0,
+                "played": False,
+                "current_time_after_play": 0.0,
+                "seeked": False,
+                "current_time_after_seek": 0.0,
+                "frame_non_blank": False,
+                "frame_distinct_colors": 0,
+                "seeked_frame_non_blank": False,
+                "text_track_count": 0,
+                "text_track_languages": [],
+                "cue_count": 0,
+                "sample_cues": [],
+                "http_statuses": [],
+                "server_206_observed": False,
+            }
+
+        res = page.evaluate(
+            """async ({ sel, seekSec, seekRatio, playMs, timeoutMs }) => {
+                const v = document.querySelector(sel);
+                if (!v) return { found: false };
+                v.muted = true;
+                const sources = Array.from(v.querySelectorAll('source'));
+                const hasAnySource = Boolean(v.currentSrc || v.getAttribute('src') || sources.length > 0);
+                const lastSource = sources.length > 0 ? sources[sources.length - 1] : null;
+
+                if (hasAnySource && v.readyState < 2 && v.networkState !== 3) {
+                    v.preload = 'auto';
+                    if (v.readyState === 0) {
+                        try { v.load(); } catch (_) {}
+                    }
+                }
+
+                const waitReady = () => new Promise((resolve) => {
+                    if (!hasAnySource || v.readyState >= 2 || v.error || (v.readyState === 0 && v.networkState === 3)) {
+                        return resolve();
+                    }
+                    let done = false;
+                    const cleanup = () => {
+                        clearTimeout(timer);
+                        clearInterval(poll);
+                        v.removeEventListener('loadeddata', finish);
+                        v.removeEventListener('canplay', finish);
+                        v.removeEventListener('error', finish);
+                        for (const srcEl of sources) {
+                            srcEl.removeEventListener('error', onSourceError);
+                        }
+                    };
+                    const finish = () => {
+                        if (done) return;
+                        done = true;
+                        cleanup();
+                        resolve();
+                    };
+                    const onSourceError = (ev) => {
+                        if (v.networkState === 3 || (lastSource && ev.target === lastSource)) {
+                            finish();
+                        }
+                    };
+                    v.addEventListener('loadeddata', finish);
+                    v.addEventListener('canplay', finish);
+                    v.addEventListener('error', finish);
+                    for (const srcEl of sources) {
+                        srcEl.addEventListener('error', onSourceError);
+                    }
+                    const poll = setInterval(() => {
+                        if (v.readyState >= 2 || v.error || (v.readyState === 0 && v.networkState === 3)) {
+                            finish();
+                        }
+                    }, 50);
+                    const timer = setTimeout(finish, timeoutMs);
+                });
+                await waitReady();
+
+                const waitRaf = (count = 2) => new Promise((resolve) => {
+                    const step = (rem) => {
+                        if (rem <= 0) return resolve();
+                        requestAnimationFrame(() => step(rem - 1));
+                    };
+                    step(count);
+                });
+
+                const sampleFrame = () => {
+                    try {
+                        if (v.readyState < 2 || v.videoWidth === 0 || v.videoHeight === 0) {
+                            return { nonBlank: false, distinctColors: 0, digest: '' };
+                        }
+                        const off = document.createElement('canvas');
+                        off.width = 96;
+                        off.height = 54;
+                        const ctx = off.getContext('2d', { willReadFrequently: true });
+                        ctx.drawImage(v, 0, 0, 96, 54);
+                        const data = ctx.getImageData(0, 0, 96, 54).data;
+                        const colors = new Set();
+                        let nonTrans = 0;
+                        let hash = 0x811c9dc5;
+                        for (let i = 0; i < data.length; i += 16) {
+                            const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+                            hash ^= (r ^ (g << 8) ^ (b << 16) ^ (a << 24));
+                            hash = Math.imul(hash, 0x01000193) >>> 0;
+                            if (a > 0) {
+                                nonTrans++;
+                                colors.add(`${r >> 2},${g >> 2},${b >> 2}`);
+                            }
+                        }
+                        return {
+                            nonBlank: nonTrans > 0 && colors.size >= 1,
+                            distinctColors: colors.size,
+                            digest: hash.toString(16).padStart(8, '0'),
+                        };
+                    } catch (_) {
+                        return { nonBlank: false, distinctColors: 0, digest: '' };
+                    }
+                };
+
+                if (v.readyState >= 2 && !v.error) {
+                    await waitRaf(2);
+                }
+                const initialFrame = sampleFrame();
+                let playedFrame = { nonBlank: false, distinctColors: 0, digest: '' };
+                let played = false;
+                let currentTimeAfterPlay = Number(v.currentTime || 0);
+                let seeked = false;
+                let currentTimeAfterSeek = currentTimeAfterPlay;
+                let seekedFrame = { nonBlank: false, distinctColors: 0, digest: '' };
+
+                const duration = Number.isFinite(v.duration) ? v.duration : 0;
+                if (v.readyState >= 2 && !v.error && duration > 0) {
+                    try {
+                        await v.play();
+                        await new Promise((r) => setTimeout(r, playMs));
+                        await waitRaf(2);
+                        currentTimeAfterPlay = Number(v.currentTime || 0);
+                        played = (!v.paused || v.ended) && currentTimeAfterPlay > 0;
+                        playedFrame = sampleFrame();
+                        v.pause();
+                    } catch (_) {
+                        played = false;
+                    }
+
+                    const minT = Math.min(0.05, Math.max(0, duration * 0.1));
+                    const maxT = Math.max(minT, duration - 0.05);
+                    let target = seekRatio !== null
+                        ? Math.max(minT, Math.min(maxT, duration * seekRatio))
+                        : Math.max(minT, Math.min(maxT, Math.min(seekSec, Math.max(0.1, duration * 0.5))));
+                    if (Math.abs(target - currentTimeAfterPlay) < 0.25 && maxT > minT) {
+                        const altHigh = Math.min(maxT, currentTimeAfterPlay + 0.35);
+                        const altLow = Math.max(minT, currentTimeAfterPlay - 0.35);
+                        if (Math.abs(altHigh - currentTimeAfterPlay) >= 0.25) {
+                            target = altHigh;
+                        } else if (Math.abs(altLow - currentTimeAfterPlay) >= 0.25) {
+                            target = altLow;
+                        } else {
+                            target = Math.abs(minT - currentTimeAfterPlay) >= Math.abs(maxT - currentTimeAfterPlay)
+                                ? minT
+                                : maxT;
+                        }
+                    }
+
+                    if (target >= 0 && target < duration && Math.abs(target - currentTimeAfterPlay) > 1e-3) {
+                        seeked = await new Promise((resolve) => {
+                            let done = false;
+                            const onSeeked = () => {
+                                if (done) return;
+                                done = true;
+                                clearTimeout(t);
+                                v.removeEventListener('seeked', onSeeked);
+                                resolve(true);
+                            };
+                            v.addEventListener('seeked', onSeeked);
+                            const t = setTimeout(() => {
+                                if (done) return;
+                                done = true;
+                                v.removeEventListener('seeked', onSeeked);
+                                resolve(false);
+                            }, Math.min(timeoutMs, 4000));
+                            try {
+                                v.currentTime = target;
+                            } catch (_) {
+                                clearTimeout(t);
+                                resolve(false);
+                            }
+                        });
+                        if (seeked) {
+                            await waitRaf(1);
+                        }
+                        currentTimeAfterSeek = Number(v.currentTime || 0);
+                        seekedFrame = sampleFrame();
+                    }
+                }
+
+                // Enable WebVTT tracks & collect cues
+                const tracks = Array.from(v.textTracks || []);
+                for (const tr of tracks) {
+                    try { tr.mode = 'showing'; } catch (_) {}
+                }
+                if (tracks.length > 0) {
+                    const deadline = Date.now() + 1500;
+                    while (Date.now() < deadline) {
+                        if (tracks.some((tr) => tr.cues && tr.cues.length > 0)) break;
+                        await new Promise((r) => setTimeout(r, 80));
+                    }
+                }
+                let cueCount = 0;
+                const sampleCues = [];
+                const langs = [];
+                for (const tr of tracks) {
+                    if (tr.language) langs.push(tr.language);
+                    const cues = tr.cues ? Array.from(tr.cues) : [];
+                    cueCount += cues.length;
+                    for (const c of cues.slice(0, 4)) {
+                        if (c.text) sampleCues.push(String(c.text).trim());
+                    }
+                }
+
+                return {
+                    found: true,
+                    current_src: v.currentSrc || v.getAttribute('src') || '',
+                    ready_state: v.readyState,
+                    network_state: v.networkState,
+                    media_error_code: v.error ? v.error.code : null,
+                    duration,
+                    video_width: v.videoWidth || 0,
+                    video_height: v.videoHeight || 0,
+                    played,
+                    current_time_after_play: currentTimeAfterPlay,
+                    seeked,
+                    current_time_after_seek: currentTimeAfterSeek,
+                    frame_non_blank: Boolean(initialFrame.nonBlank || playedFrame.nonBlank || seekedFrame.nonBlank),
+                    frame_distinct_colors: Math.max(
+                        initialFrame.distinctColors,
+                        playedFrame.distinctColors,
+                        seekedFrame.distinctColors
+                    ),
+                    seeked_frame_non_blank: Boolean(seekedFrame.nonBlank),
+                    text_track_count: tracks.length,
+                    text_track_languages: langs,
+                    cue_count: cueCount,
+                    sample_cues: sampleCues,
+                };
+            }""",
+            {
+                "sel": video_selector,
+                "seekSec": seek_seconds,
+                "seekRatio": seek_ratio,
+                "playMs": play_ms,
+                "timeoutMs": timeout_ms,
+            },
+        )
+    finally:
+        try:
+            page.remove_listener("response", _on_response)
+        except Exception:
+            pass
+
+    server_206 = False
+    if server is not None:
+        cur_src_path = urllib.parse.urlsplit(res.get("current_src") or "").path.lower()
+        entries = server.request_log
+        for idx, entry in enumerate(entries):
+            epath = urllib.parse.urlsplit(entry.get("path", "")).path.lower()
+            is_av_media = epath.endswith((".mp4", ".webm", ".mp3", ".ogg"))
+            is_vtt = epath.endswith(".vtt")
+            if not (is_av_media or is_vtt):
+                continue
+            if idx < log_start_idx:
+                if not cur_src_path or epath != cur_src_path:
+                    continue
+            else:
+                if cur_src_path:
+                    if epath != cur_src_path and not is_vtt:
+                        continue
+                else:
+                    if not is_vtt:
+                        continue
+            st = int(entry.get("status", 0))
+            if st not in http_statuses:
+                http_statuses.append(st)
+            if st == 206 and is_av_media:
+                server_206 = True
+    res["http_statuses"] = http_statuses
+    res["media_responses"] = media_responses
+    res["server_206_observed"] = server_206 or media_206_from_listener
+    return res
+
+
+# =============================================================================
 # 7. NORMATIVE DETERMINISTIC VERIFYCODE REFERENCE (FNV-1a 32-BIT UTF-8)
 # =============================================================================
 
@@ -2988,6 +4940,29 @@ CANVAS_ALLOWED_IFRAME_SANDBOX_TOKENS: frozenset[str] = frozenset(
         "allow-top-navigation-by-user-activation",
     }
 )
+_CANVAS_GLOBAL_MEDIA_ATTRS: frozenset[str] = frozenset(
+    {"id", "class", "style", "title", "lang", "dir", "role"}
+)
+CANVAS_ALLOWED_VIDEO_ATTRS: frozenset[str] = _CANVAS_GLOBAL_MEDIA_ATTRS | frozenset(
+    {
+        "controls",
+        "playsinline",
+        "preload",
+        "width",
+        "height",
+        "poster",
+        "src",
+        "loop",
+        "muted",
+        "crossorigin",
+    }
+)
+CANVAS_ALLOWED_SOURCE_ATTRS: frozenset[str] = _CANVAS_GLOBAL_MEDIA_ATTRS | frozenset(
+    {"src", "type", "media", "srcset", "sizes"}
+)
+CANVAS_ALLOWED_TRACK_ATTRS: frozenset[str] = _CANVAS_GLOBAL_MEDIA_ATTRS | frozenset(
+    {"kind", "src", "srclang", "label", "default"}
+)
 CANVAS_DISALLOWED_CSS_PROPS: frozenset[str] = frozenset(
     {
         "box-shadow",
@@ -3046,6 +5021,9 @@ class CanvasHtmlCheckResult:
     tokenized_urls: list[str] = field(default_factory=list)
     head_title: str | None = None
     head_meta: dict[str, str] = field(default_factory=dict)
+    video_tags: list[dict[str, str]] = field(default_factory=list)
+    media_srcs: list[str] = field(default_factory=list)
+    track_srcs: list[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -3075,7 +5053,14 @@ class ImsccReport:
     wiki_pages: dict[str, dict[str, Any]] = field(default_factory=dict)
     web_resources: dict[str, str] = field(default_factory=dict)
     bundled_games: list[str] = field(default_factory=list)
+    bundled_lessons: list[str] = field(default_factory=list)
+    bundled_media: list[str] = field(default_factory=list)
     iframe_srcs: list[tuple[str, str]] = field(default_factory=list)
+    wiki_iframe_srcs: list[tuple[str, str]] = field(default_factory=list)
+    all_iframe_srcs: list[tuple[str, str]] = field(default_factory=list)
+    video_tags: list[tuple[str, dict[str, str]]] = field(default_factory=list)
+    media_srcs: list[tuple[str, str]] = field(default_factory=list)
+    track_srcs: list[tuple[str, str]] = field(default_factory=list)
     filebase_links: list[tuple[str, str, str]] = field(default_factory=list)
     wiki_links: list[tuple[str, str, str]] = field(default_factory=list)
     manifest_resource_ids: set[str] = field(default_factory=set)
@@ -3145,6 +5130,7 @@ class _CanvasAllowlistHTMLParser(HTMLParser):
                 )
 
         flagged_iframe_src_indices: set[int] = set()
+        flagged_url_indices: set[int] = set()
         for idx, (attr_name, attr_val) in enumerate(attrs):
             aname = attr_name.lower()
             aval = attr_val if attr_val is not None else ""
@@ -3173,6 +5159,7 @@ class _CanvasAllowlistHTMLParser(HTMLParser):
                         "disallowed_url_scheme",
                         f"Disallowed URL scheme in <{t} {aname}={raw_val!r}>",
                     )
+                    flagged_url_indices.add(idx)
                     if t == "iframe" and aname == "src":
                         flagged_iframe_src_indices.add(idx)
                 elif cleaned.startswith("data:"):
@@ -3180,6 +5167,7 @@ class _CanvasAllowlistHTMLParser(HTMLParser):
                         "disallowed_data_uri",
                         f"Disallowed data: URI on <{t} {aname}>",
                     )
+                    flagged_url_indices.add(idx)
                     if t == "iframe" and aname == "src":
                         flagged_iframe_src_indices.add(idx)
                 elif (
@@ -3192,14 +5180,17 @@ class _CanvasAllowlistHTMLParser(HTMLParser):
                 for cand in aval.split(","):
                     url_part = re.sub(
                         r"\s+\d+(?:\.\d+)?[wx]\s*$", "", cand.strip(), flags=re.IGNORECASE
-                    )
-                    cleaned_part = re.sub(r"[\x00-\x20]+", "", url_part).lower()
-                    if cleaned_part.startswith(("javascript:", "vbscript:")):
+                    ).strip()
+                    if not url_part:
+                        continue
+                    cleaned_part = re.sub(r"[\x00-\x20]+", "", url_part)
+                    cleaned_low = cleaned_part.lower()
+                    if cleaned_low.startswith(("javascript:", "vbscript:")):
                         self._err(
                             "disallowed_url_scheme",
                             f"Disallowed URL scheme in <{t} srcset={url_part!r}>",
                         )
-                    elif cleaned_part.startswith("data:"):
+                    elif cleaned_low.startswith("data:"):
                         self._err(
                             "disallowed_data_uri",
                             f"Disallowed data: URI in <{t} srcset>",
@@ -3210,12 +5201,21 @@ class _CanvasAllowlistHTMLParser(HTMLParser):
                         or CANVAS_OBJ_REF_RE.match(url_part)
                     ):
                         self.result.tokenized_urls.append(url_part)
+                    elif t not in {"video", "source", "track"}:
+                        m = _URL_SCHEME_RE.match(cleaned_part)
+                        if m and m.group(1).lower() not in {"http", "https"}:
+                            self._err(
+                                "disallowed_url_scheme",
+                                f"Disallowed URL scheme in <{t} srcset={url_part!r}>",
+                            )
 
             if aname == "style" and aval:
                 self._check_inline_style(t, aval)
 
         if t == "iframe":
             self._check_iframe(attrs, flagged_src_indices=flagged_iframe_src_indices)
+        elif t in {"video", "source", "track"}:
+            self._check_media_tag(t, attrs, flagged_url_indices=flagged_url_indices)
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
@@ -3321,6 +5321,82 @@ class _CanvasAllowlistHTMLParser(HTMLParser):
                                 f"Disallowed <iframe> sandbox token {tok!r}",
                             )
 
+    def _check_media_tag(
+        self,
+        tag: str,
+        attrs: list[tuple[str, str | None]],
+        *,
+        flagged_url_indices: set[int],
+    ) -> None:
+        allowed_map = {
+            "video": CANVAS_ALLOWED_VIDEO_ATTRS,
+            "source": CANVAS_ALLOWED_SOURCE_ATTRS,
+            "track": CANVAS_ALLOWED_TRACK_ATTRS,
+        }
+        allowed = allowed_map[tag]
+        for idx, (k, v) in enumerate(attrs):
+            aname = k.lower()
+            aval = (v or "").strip()
+            if aname.startswith("on") or aname in CANVAS_DISALLOWED_DATA_ATTRS:
+                continue
+            if aname not in allowed and not aname.startswith("aria-"):
+                self._err(
+                    "disallowed_html_attr",
+                    f"Disallowed Canvas media attribute {aname!r} on <{tag}>",
+                )
+            if aname in {"src", "poster"} and aval and idx not in flagged_url_indices:
+                if not (
+                    FILEBASE_TOKEN_RE.match(aval)
+                    or WIKI_REF_PREFIX_RE.match(aval)
+                    or CANVAS_OBJ_REF_RE.match(aval)
+                ):
+                    cleaned_val = re.sub(r"[\x00-\x20]+", "", aval)
+                    m = _URL_SCHEME_RE.match(cleaned_val)
+                    if m and m.group(1).lower() not in {"http", "https"}:
+                        self._err(
+                            "invalid_media_src",
+                            f"Disallowed <{tag} {aname}> URL scheme: {aval!r}",
+                        )
+            elif aname == "srcset" and aval:
+                for cand in aval.split(","):
+                    url_part = re.sub(
+                        r"\s+\d+(?:\.\d+)?[wx]\s*$", "", cand.strip(), flags=re.IGNORECASE
+                    ).strip()
+                    if not url_part:
+                        continue
+                    cleaned_val = re.sub(r"[\x00-\x20]+", "", url_part)
+                    cleaned_low = cleaned_val.lower()
+                    if cleaned_low.startswith(("javascript:", "vbscript:", "data:")):
+                        continue
+                    if not (
+                        FILEBASE_TOKEN_RE.match(url_part)
+                        or WIKI_REF_PREFIX_RE.match(url_part)
+                        or CANVAS_OBJ_REF_RE.match(url_part)
+                    ):
+                        m = _URL_SCHEME_RE.match(cleaned_val)
+                        if m and m.group(1).lower() not in {"http", "https"}:
+                            self._err(
+                                "invalid_media_src",
+                                f"Disallowed <{tag} srcset> URL scheme: {url_part!r}",
+                            )
+
+        first_map = _first_attr_map(attrs)
+        if tag == "video":
+            self.result.video_tags.append(
+                {k: (v if v is not None else "") for k, v in first_map.items()}
+            )
+            vsrc = (first_map.get("src") or "").strip()
+            if vsrc:
+                self.result.media_srcs.append(vsrc)
+        elif tag == "source":
+            ssrc = (first_map.get("src") or "").strip()
+            if ssrc:
+                self.result.media_srcs.append(ssrc)
+        elif tag == "track":
+            tsrc = (first_map.get("src") or "").strip()
+            if tsrc:
+                self.result.track_srcs.append(tsrc)
+
 
 def check_canvas_html_allowlist(
     html_text: str,
@@ -3332,9 +5408,11 @@ def check_canvas_html_allowlist(
     """Validate HTML against Instructure Canvas `CanvasSanitize` allowlist rules.
 
     Allows `<title>` and `<meta>` inside `<head>` when `is_wiki_page=True` or
-    `allow_document_head=True`, while banning `<script>`, `<style>`, `<link>`,
+    `allow_document_head=True`, permits Canvas-allowlisted `<video>`, `<source>`,
+    and `<track>` elements/attributes, while banning `<script>`, `<style>`, `<link>`,
     body `<meta>`/`<title>`, event handlers, dangerous URL schemes, disallowed
-    inline CSS properties/positions, and unsafe `<iframe>` sandbox tokens.
+    inline CSS properties/positions, disallowed media attrs, and unsafe `<iframe>`
+    sandbox tokens.
     """
     if allow_document_head is not None:
         head_ok = bool(allow_document_head)
@@ -3346,6 +5424,80 @@ def check_canvas_html_allowlist(
     parser.feed(html_text or "")
     parser.close()
     return parser.result
+
+
+class _StrictR4CanvasHTMLParser(HTMLParser):
+    """Round 4 STRICT_122_CANVAS_CSS & Canvas-safe markup audit parser."""
+
+    def __init__(self, source_name: str, issues: list[ImsccIssue]) -> None:
+        super().__init__(convert_charrefs=True)
+        self.source_name = source_name
+        self.issues = issues
+
+    def _err(self, code: str, message: str) -> None:
+        self.issues.append(
+            ImsccIssue(code=code, severity="error", location=self.source_name, message=message)
+        )
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        for k, v in attrs:
+            aname = k.lower()
+            aval = v or ""
+            if aname == "style" and aval:
+                cleaned = _unescape_css(_CSS_COMMENT_STRIP_RE.sub("", aval))
+                for decl in cleaned.split(";"):
+                    if ":" not in decl:
+                        continue
+                    prop = decl.split(":", 1)[0].strip().lower()
+                    base_prop = _CSS_VENDOR_PREFIX_RE.sub("", prop)
+                    if base_prop == "font-weight":
+                        self._err(
+                            "disallowed_strict_css_property",
+                            f"Round 4 STRICT_122_CANVAS_CSS forbids inline 'font-weight' on <{t}> (use <strong>)",
+                        )
+            if t == "a" and aname == "rel":
+                self._err(
+                    "disallowed_strict_html_attr",
+                    "Round 4 STRICT Canvas HTML forbids 'rel' attribute on <a>",
+                )
+            if t == "iframe" and aname == "sandbox":
+                self._err(
+                    "disallowed_strict_iframe_sandbox",
+                    "Round 4 STRICT Canvas HTML forbids 'sandbox' attribute on <iframe>",
+                )
+        if t == "th":
+            first_map = _first_attr_map(attrs)
+            scope = (first_map.get("scope") or "").strip().lower()
+            if scope not in {"col", "row"}:
+                self._err(
+                    "missing_th_scope",
+                    f"<th> must declare scope='col' or scope='row', got {scope!r}",
+                )
+
+
+def check_strict_r4_canvas_html(
+    html_text: str,
+    source_name: str = "<canvas html>",
+    *,
+    is_wiki_page: bool | None = None,
+    allow_document_head: bool | None = None,
+) -> CanvasHtmlCheckResult:
+    """Validate HTML against Canvas allowlist PLUS Round 4 `STRICT_122_CANVAS_CSS` rules.
+
+    Enforces zero `font-weight` inline CSS, zero `rel` on `<a>`, zero `sandbox` on
+    `<iframe>`, and explicit `scope="col"|"row"` on every `<th>`.
+    """
+    res = check_canvas_html_allowlist(
+        html_text,
+        source_name,
+        is_wiki_page=is_wiki_page,
+        allow_document_head=allow_document_head,
+    )
+    strict_parser = _StrictR4CanvasHTMLParser(source_name, res.issues)
+    strict_parser.feed(html_text or "")
+    strict_parser.close()
+    return res
 
 
 def _xml_local(tag: str) -> str:
@@ -3374,8 +5526,10 @@ def inspect_imscc(
     zip_path: Path | str,
     *,
     expected_games: set[str] | None = None,
+    expected_lessons: set[str] | None = None,
+    expected_media: set[str] | None = None,
 ) -> ImsccReport:
-    """Full 7-phase independent Canvas `.imscc` integrity, XSD/ID, ref & allowlist inspector."""
+    """Full 7-phase independent Canvas `.imscc` integrity, XSD/ID, ref, media & allowlist inspector."""
     path = Path(zip_path)
     errors: list[ImsccIssue] = []
     warnings: list[ImsccIssue] = []
@@ -3914,12 +6068,24 @@ def inspect_imscc(
                                             "course_settings/module_meta.xml",
                                             f"Assignment item {iid!r} ref {ref_val!r} is not an assignment resource",
                                         )
-                                    elif ctype == "Attachment" and ref_val not in web_resources:
-                                        add_err(
-                                            "broken_module_item_ref",
-                                            "course_settings/module_meta.xml",
-                                            f"Attachment item {iid!r} ref {ref_val!r} is not a web_resources entry",
-                                        )
+                                    elif ctype == "Attachment":
+                                        if ref_val not in web_resources:
+                                            add_err(
+                                                "broken_module_item_ref",
+                                                "course_settings/module_meta.xml",
+                                                f"Attachment item {iid!r} ref {ref_val!r} is not a web_resources entry",
+                                            )
+                                        else:
+                                            wr_target = web_resources[ref_val]
+                                            if (
+                                                wr_target.startswith("web_resources/lessons/")
+                                                and wr_target.endswith(".html")
+                                            ):
+                                                add_err(
+                                                    "lesson_as_attachment",
+                                                    "course_settings/module_meta.xml",
+                                                    f"Lesson HTML {wr_target!r} must NOT be a module Attachment item ({iid!r}); link via $IMS-CC-FILEBASE$ in a WikiPage",
+                                                )
                             elif ctype == "ExternalUrl":
                                 if ref_val:
                                     if not XS_ID_RE.match(ref_val):
@@ -4029,6 +6195,11 @@ def inspect_imscc(
         # Phase 5 & Phase 6: Wiki & Assignment HTML allowlist + link extraction
         wiki_pages: dict[str, dict[str, Any]] = {}
         iframe_srcs: list[tuple[str, str]] = []
+        wiki_iframe_srcs: list[tuple[str, str]] = []
+        all_iframe_srcs: list[tuple[str, str]] = []
+        video_tags: list[tuple[str, dict[str, str]]] = []
+        media_srcs: list[tuple[str, str]] = []
+        track_srcs: list[tuple[str, str]] = []
         extracted_tokens: list[tuple[str, str]] = []
 
         wiki_files = sorted(
@@ -4050,7 +6221,16 @@ def inspect_imscc(
             chk = check_canvas_html_allowlist(html_str, wpath, is_wiki_page=True)
             errors.extend(chk.issues)
             for isrc in chk.iframe_srcs:
-                iframe_srcs.append((wpath, isrc))
+                # Keep `iframe_srcs` assignment-only for frozen baseline T3 parity;
+                # expose wiki iframes in `wiki_iframe_srcs` and union in `all_iframe_srcs`.
+                wiki_iframe_srcs.append((wpath, isrc))
+                all_iframe_srcs.append((wpath, isrc))
+            for vt in chk.video_tags:
+                video_tags.append((wpath, vt))
+            for msrc in chk.media_srcs:
+                media_srcs.append((wpath, msrc))
+            for tsrc in chk.track_srcs:
+                track_srcs.append((wpath, tsrc))
             for tok in chk.tokenized_urls:
                 extracted_tokens.append((wpath, tok))
 
@@ -4098,6 +6278,13 @@ def inspect_imscc(
             errors.extend(chk.issues)
             for isrc in chk.iframe_srcs:
                 iframe_srcs.append((hpath, isrc))
+                all_iframe_srcs.append((hpath, isrc))
+            for vt in chk.video_tags:
+                video_tags.append((hpath, vt))
+            for msrc in chk.media_srcs:
+                media_srcs.append((hpath, msrc))
+            for tsrc in chk.track_srcs:
+                track_srcs.append((hpath, tsrc))
             for tok in chk.tokenized_urls:
                 extracted_tokens.append((hpath, tok))
 
@@ -4157,7 +6344,7 @@ def inspect_imscc(
                 elif kind == "attachments" and obj_id not in web_resources:
                     add_err("broken_object_reference", src_path, f"Missing attachment {obj_id!r} in {raw_url!r}")
 
-        # Phase 7: web_resources registration, zero-CDN offline games scan, optional inventory
+        # Phase 7: web_resources registration, zero-CDN offline games & lessons scan, media & inventory
         web_res_files = sorted(p for p in entries if p.startswith("web_resources/"))
         for wr_path in web_res_files:
             if wr_path not in registered_web_paths:
@@ -4180,6 +6367,49 @@ def inspect_imscc(
             for finding in ext_refs:
                 add_err("external_asset_in_game", game_path, finding)
 
+        bundled_lessons = sorted(
+            p for p in web_res_files if p.startswith("web_resources/lessons/") and p.endswith(".html")
+        )
+        for lesson_path in bundled_lessons:
+            lesson_html = read_utf8(lesson_path)
+            if lesson_html is None:
+                continue
+            ext_refs = find_external_asset_refs_in_html(
+                lesson_html, lesson_path, allow_relative_local=False
+            )
+            for finding in ext_refs:
+                add_err("external_asset_in_lesson", lesson_path, finding)
+
+        bundled_media = sorted(
+            p for p in web_res_files if p.startswith("web_resources/media/")
+        )
+        for media_path in bundled_media:
+            try:
+                raw_media = zf.read(media_path)
+            except (zipfile.BadZipFile, zlib.error, RuntimeError, EOFError) as exc:
+                add_err(
+                    "corrupt_zip_crc",
+                    media_path,
+                    f"Failed to decompress/read media entry {media_path!r}: {exc}",
+                )
+                continue
+            if len(raw_media) == 0:
+                add_err("empty_media_file", media_path, f"Media file is 0 bytes: {media_path!r}")
+                continue
+            if media_path.lower().endswith(".vtt"):
+                try:
+                    vtt_text = raw_media.decode("utf-8")
+                except UnicodeDecodeError as exc:
+                    add_err("invalid_utf8", media_path, f"Invalid UTF-8 in VTT: {exc}")
+                    continue
+                stripped = vtt_text.lstrip("\ufeff")
+                if not re.match(r"^WEBVTT(?:[ \t\r\n]|$)", stripped):
+                    add_err(
+                        "invalid_vtt_file",
+                        media_path,
+                        f"WebVTT file missing valid WEBVTT header: {media_path!r}",
+                    )
+
         if expected_games is not None:
             actual_set = set(bundled_games)
             for missing_game in sorted(expected_games - actual_set):
@@ -4193,6 +6423,36 @@ def inspect_imscc(
                     "unexpected_bundled_game",
                     extra_game,
                     f"Unexpected extra bundled game in archive: {extra_game!r}",
+                )
+
+        if expected_lessons is not None:
+            actual_lessons = set(bundled_lessons)
+            for missing_lesson in sorted(expected_lessons - actual_lessons):
+                add_err(
+                    "missing_expected_lesson",
+                    missing_lesson,
+                    f"Expected bundled lesson missing from archive: {missing_lesson!r}",
+                )
+            for extra_lesson in sorted(actual_lessons - expected_lessons):
+                add_err(
+                    "unexpected_bundled_lesson",
+                    extra_lesson,
+                    f"Unexpected extra bundled lesson in archive: {extra_lesson!r}",
+                )
+
+        if expected_media is not None:
+            actual_media = set(bundled_media)
+            for missing_media in sorted(expected_media - actual_media):
+                add_err(
+                    "missing_expected_media",
+                    missing_media,
+                    f"Expected bundled media missing from archive: {missing_media!r}",
+                )
+            for extra_media in sorted(actual_media - expected_media):
+                add_err(
+                    "unexpected_bundled_media",
+                    extra_media,
+                    f"Unexpected extra bundled media in archive: {extra_media!r}",
                 )
 
     return make_report(
@@ -4209,7 +6469,14 @@ def inspect_imscc(
         wiki_pages=wiki_pages,
         web_resources=web_resources,
         bundled_games=bundled_games,
+        bundled_lessons=bundled_lessons,
+        bundled_media=bundled_media,
         iframe_srcs=iframe_srcs,
+        wiki_iframe_srcs=wiki_iframe_srcs,
+        all_iframe_srcs=all_iframe_srcs,
+        video_tags=video_tags,
+        media_srcs=media_srcs,
+        track_srcs=track_srcs,
         filebase_links=filebase_links,
         wiki_links=wiki_links,
         manifest_resource_ids=manifest_resource_ids,
@@ -4223,6 +6490,27 @@ def expected_imscc_games(level: int | None = None) -> set[str]:
     if isinstance(level, bool) or not isinstance(level, int) or level not in LEVELS:
         raise ValueError(f"Invalid MBO level: {level!r}")
     return {f"web_resources/{GAME_PATHS[(level, w)]}" for w in WEEKS}
+
+
+def expected_imscc_lessons(level: int | None = None) -> set[str]:
+    """Return expected `web_resources/lessons/*.html` set (20 for master, 5 for level 1..4)."""
+    if level is None:
+        return {f"web_resources/{path}" for path in LESSON_PATHS.values()}
+    if isinstance(level, bool) or not isinstance(level, int) or level not in LEVELS:
+        raise ValueError(f"Invalid MBO level: {level!r}")
+    return {f"web_resources/{LESSON_PATHS[(level, w)]}" for w in WEEKS}
+
+
+def expected_imscc_media(weeks: Sequence[int] | None = None) -> set[str]:
+    """Return expected `web_resources/media/w<W>-uitleg.{mp4,webm,vtt}` set (15 for all 5 weeks)."""
+    target_weeks = WEEKS if weeks is None else tuple(weeks)
+    out: set[str] = set()
+    for w in target_weeks:
+        if isinstance(w, bool) or not isinstance(w, int) or w not in WEEKS:
+            raise ValueError(f"Invalid week: {w!r}")
+        for rel in MEDIA_VIDEO_PATHS[w].values():
+            out.add(f"web_resources/{rel}")
+    return out
 
 
 def run_validate_imscc_cli(
@@ -4357,7 +6645,7 @@ def create_synthetic_imscc(
   </resources>
 </manifest>
 """,
-        "course_settings/canvas_export.txt": "ROCvA Westpoort Cyber Awareness Canvas Cartridge Export\n",
+        "course_settings/canvas_export.txt": "ROC van Amsterdam Cyber Awareness Canvas Cartridge Export\n",
         "course_settings/course_settings.xml": f"""<?xml version="1.0" encoding="UTF-8"?>
 <course identifier="{course_id}" xmlns="{CANVAS_CC_NS}">
   <title>Cyber Awareness MBO — Testcursus</title>
@@ -4436,7 +6724,7 @@ def create_synthetic_imscc(
   <course_id>{course_id}</course_id>
   <course_name>Cyber Awareness MBO — Testcursus</course_name>
   <root_account_id>1</root_account_id>
-  <root_account_uuid>rocva-westpoort-test</root_account_uuid>
+  <root_account_uuid>rocva-mbo-test</root_account_uuid>
 </context_info>
 """,
         "wiki_content/welkom-en-start.html": f"""<html>
@@ -4626,16 +6914,387 @@ def create_synthetic_imscc(
     return out
 
 
+SYNTHETIC_R4_IMSCC_MUTATIONS: tuple[str, ...] = (
+    "external_cdn_in_lesson",
+    "lesson_as_attachment",
+    "broken_media_filebase_link",
+    "disallowed_video_attr",
+    "invalid_vtt_header",
+    "westpoort_in_wiki",
+)
+
+
+def create_synthetic_r4_imscc(
+    out_path: Path | str,
+    *,
+    mutation: str | None = None,
+    base_url: str = "https://meuwsene-rocva.github.io/Cyber-awareness",
+) -> Path:
+    """Create a minimal spec-compliant (or surgically mutated) Round 4 `.imscc` archive."""
+    if mutation is not None and mutation not in SYNTHETIC_R4_IMSCC_MUTATIONS:
+        raise ValueError(
+            f"Unknown Round 4 mutation {mutation!r}; expected one of {SYNTHETIC_R4_IMSCC_MUTATIONS}"
+        )
+
+    manifest_id = "i00000000000000000000000000001001"
+    course_id = "i00000000000000000000000000001002"
+    cs_res_id = "i00000000000000000000000000001003"
+    mod1_id = "i00000000000000000000000000001010"
+    item_w1_id = "i00000000000000000000000000001011"
+    item_w2_id = "i00000000000000000000000000001012"
+    item_w3_id = "i00000000000000000000000000001013"
+    item_asg_id = "i00000000000000000000000000001014"
+    item_att_id = "i00000000000000000000000000001015"
+    wiki1_id = "i00000000000000000000000000001021"
+    wiki2_id = "i00000000000000000000000000001022"
+    wiki3_id = "i00000000000000000000000000001023"
+    asg1_id = "g00000000000000000000000000001031"
+    group1_id = "i00000000000000000000000000001041"
+    game1_id = "i00000000000000000000000000001051"
+    lesson1_id = "i00000000000000000000000000001061"
+    mp4_id = "i00000000000000000000000000001071"
+    webm_id = "i00000000000000000000000000001072"
+    vtt_id = "i00000000000000000000000000001073"
+
+    asg_html_path = f"{asg1_id}/week-1-phishing-n1.html"
+    asg_settings_path = f"{asg1_id}/assignment_settings.xml"
+
+    # Minimal valid ISO BMFF faststart header bytes (ftyp + moov + mdat) & EBML WebM header bytes
+    mp4_stub = (
+        struct.pack(">I4s4sI4s", 20, b"ftyp", b"isom", 0, b"isom")
+        + struct.pack(">I4s", 16, b"moov") + (b"\x00" * 8)
+        + struct.pack(">I4s", 16, b"mdat") + (b"\x00" * 8)
+    )
+    webm_stub = b"\x1a\x45\xdf\xa3\x9f\x42\x86\x81\x01\x42\x82\x84webm\x00\x00"
+
+    files_text: dict[str, str] = {
+        "imsmanifest.xml": f"""<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="{manifest_id}"
+          xmlns="http://www.imsglobal.org/xsd/imsccv1p1/imscp_v1p1"
+          xmlns:lom="http://ltsc.ieee.org/xsd/imsccv1p1/LOM/resource"
+          xmlns:lomimscc="http://ltsc.ieee.org/xsd/imsccv1p1/LOM/manifest"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <metadata>
+    <schema>IMS Common Cartridge</schema>
+    <schemaversion>1.1.0</schemaversion>
+    <lomimscc:lom>
+      <lomimscc:general>
+        <lomimscc:title>
+          <lomimscc:string language="nl">Cyber Awareness MBO — Complete Les Test</lomimscc:string>
+        </lomimscc:title>
+      </lomimscc:general>
+    </lomimscc:lom>
+  </metadata>
+  <organizations>
+    <organization identifier="org_r4" structure="rooted-hierarchy">
+      <item identifier="LearningModules">
+        <item identifier="{mod1_id}">
+          <title>Week 1 — Phishing, Smishing &amp; Quishing</title>
+          <item identifier="{item_w1_id}" identifierref="{wiki1_id}">
+            <title>Welkom en start</title>
+          </item>
+          <item identifier="{item_w2_id}" identifierref="{wiki2_id}">
+            <title>Week 1 Lesopbouw &amp; Casus (MBO 1)</title>
+          </item>
+          <item identifier="{item_w3_id}" identifierref="{wiki3_id}">
+            <title>Week 1 3D-Model &amp; Video-uitleg (MBO 1)</title>
+          </item>
+          <item identifier="{item_asg_id}" identifierref="{asg1_id}">
+            <title>Praktijkgame &amp; Reflectie Week 1 (MBO 1)</title>
+          </item>
+        </item>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="{cs_res_id}" type="associatedcontent/imscc_xmlv1p1/learning-application-resource" href="course_settings/canvas_export.txt">
+      <file href="course_settings/canvas_export.txt"/>
+      <file href="course_settings/course_settings.xml"/>
+      <file href="course_settings/module_meta.xml"/>
+      <file href="course_settings/assignment_groups.xml"/>
+      <file href="course_settings/files_meta.xml"/>
+      <file href="course_settings/context.xml"/>
+    </resource>
+    <resource identifier="{wiki1_id}" type="webcontent" href="wiki_content/welkom-en-start.html">
+      <file href="wiki_content/welkom-en-start.html"/>
+    </resource>
+    <resource identifier="{wiki2_id}" type="webcontent" href="wiki_content/n1-week-1-uitleg.html">
+      <file href="wiki_content/n1-week-1-uitleg.html"/>
+    </resource>
+    <resource identifier="{wiki3_id}" type="webcontent" href="wiki_content/n1-week-1-3d-video.html">
+      <file href="wiki_content/n1-week-1-3d-video.html"/>
+    </resource>
+    <resource identifier="{asg1_id}" type="associatedcontent/imscc_xmlv1p1/learning-application-resource" href="{asg_html_path}">
+      <file href="{asg_html_path}"/>
+      <file href="{asg_settings_path}"/>
+    </resource>
+    <resource identifier="{game1_id}" type="webcontent" href="web_resources/games/n1-w1-phishing.html">
+      <file href="web_resources/games/n1-w1-phishing.html"/>
+    </resource>
+    <resource identifier="{lesson1_id}" type="webcontent" href="web_resources/lessons/n1-w1-les.html">
+      <file href="web_resources/lessons/n1-w1-les.html"/>
+    </resource>
+    <resource identifier="{mp4_id}" type="webcontent" href="web_resources/media/w1-uitleg.mp4">
+      <file href="web_resources/media/w1-uitleg.mp4"/>
+    </resource>
+    <resource identifier="{webm_id}" type="webcontent" href="web_resources/media/w1-uitleg.webm">
+      <file href="web_resources/media/w1-uitleg.webm"/>
+    </resource>
+    <resource identifier="{vtt_id}" type="webcontent" href="web_resources/media/w1-uitleg.vtt">
+      <file href="web_resources/media/w1-uitleg.vtt"/>
+    </resource>
+  </resources>
+</manifest>
+""",
+        "course_settings/canvas_export.txt": "ROC van Amsterdam Cyber Awareness Complete Les Canvas Cartridge Export\n",
+        "course_settings/course_settings.xml": f"""<?xml version="1.0" encoding="UTF-8"?>
+<course identifier="{course_id}" xmlns="{CANVAS_CC_NS}">
+  <title>Cyber Awareness MBO — Complete Les Test</title>
+  <course_code>ROCVA-CYBER-R4</course_code>
+  <default_view>wiki</default_view>
+  <locale>nl</locale>
+  <time_zone>Europe/Amsterdam</time_zone>
+  <license>cc_by_nc_sa</license>
+  <allow_student_wiki_edits>false</allow_student_wiki_edits>
+  <is_public>false</is_public>
+</course>
+""",
+        "course_settings/module_meta.xml": f"""<?xml version="1.0" encoding="UTF-8"?>
+<modules xmlns="{CANVAS_CC_NS}">
+  <module identifier="{mod1_id}">
+    <title>Week 1 — Phishing, Smishing &amp; Quishing</title>
+    <workflow_state>active</workflow_state>
+    <position>1</position>
+    <items>
+      <item identifier="{item_w1_id}">
+        <content_type>WikiPage</content_type>
+        <workflow_state>active</workflow_state>
+        <title>Welkom en start</title>
+        <identifierref>{wiki1_id}</identifierref>
+        <position>1</position>
+      </item>
+      <item identifier="{item_w2_id}">
+        <content_type>WikiPage</content_type>
+        <workflow_state>active</workflow_state>
+        <title>Week 1 Lesopbouw &amp; Casus (MBO 1)</title>
+        <identifierref>{wiki2_id}</identifierref>
+        <position>2</position>
+      </item>
+      <item identifier="{item_w3_id}">
+        <content_type>WikiPage</content_type>
+        <workflow_state>active</workflow_state>
+        <title>Week 1 3D-Model &amp; Video-uitleg (MBO 1)</title>
+        <identifierref>{wiki3_id}</identifierref>
+        <position>3</position>
+      </item>
+      <item identifier="{item_asg_id}">
+        <content_type>Assignment</content_type>
+        <workflow_state>active</workflow_state>
+        <title>Praktijkgame &amp; Reflectie Week 1 (MBO 1)</title>
+        <identifierref>{asg1_id}</identifierref>
+        <position>4</position>
+      </item>
+    </items>
+  </module>
+</modules>
+""",
+        "course_settings/assignment_groups.xml": f"""<?xml version="1.0" encoding="UTF-8"?>
+<assignmentGroups xmlns="{CANVAS_CC_NS}">
+  <assignmentGroup identifier="{group1_id}">
+    <title>Praktijkgames</title>
+    <position>1</position>
+    <group_weight>100.0</group_weight>
+  </assignmentGroup>
+</assignmentGroups>
+""",
+        "course_settings/files_meta.xml": f"""<?xml version="1.0" encoding="UTF-8"?>
+<fileMeta xmlns="{CANVAS_CC_NS}">
+  <folders>
+    <folder path="games"/>
+    <folder path="lessons"/>
+    <folder path="media"/>
+  </folders>
+  <files>
+    <file identifier="{game1_id}"><display_name>n1-w1-phishing.html</display_name><hidden>false</hidden><locked>false</locked></file>
+    <file identifier="{lesson1_id}"><display_name>n1-w1-les.html</display_name><hidden>false</hidden><locked>false</locked></file>
+    <file identifier="{mp4_id}"><display_name>w1-uitleg.mp4</display_name><hidden>false</hidden><locked>false</locked></file>
+    <file identifier="{webm_id}"><display_name>w1-uitleg.webm</display_name><hidden>false</hidden><locked>false</locked></file>
+    <file identifier="{vtt_id}"><display_name>w1-uitleg.vtt</display_name><hidden>false</hidden><locked>false</locked></file>
+  </files>
+</fileMeta>
+""",
+        "course_settings/context.xml": f"""<?xml version="1.0" encoding="UTF-8"?>
+<context_info xmlns="{CANVAS_CC_NS}">
+  <course_id>{course_id}</course_id>
+  <course_name>Cyber Awareness MBO — Complete Les Test</course_name>
+  <root_account_id>1</root_account_id>
+  <root_account_uuid>rocva-mbo-r4-test</root_account_uuid>
+</context_info>
+""",
+        "wiki_content/welkom-en-start.html": f"""<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+  <title>Welkom en start</title>
+  <meta name="identifier" content="{wiki1_id}"/>
+  <meta name="editing_roles" content="teachers"/>
+  <meta name="workflow_state" content="active"/>
+  <meta name="front_page" content="true"/>
+  <meta name="notify_of_update" content="false"/>
+</head>
+<body>
+  <div style="background-color: #F4F5F7; border: 1px solid #DCE2EA; border-left: 4px solid #ED1A3B; padding: 16px;">
+    <h2 style="color: #1B1918;">Welkom bij Cyber Awareness ROC van Amsterdam</h2>
+    <p style="color: #2B3440;">Start met <a href="$WIKI_REFERENCE$/pages/n1-week-1-uitleg">Week 1 Lesopbouw</a> en <a href="$WIKI_REFERENCE$/pages/n1-week-1-3d-video">3D &amp; Video</a>.</p>
+  </div>
+</body>
+</html>
+""",
+        "wiki_content/n1-week-1-uitleg.html": f"""<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+  <title>Week 1 Lesopbouw &amp; Casus (MBO 1)</title>
+  <meta name="identifier" content="{wiki2_id}"/>
+  <meta name="editing_roles" content="teachers"/>
+  <meta name="workflow_state" content="active"/>
+  <meta name="front_page" content="false"/>
+  <meta name="notify_of_update" content="false"/>
+</head>
+<body>
+  <div style="background-color: #FFFFFF; border: 1px solid #DCE2EA; padding: 16px;">
+    <h2 style="color: #1B1918;">Eerst checken, dan klikken</h2>
+    <p style="color: #2B3440;">Check altijd het echte webadres. Klik nooit direct op een vage link.</p>
+    <table><thead><tr><th scope="col">Stap</th><th scope="col">Actie</th></tr></thead>
+    <tbody><tr><td><strong>1</strong></td><td>Controleer de afzender.</td></tr></tbody></table>
+  </div>
+</body>
+</html>
+""",
+        "wiki_content/n1-week-1-3d-video.html": f"""<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+  <title>Week 1 3D-Model &amp; Video-uitleg (MBO 1)</title>
+  <meta name="identifier" content="{wiki3_id}"/>
+  <meta name="editing_roles" content="teachers"/>
+  <meta name="workflow_state" content="active"/>
+  <meta name="front_page" content="false"/>
+  <meta name="notify_of_update" content="false"/>
+</head>
+<body>
+  <div style="background-color: #FFFFFF; border: 1px solid #DCE2EA; padding: 16px;">
+    <h2 style="color: #1B1918;">3D-Model en Video-uitleg Week 1</h2>
+    <iframe src="{base_url}/lessons/n1-w1-les.html?embed=true" title="Complete Les Week 1 (MBO 1)" width="100%" height="760" style="width: 100%; height: 760px; border: 1px solid #DCE2EA;"></iframe>
+    <video controls="controls" playsinline="playsinline" preload="metadata" width="854" height="480">
+      <source src="$IMS-CC-FILEBASE$/media/w1-uitleg.mp4" type="video/mp4"/>
+      <source src="$IMS-CC-FILEBASE$/media/w1-uitleg.webm" type="video/webm"/>
+      <track kind="subtitles" srclang="nl" label="Nederlands" src="$IMS-CC-FILEBASE$/media/w1-uitleg.vtt" default="default"/>
+    </video>
+    <p><a href="$IMS-CC-FILEBASE$/lessons/n1-w1-les.html?canvas_download=1&amp;canvas_qs_download_frd=1">Download offline complete les</a></p>
+    <details><summary><strong>Uitgeschreven tekst (transcript)</strong></summary><p>Controleer altijd het domein en bel via het bekende nummer.</p></details>
+  </div>
+</body>
+</html>
+""",
+        asg_html_path: f"""<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+  <title>Praktijkgame &amp; Reflectie Week 1 (MBO 1)</title>
+</head>
+<body>
+  <div style="background-color: #FFFFFF; border: 1px solid #DCE2EA; padding: 16px;">
+    <h2 style="color: #1B1918;">Praktijkgame Week 1 — Phishing</h2>
+    <iframe src="{base_url}/games/n1-w1-phishing.html?embed=true" title="Praktijkgame Week 1 (MBO 1)" width="100%" height="760" style="width: 100%; height: 760px; border: 1px solid #DCE2EA;"></iframe>
+    <p><a href="$IMS-CC-FILEBASE$/games/n1-w1-phishing.html?canvas_download=1&amp;canvas_qs_download_frd=1">Download offline HTML-game</a></p>
+    <p><strong>Fase 5 Reflectie:</strong> Noteer jouw actie voor thuis en stage.</p>
+  </div>
+</body>
+</html>
+""",
+        asg_settings_path: f"""<?xml version="1.0" encoding="UTF-8"?>
+<assignment identifier="{asg1_id}" xmlns="{CANVAS_CC_NS}">
+  <title>Praktijkgame &amp; Reflectie Week 1 (MBO 1)</title>
+  <workflow_state>published</workflow_state>
+  <assignment_group_identifierref>{group1_id}</assignment_group_identifierref>
+  <points_possible>100</points_possible>
+  <grading_type>points</grading_type>
+  <submission_types>online_text_entry,online_upload</submission_types>
+  <allowed_extensions>pdf,png,jpg,jpeg</allowed_extensions>
+</assignment>
+""",
+        "web_resources/games/n1-w1-phishing.html": """<!DOCTYPE html>
+<html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Praktijkgame Week 1"><title>Game W1 N1</title>
+<style>body{background:#F4F5F7;color:#1B1918;}header{border-bottom:4px solid #ED1A3B;}</style></head>
+<body><header><h1>Praktijkgame W1</h1></header><main><p>Eerst checken, dan klikken.</p></main></body></html>
+""",
+        "web_resources/lessons/n1-w1-les.html": """<!DOCTYPE html>
+<html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Complete les Week 1 N1"><title>Complete Les W1 N1</title>
+<style>body{background:#F4F5F7;color:#1B1918;}header{border-bottom:4px solid #ED1A3B;}</style></head>
+<body><header><h1>Complete Les Week 1</h1></header><main data-lesson-root data-lesson-level="1" data-lesson-week="1"><p>Eerst checken, dan klikken.</p></main></body></html>
+""",
+        "web_resources/media/w1-uitleg.vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nEerst checken, dan klikken.\n",
+    }
+
+    if mutation == "external_cdn_in_lesson":
+        files_text["web_resources/lessons/n1-w1-les.html"] = files_text[
+            "web_resources/lessons/n1-w1-les.html"
+        ].replace("</head>", '<script src="https://cdn.jsdelivr.net/npm/three"></script></head>')
+    elif mutation == "lesson_as_attachment":
+        att_xml = f"""      <item identifier="{item_att_id}">
+        <content_type>Attachment</content_type>
+        <workflow_state>active</workflow_state>
+        <title>Foutieve bijlage les</title>
+        <identifierref>{lesson1_id}</identifierref>
+        <position>5</position>
+      </item>
+"""
+        files_text["course_settings/module_meta.xml"] = files_text[
+            "course_settings/module_meta.xml"
+        ].replace("    </items>", f"{att_xml}    </items>")
+    elif mutation == "broken_media_filebase_link":
+        files_text["wiki_content/n1-week-1-3d-video.html"] = files_text[
+            "wiki_content/n1-week-1-3d-video.html"
+        ].replace(
+            "$IMS-CC-FILEBASE$/media/w1-uitleg.mp4",
+            "$IMS-CC-FILEBASE$/media/w9-ontbreekt.mp4",
+        )
+    elif mutation == "disallowed_video_attr":
+        files_text["wiki_content/n1-week-1-3d-video.html"] = files_text[
+            "wiki_content/n1-week-1-3d-video.html"
+        ].replace(
+            '<video controls="controls"',
+            '<video controls="controls" autoplay="autoplay" controlslist="nodownload"',
+        )
+    elif mutation == "invalid_vtt_header":
+        files_text["web_resources/media/w1-uitleg.vtt"] = "NOT_A_VTT_HEADER\n00:00:00.000 --> 00:00:01.000\nHallo\n"
+    elif mutation == "westpoort_in_wiki":
+        files_text["wiki_content/welkom-en-start.html"] = files_text[
+            "wiki_content/welkom-en-start.html"
+        ].replace("ROC van Amsterdam", "MBO College Westpoort")
+
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for rel_name in sorted(files_text):
+            zf.writestr(rel_name, files_text[rel_name].encode("utf-8"))
+        zf.writestr("web_resources/media/w1-uitleg.mp4", mp4_stub)
+        zf.writestr("web_resources/media/w1-uitleg.webm", webm_stub)
+    return out
+
+
 # =============================================================================
 # 9. METADATA DECORATOR & COUNT THRESHOLD EVALUATOR
 # =============================================================================
 
 VALID_TIERS: frozenset[int] = frozenset({1, 2, 3, 4})
 VALID_AREAS: frozenset[str] = frozenset({f"A{i}" for i in range(1, 10)})
+VALID_FEATURES: frozenset[str] = frozenset(f"F{i:02d}" for i in range(1, 28))
 TIER_COUNT_THRESHOLDS: dict[int, int] = {1: 45, 2: 45, 3: 12, 4: 8}
 MIN_TOTAL_TESTS: int = 110
 MIN_PER_AREA_TIER12: int = 5
-_FEATURE_ID_RE = re.compile(r"\AF(0[1-9]|1[0-8])\Z")
+R4_TIER_THRESHOLDS: dict[int, int] = {1: 10, 2: 10, 3: 4, 4: 4}
+R4_MIN_TOTAL_TESTS: int = 28
+_FEATURE_ID_RE = re.compile(r"\AF(0[1-9]|1[0-9]|2[0-7])\Z")
 
 
 def e2e_meta(
@@ -4643,17 +7302,18 @@ def e2e_meta(
     area: str,
     features: Sequence[str],
 ) -> Callable[[Any], Any]:
-    """Attach validated Tier (1..4), Area (A1..A9), and Feature IDs (F01..F18) to a test method."""
+    """Attach validated Tier (1..4), Area (A1..A9), and Feature IDs (F01..F27) to a test method."""
     if isinstance(tier, bool) or not isinstance(tier, int) or tier not in VALID_TIERS:
         raise ValueError(f"Invalid e2e_meta tier={tier!r}; must be int in 1..4")
     if not isinstance(area, str) or area not in VALID_AREAS:
         raise ValueError(f"Invalid e2e_meta area={area!r}; must be in A1..A9")
     feat_tuple = tuple(features)
     if not feat_tuple or not all(
-        isinstance(f, str) and _FEATURE_ID_RE.match(f) for f in feat_tuple
+        isinstance(f, str) and f in VALID_FEATURES and _FEATURE_ID_RE.match(f)
+        for f in feat_tuple
     ):
         raise ValueError(
-            f"Invalid e2e_meta features={features!r}; expected non-empty sequence of F01..F18"
+            f"Invalid e2e_meta features={features!r}; expected non-empty sequence of F01..F27"
         )
 
     def decorator(fn: Any) -> Any:

@@ -1,32 +1,57 @@
-# Project: Cyber Awareness MBO (Niveaus 1–4) — 5-Weekse Lessenserie & Praktijkgames
+# Project: Cyber Awareness MBO (Niveaus 1–4) — 5-Weekse Complete Lessenserie, 3D-Instructiemodellen, Video/Casussen, Praktijkgames & Canvas Export
 
 ## Overview & Authoritative Alignment
-- **Verbatim User Request** (`.agents/teamwork/ORIGINAL_REQUEST.md`): Complete 5-week Dutch Cyber Awareness lesson series for **all 4 MBO levels (Niveau 1 Entree, Niveau 2 Basisberoeps, Niveau 3 Vakopleiding, Niveau 4 Middenkader)** where **every assignment is a practical, action-based interactive HTML game** (not passive MCQ quizzes), featuring high-craft browser-native graphics, verified real-world cybersecurity incidents, and thorough level-appropriate Dutch explanations — usable both **online in HTML** (GitHub Pages / Chromebook / tablet / offline) and as a **Canvas LMS export (`.imscc`)**.
-- **Institutional Context (from Google Drive `Cybersecurity (N)/` & ROCvA repo precedent)**: **MBO College Westpoort (ROC van Amsterdam)** — `#ED1A3B` (ROCvA Red), `#1B1918` (Dark Anthracite), `#F4F5F7` (Light Gray Surface), `#FFFFFF` (Cards), `#DCE2EA` (Borders); Dutch 3-pillar pedagogy (**Herkennen → Voorkomen → Handelen/Melden**); 6 Basisregels; 9 Red Flags (explicitly warning that AI-polished phishing has zero typos); fixed 8-step incident response plan; all 13 official Dutch meldpunten & check-tools; alignment with **MBO Raad Servicedocument 3.1 (Area 4: 4.1 & 4.2, levels A/B/C)**, **DigComp 3.0 Area 4 (`CS4.1.*`, `CS4.2.*`, `CS4.3.*`)**, **SBB Keuzedelen `K0022`/`K0023`**, and **Burgerschap** (4 dimensions + Aug 2027 instellingsexamen).
+- **Verbatim User Request** (`.agents/teamwork/ORIGINAL_REQUEST.md`):
+  - **Core Mandate (Rounds 1–3, Complete at commit `598996c`):** Complete 5-week Dutch Cyber Awareness lesson series for **all 4 MBO levels (Niveau 1 Entree, Niveau 2 Basisberoeps, Niveau 3 Vakopleiding, Niveau 4 Middenkader)** where **every assignment is a practical, action-based interactive HTML game** (not passive MCQ quizzes), featuring high-craft browser-native graphics, verified real-world cybersecurity incidents, and thorough level-appropriate Dutch explanations — usable both **online in HTML** (GitHub Pages / Chromebook / tablet / offline) and as a **Canvas LMS export (`.imscc`)**.
+  - **Institutional Branding Mandate (commit `598996c` — Mandatory Across All Deliverables):** Overarching **ROC van Amsterdam (Alle mbo-colleges)** huisstijl and official split logo (`assets/logo-rocva.svg`, `roc van amsterdam | podium voor talent`) — **NOT exclusive to Westpoort** (**0 Westpoort references** allowed in production code, portal, lessons, games, teacher hub, or `.imscc` archives; normative VerifyCode salt: **`ROCVA_CYBER_MBO_2026`**).
+  - **Round 4 Expansion Mandate (`2026-12-07T08:00:49Z`):** Turn the series into **complete structured lessons** (`opbouw` across 5 pedagogical phases + matching Docentenlesplannen) with **supporting materials** (both interactive animated explainer video clips AND real playable `.mp4`/`.webm`/`.vtt` video files, plus 20 verified real-world case-study dossiers & printable checklists), **5 domain-authentic interactive 3D models to deliver instructions**, and a production-ready **ElevenLabs voice-cloning audio pipeline** (`scripts/generate_elevenlabs_audio.py` + `assets/audio/narration-manifest.json`) with honest out-of-the-box Dutch narration fallback (`nl-NL speechSynthesis` + live subtitles/transcript) when ElevenLabs is not yet connected.
+- **Pedagogical & Official Framework Grounding (from Google Drive `Cybersecurity (N)/` & ROC van Amsterdam):**
+  - Palette (`src/shared/tokens.css`): `#ED1A3B` (ROCvA Red UI/accent), `#C8102E` (WCAG AA red text/buttons, 5.88:1 on `#FFF`), `#A60D26` (hover/active), `#1B1918` (Dark Anthracite), `#2B3440` (Ink), `#4A5A6B` (Slate), `#F4F5F7` (Light Gray Surface), `#FFFFFF` (Cards), `#DCE2EA` (Borders); semantic colors always paired with SVG icons & Dutch labels.
+  - Dutch 3-pillar pedagogy (**Herkennen → Voorkomen → Handelen/Melden**); 6 Basisregels; 9 Red Flags (explicitly warning that AI-polished phishing has zero typos); 12 DTC Phishing Bingo tiles; fixed 8-step incident response plan; all 13 official Dutch meldpunten + 6 supporting tools; 21 verified real-world Dutch & international incidents; alignment with **MBO Raad Servicedocument 3.1 (Area 4: 4.1 & 4.2, levels A/B/C)**, **DigComp 3.0 Area 4 (17 statements: `CS4.1.*`, `CS4.2.*`, `CS4.3.*`)**, **SBB Keuzedelen `K0022`/`K0023`**, and **Burgerschap** (4 dimensions + Aug 2027 instellingsexamen); trauma-informed non-shaming sextortion care (`"Het is niet jouw schuld"`).
 
 ---
 
 ## Architecture
 
-### Dual-Delivery Zero-CDN Architecture
-1. **Modular Source → 20 Locked Self-Contained Single-File HTML Games (`games/n<1-4>-w<1-5>-<slug>.html`)**:
-   - Shared engine, ROCvA design tokens, accessible base CSS, `SafeStorage`, Web Audio API synthesizer, SVG scene library, curriculum data, certificate generator, and completion-code generator live in `src/shared/`.
-   - Each week's dedicated interactive simulation engine and 4 genuinely differentiated MBO level packs (`N1`, `N2`, `N3`, `N4`) live in `src/weeks/w<1-5>/`.
-   - `scripts/build_games.py` compiles `src/shared/*` + `src/weeks/w<N>/*` into **20 100% self-contained single-file HTML games** under `games/` with **zero external CDN, font, script, stylesheet, or remote image requests** (works identically on GitHub Pages HTTPS, local HTTP, `file://`, offline Chromebooks, iPads, and Canvas).
-   - Every game auto-detects Canvas embed mode (`?embed=true` OR `window.self !== window.top`), wraps `localStorage` in `SafeStorage` (`try/catch` + in-memory fallback under key `rocva_cyber_v1`), provides ≥44×44px tap targets with zero hover-only clues, respects WCAG 2.1 AA + `prefers-reduced-motion`, enforces a **≥80% pass threshold**, and unlocks a printable/PDF/SVG **ROCvA Westpoort Certificaat** + deterministic **verifiable completion code** (`ROCVA-N<1-4>-W<1-5>-<SCORE>-<4HEX>`).
-2. **Unified Online 5-Week Learning Portal & Teacher Hub (`index.html`, `docent.html`, `portal/`)**:
-   - Root static GitHub Pages architecture (`main` `/`, `.nojekyll`, zero build step required at runtime).
-   - Students choose their MBO level (`Niveau 1`–`Niveau 4`), navigate the 5-week learning path with live progress badges, read level-adapted **Uitleg** (6 Basisregels, 9 Red Flags, 8-Stappenplan, 13 Dutch meldpunten) and **Echte Gebeurtenissen** dossiers (16+ verified Dutch & international incidents), play each week's practical game, and print/save their **Voortgangspaspoort**.
-   - `docent.html` provides the MBO Raad 3.1 / DigComp 3.0 / SBB / Burgerschap alignment matrix, 1-click Canvas `<iframe>` embed codes for all 20 games, `.imscc` import instructions, and an interactive **Verificatiecode-Checker** to verify student codes submitted in Canvas SpeedGrader.
-3. **Spec-Compliant Canvas LMS `.imscc` Export (`scripts/build_imscc.py`, `scripts/validate_imscc.py`, `canvas-export/`)**:
-   - Emits CC 1.1.0 + Canvas Extensions (`cccv1p0.xsd`) archives with the mandatory `instructure/canvas-lms` detection flag (`<schema>IMS Common Cartridge</schema>` + `<resource href="course_settings/canvas_export.txt">`), `xs:ID`-valid identifiers (`i`/`g` + 32 hex), Canvas-allowlist-compliant `wiki_content/*.html` explanation pages, and native Canvas Assignments (`submission_types="online_text_entry,online_upload"`).
-   - Solves Canvas's `app/views/files/show.html.erb:62` JS sandbox restriction via **Dual-Delivery Assignments**: embeds the hosted HTTPS game URL (`--base-url`, default `https://meuwsene-rocva.github.io/Cyber-awareness/games/...html?embed=true`) via Canvas-allowlisted `<iframe>` AND bundles the identical 100% self-contained `.html` file inside `web_resources/games/` with a `$IMS-CC-FILEBASE$/games/...html?canvas_download=1&canvas_qs_download_frd=1` offline download link.
-   - Generates **5 ready-to-import packages**: 1 master all-levels package (`cyber-awareness-mbo-alle-niveaus.imscc`) + 4 per-level packages (`cyber-awareness-mbo-niveau-1.imscc` .. `niveau-4.imscc`).
+### Dual-Delivery Zero-CDN Architecture (Rounds 1–3 Baseline + Round 4 Complete Lessons)
 
-### Visual & Craft Standards (Zero-Cliché ROCvA Westpoort Design System)
-- **Palette**: `#ED1A3B` (ROCvA Red, hover `#C8102E`, soft `#FEF1F3`), `#1B1918` (Dark Anthracite), `#2B3440` (Ink), `#4A5A6B` (Slate), `#F4F5F7` (Canvas Surface), `#FFFFFF` (Card), `#DCE2EA` (Border); semantic colors always paired with SVG icons & Dutch labels (Success `#0D8A52`, Warning `#B45309`, Danger `#B91C1C`, Info `#1D4ED8`).
-- **Graphics**: Authentic, detailed inline SVG workplace/device scenes (smartphone bezel + WhatsApp/SMS UI, laptop email client + header bar, Dutch ID-kaart with interactive KopieID redaction canvas, office/shop/train floorplan with interactive routers/PCs/USB/cables, SOC incident desk) + live HTML5 `<canvas>` 2D simulations (live password cracking visualizer, voice-clone audio waveform, real-time ransomware propagation & node-isolation graph, shield celebration).
-- **Explicit Anti-Clichés**: No purple-on-dark cyber clichés, no glowing neon grid backgrounds, no biscuit pulsing headline pills, no over-nested cards, no passive MCQ quizzes disguised as games, no external CDN dependencies.
+1. **Modular Source → 20 Locked Self-Contained Single-File HTML Games (`games/n<1-4>-w<1-5>-<slug>.html`) [COMPLETE — PRESERVE UNCHANGED]:**
+   - Shared engine, ROC van Amsterdam design tokens, accessible base CSS, `SafeStorage`, Web Audio API synthesizer, SVG scene library (with official `assets/logo-rocva.svg` inlined), curriculum data, certificate generator, and completion-code generator live in `src/shared/`.
+   - Each week's dedicated interactive simulation engine and 4 differentiated MBO level packs (`N1`–`N4`) live in `src/weeks/w<1-5>/`.
+   - `scripts/build_games.py` compiles `src/shared/*` + `src/weeks/w<N>/*` into **20 100% self-contained single-file HTML games** under `games/` (`allow_relative_local=False`, zero external or relative network requests).
+   - Auto-detects Canvas embed mode (`?embed=true` OR `window.self !== window.top`), wraps `localStorage` in `SafeStorage` (`rocva_cyber_v1`), provides ≥44×44px tap targets, zero hover-only clues, WCAG 2.1 AA + `prefers-reduced-motion`, ≥80% pass threshold, printable/SVG **ROC van Amsterdam Certificaat**, and deterministic completion code (`ROCVA-N<1-4>-W<1-5>-<SCORE>-<4HEX>` with salt **`ROCVA_CYBER_MBO_2026`**).
+
+2. **Round 4 — 20 Self-Contained Complete 5-Phase Lessons (`lessons/n<1-4>-w<1-5>-les.html`) with 3D Models, Hybrid Video, Case Dossiers & ElevenLabs Voice Pipeline:**
+   - **5-Phase MBO Didactic Flow (46–60 min differentiated across N1–N4):**
+     1. *Fase 1 — Start & Activeren* (3-pillar leerdoelen, timing, BPV link, interactive opener dilemma with immediate feedback, narrated lesson intro).
+     2. *Fase 2 — Instructie: 3D-Model & Video-uitleg* (level-adapted core theory + **interactive 3D instructional model** with 5-step voice-synced guided tour & clickable ≥44×44px projected hotspot pins + **interactive Motion-Video Studio Player** with 4 animated storyboard scenes, captions, transcript, speed control, and HTTP/HTTPS download/playback toggle for pre-rendered `.mp4`/`.webm` micro-video).
+     3. *Fase 3 — Verdieping: Echte Praktijkcasus & Naslagkaart* (verified Dutch/international case dossier with 4–5-beat timeline, tagged red flags, 2–4 analysis questions with collapsible self-study model reflection, interactive Herkennings-Checklist, and printable `@media print` A4 Naslagkaart).
+     4. *Fase 4 — Praktijkopdracht: Interactieve HTML-Game (≥80%)* (live status card reading `SafeStorage` score/code + direct launch into `../games/n<L>-w<W>-<slug>.html`).
+     5. *Fase 5 — Reflectie, Transfer & Afsluiting* (interactive self-check, concrete privé & stage/BPV transfer action points saved in `SafeStorage`, summary, and 1-click "Kopieer reflectie + code voor Canvas").
+   - **Zero-CDN Dual-Renderer Pure-JS 3D Instructional Engine (`src/lessons/engine3d.js` + `src/lessons/models3d-w{1..5}.js`):**
+     - WebGL1 (`preserveDrawingBuffer: true`, real Z-buffer, directional Lambert + ambient shading) as primary renderer with **automatic seamless Canvas2D 3D software fallback** (when WebGL is unavailable or `?renderer=2d`), paired with real-time 3D→2D projected accessible HTML `<button>` hotspot pins (`≥44×44px`, keyboard-accessible, zero hover-only clues), orbit/pitch/zoom via mouse/touch/keyboard (`Arrow`/`+/-`/`R`/`1`–`5`), `prefers-reduced-motion` instant camera snap, and 5 domain-authentic procedural 3D scenes (200–1,500 tris each, zero dark-neon clichés).
+   - **Hybrid Video Architecture (`src/lessons/video-studio.js` + `scripts/build_media.py` + `media/`):**
+     - *In-lesson Motion-Video Studio Player*: Zero-CDN, zero-relative-asset interactive 16:9 (`960×540` HiDPI) animated ROCvA Canvas/SVG explainer player (5 week storyboards × 4 level voice tracks = 20 tracks), instant seek on every protocol (`http://`, `https://`, `file://`), JS-driven live Dutch subtitles (zero `file://` WebVTT origin errors), collapsible transcript, and `prefers-reduced-motion` static keyframe mode.
+     - *Pre-Rendered Playable Video Files*: Deterministic `PyAV 19.0.2` + `Pillow 13.0.0` + `DejaVuSans-Bold.ttf` generator (`scripts/build_media.py`) emitting 5 concise ROC van Amsterdam motion-graphics micro-videos (`media/w{1..5}-uitleg.mp4` H.264+AAC `+faststart` + `media/w{1..5}-uitleg.webm` VP9+Opus + `media/w{1..5}-uitleg.vtt`, `854×480 @ 15 fps`, ~3–5 MB total across all 5 weeks), natively embedded in Canvas `.imscc` wiki pages AND available via HTTP/HTTPS video toggle/download!
+   - **Production-Ready ElevenLabs Voice Pipeline & Honest Multi-Tier Runtime (`assets/audio/narration-manifest.json`, `scripts/generate_elevenlabs_audio.py`, `src/lessons/narration.js`):**
+     - 200 structured Dutch narration clips (`4 levels × 5 weeks × 10 clips`: `1` intro + `5` 3D steps + `4` video scenes) indexed in `assets/audio/narration-manifest.json` (and scoped 10-clip subset inlined into each compiled `lessons/n<L>-w<W>-les.html` so `file://` needs zero `fetch()`).
+     - Pure Python 3.12 stdlib CLI `scripts/generate_elevenlabs_audio.py` implementing authoritative ElevenLabs REST API v1 (`POST /v1/text-to-speech/{voice_id}?output_format=mp3_44100_128`, `xi-api-key`, `eleven_multilingual_v2` with `language_code` omitted, clamped `speed` `0.7–1.2`, SHA-256 caching, `--concurrency 1`, 429 exponential backoff, `--list-voices`, `--verify-voice`, `--dry-run`, `--scan-existing`, optional `--mux-videos`).
+     - Runtime priority: **(1)** Verified local ElevenLabs MP3 (ONLY when `status === "generated"` → zero 404 console errors!) → **(2)** Browser Dutch `speechSynthesis` (`nl-NL`, silent-safe `onerror` handling) → **(3)** Synchronized caption timer + transcript. Mandatory honest `[data-voice-source-badge]` NEVER claims ElevenLabs is active during fallback.
+
+3. **Unified Online 5-Week Learning Portal & Teacher Hub (`index.html`, `docent.html`, `portal/`):**
+   - Root static GitHub Pages architecture (`main` `/`, `.nojekyll`, exact 3 `<link>` + 4 `<script>` tags, 0 static `<iframe>`, 0 `[title]`, 0 `fetch()`, 0 direct `localStorage`, exact 4 APG tabs `lessen` → `uitleg` → `gebeurtenissen` → `paspoort`).
+   - Upgraded `index.html` adds `[data-launch-lesson="n<L>-w<W>"]` ("Open Complete Les: 3D, Video & Casus") + live 5-phase progress badge on each of the 5 `[data-week-card]` cards while keeping exact 5 `[data-launch-game]` anchors, 6-SVG BBox containment, and 1-page A4 portrait Paspoort PDF 100% intact.
+   - Upgraded `docent.html` adds filterable, printable **Docentenlesplannen & Casus-Antwoordsleutels (W1–W5 × N1–N4)** (`#lesplannen`), an honest **ElevenLabs Docentstem Status & Koppeling** guide (`#elevenlabs-audio`), and a mode switch in the Canvas Embed Generator (`Praktijkgame` [default, preserving E2E parity] | `Complete Les: 3D & Video`).
+
+4. **Spec-Compliant Complete-Lesson Canvas LMS `.imscc` Exports (`scripts/build_imscc.py`, `scripts/validate_imscc.py`, `canvas-export/`):**
+   - Pure Python 3.12 stdlib, bit-deterministic CC 1.1.0 + `cccv1p0.xsd` archives (`alle-niveaus` + `niveau-1..4`), `canvas_export.txt`, `STRICT_122_CANVAS_CSS` (zero `font-weight`, zero `rel` on `<a>`, zero `sandbox` on `<iframe>`, `scope="col"` on `<th>`, N1 ≤12 words/sentence outside `<details>`).
+   - Preserves `web_resources/games/*.html` (exact 20/5 SHA-256 parity) and Assignment `<iframe>` URLs (`/games/...?embed=true`) 100% untouched!
+   - Adds `web_resources/lessons/*.html` (20/5 standalone complete lessons, zero-CDN verified in Phase 7, never `Attachment`) + `web_resources/media/w{1..5}-uitleg.{mp4,webm,vtt}` (15 files), enriches `wiki_content/n<L>-week-<W>-uitleg.html` (Fase 1 & 3 Lesopbouw + Casus + Checklist), adds `wiki_content/n<L>-week-<W>-3d-video.html` (Fase 2 Dual-Delivery `<iframe>` to `/lessons/...?embed=true` + native `<video controls>` from `$IMS-CC-FILEBASE$/media/...` + offline lesson download + full text transcript), upgrades `docentenhandleiding.html` with Docentenlesplannen, and embeds Fase 5 Reflectie in Weekly Praktijkgame Assignments.
+
+### Visual & Craft Standards (Zero-Cliché ROC van Amsterdam Design System)
+- **Palette**: `#ED1A3B` (ROCvA Red accent/UI), `#C8102E` (WCAG AA red text & primary buttons), `#1B1918` (Dark Anthracite), `#2B3440` (Ink), `#4A5A6B` (Slate), `#F4F5F7` (Canvas Surface), `#FFFFFF` (Card), `#DCE2EA` (Border); semantic colors always paired with SVG icons & Dutch labels (`#15803D`/`#0D8A52` Success, `#B45309` Warning, `#B91C1C` Danger, `#1D4ED8` Info).
+- **Branding**: Official ROC van Amsterdam split logo (`assets/logo-rocva.svg`, `roc van amsterdam | podium voor talent`), overarching for **all mbo-colleges**, **0 Westpoort references**.
+- **Anti-Clichés**: No purple-on-dark cyber clichés, no neon grid backgrounds, no decorative spinning cubes, no hover-only clues, no passive MCQ quizzes disguised as games, no external CDN requests, no fake ElevenLabs claims.
 
 ---
 
@@ -34,77 +59,108 @@
 
 ```text
 /home/antigravity/meuwsene-rocva/Cyber-awareness/
-├── .gitignore                                   # Owned by M1 (MUST exclude .agents/)
-├── .nojekyll                                    # Owned by M1 (GitHub Pages static marker)
+├── .gitignore                                   # Owned by M1 (excludes .agents/)
+├── .nojekyll                                    # Owned by M1 (exact 0 bytes)
 ├── PROJECT.md                                   # Orchestrator (living single source of truth)
-├── TEST_INFRA.md                                # Owned by E2E Testing Track
-├── TEST_READY.md                                # Owned by E2E Testing Track
-├── README.md                                    # Owned by M5
-├── index.html                                   # Owned by M5 (Unified online 5-week portal)
-├── docent.html                                  # Owned by M5 (Teacher hub & code verifier)
-├── portal/                                      # Owned by M5 (Portal CSS/JS/data views)
+├── TEST_INFRA.md                                # Owned by E2E / E2E-R4
+├── TEST_READY.md                                # Owned by E2E / E2E-R4
+├── README.md                                    # Owned by M5 → upgraded by M12
+├── index.html                                   # Owned by M5 → upgraded by M12
+├── docent.html                                  # Owned by M5 → upgraded by M12
+├── assets/
+│   ├── logo-rocva.svg                           # Official ROC van Amsterdam logo (read-only baseline)
+│   └── audio/
+│       └── narration-manifest.json              # Owned by M8 (200 Dutch narration clips, SHA-256)
+├── media/                                       # Owned by M10 (generated by scripts/build_media.py)
+│   ├── w{1..5}-uitleg.mp4                       # H.264 + AAC +faststart micro-videos (5 files)
+│   ├── w{1..5}-uitleg.webm                      # VP9 + Opus micro-videos (5 files)
+│   └── w{1..5}-uitleg.vtt                       # Dutch WebVTT subtitles (5 files)
+├── portal/                                      # Owned by M5 → upgraded by M12
 │   ├── portal.css
 │   └── portal.js
 ├── src/
-│   ├── shared/                                  # Owned by M1
-│   │   ├── tokens.css                           # ROCvA Westpoort design tokens
-│   │   ├── base.css                             # Layout, components, a11y, @media print certificate
-│   │   ├── core.js                              # SafeStorage, EmbedMode, SoundFX, VerifyCode, HUD, Certificate
-│   │   ├── curriculum-data.js                   # 5 weeks × 4 MBO levels metadata, 16+ incidents, meldpunten, frameworks
-│   │   └── svg-scenes.js                        # ROCvA SVG emblem, realistic device/workplace SVG builders
-│   └── weeks/
-│       ├── w1/                                  # Owned by M2 (manifest.json, style.css, engine.js)
-│       ├── w2/                                  # Owned by M2 (manifest.json, style.css, engine.js)
-│       ├── w3/                                  # Owned by M3 (manifest.json, style.css, engine.js)
-│       ├── w4/                                  # Owned by M3 (manifest.json, style.css, engine.js)
-│       └── w5/                                  # Owned by M4 (manifest.json, style.css, engine.js)
-├── games/                                       # Built outputs (zero-CDN single-file standalone HTML)
-│   ├── n{1..4}-w1-phishing.html                 # Built & owned by M2
-│   ├── n{1..4}-w2-accounts.html                 # Built & owned by M2
-│   ├── n{1..4}-w3-fraude-ai.html                # Built & owned by M3
-│   ├── n{1..4}-w4-ransomware-netwerk.html       # Built & owned by M3
-│   └── n{1..4}-w5-crisis-examen.html            # Built & owned by M4
+│   ├── shared/                                  # Owned by M1 (preserve frozen contracts!)
+│   │   ├── tokens.css
+│   │   ├── base.css
+│   │   ├── core.js                              # VerifyCode salt: ROCVA_CYBER_MBO_2026
+│   │   ├── curriculum-data.js                   # ES5 var literals (parsed by build_imscc.py)
+│   │   └── svg-scenes.js
+│   ├── weeks/                                   # Owned by M2 (w1-w2), M3 (w3-w4), M4 (w5) — frozen
+│   │   └── w{1..5}/{manifest.json,style.css,engine.js}
+│   └── lessons/                                 # Round 4 modular complete-lesson sources
+│       ├── lesson-data.js                       # Owned by M8 (ES5 var literals: 5 phases, 20 cases, 20 teacher plans)
+│       ├── narration.js                         # Owned by M8 (window.ROCvANarration, zero-404, honest fallback)
+│       ├── engine3d.js                          # Owned by M9 (window.ROCvA3D, WebGL1 + Canvas2D fallback)
+│       ├── models3d-w{1..5}.js                  # Owned by M9 (5 domain-authentic 3D instructional scenes)
+│       ├── video-studio.js                      # Owned by M10 (window.ROCvAVideoStudio, 5 animated storyboards)
+│       ├── lesson-shell.css                     # Owned by M11 (complete-lesson UI + @media print Naslagkaart)
+│       └── lesson-shell.js                      # Owned by M11 (5-phase controller, game bridge, reflection)
+├── games/                                       # Built by M2–M4 (20 standalone zero-CDN games — preserve!)
+│   └── n{1..4}-w{1..5}-<slug>.html
+├── lessons/                                     # Built & owned by M11 (20 standalone zero-CDN complete lessons)
+│   └── n{1..4}-w{1..5}-les.html
 ├── scripts/
-│   ├── build_games.py                           # Owned by M1 (supports --weeks <N...>, --check, --require-all)
-│   ├── build_imscc.py                           # Owned by M6 (supports --base-url, --out-dir)
-│   └── validate_imscc.py                        # Owned by M6 (strict CC 1.1.0 + Canvas allowlist validator)
-├── canvas-export/                               # Owned by M6
-│   ├── cyber-awareness-mbo-alle-niveaus.imscc   # Master Canvas export (all 4 levels × 5 weeks)
-│   ├── cyber-awareness-mbo-niveau-1.imscc       # Level 1 Entree 5-week Canvas export
-│   ├── cyber-awareness-mbo-niveau-2.imscc       # Level 2 Basisberoeps 5-week Canvas export
-│   ├── cyber-awareness-mbo-niveau-3.imscc       # Level 3 Vakopleiding 5-week Canvas export
-│   ├── cyber-awareness-mbo-niveau-4.imscc       # Level 4 Middenkader 5-week Canvas export
-│   └── README-CANVAS.md                         # Dutch Canvas LMS import & verification guide
+│   ├── build_games.py                           # Owned by M1 (frozen)
+│   ├── generate_elevenlabs_audio.py             # Owned by M8 (pure stdlib ElevenLabs TTS v1 CLI)
+│   ├── build_media.py                           # Owned by M10 (PyAV + Pillow deterministic MP4/WebM/VTT builder)
+│   ├── build_lessons.py                         # Owned by M11 (pure stdlib 20-lesson zero-CDN compiler)
+│   ├── build_imscc.py                           # Owned by M6 → upgraded by M13
+│   └── validate_imscc.py                        # Owned by M6 → upgraded by M13
+├── canvas-export/                               # Owned by M6 → upgraded by M13
+│   ├── cyber-awareness-mbo-alle-niveaus.imscc
+│   ├── cyber-awareness-mbo-niveau-{1..4}.imscc
+│   └── README-CANVAS.md
 └── tests/
-    ├── unit/                                    # Owned per milestone (test_m1_core.py .. test_m6_imscc.py)
-    └── e2e/                                     # Owned by E2E Testing Track (opaque-box Tiers 1–4 + Tier 5 in M7)
+    ├── unit/
+    │   ├── test_m1_core.py .. test_m5_portal.py # Frozen baseline unit tests (must stay 100% green)
+    │   ├── test_m6_imscc.py                     # Updated in lockstep by M13
+    │   ├── test_m7_tier5_adversarial.py         # Frozen baseline Tier 5 tests (must stay 100% green)
+    │   ├── test_m8_lessons_narration.py         # Owned by M8
+    │   ├── test_m9_3d_models.py                 # Owned by M9
+    │   ├── test_m10_video_media.py              # Owned by M10
+    │   ├── test_m11_lessons_build.py            # Owned by M11
+    │   ├── test_m12_portal_r4.py                # Owned by M12
+    │   └── test_m14_tier5_r4_adversarial.py     # Owned by M14 Phase 2
+    └── e2e/                                     # Owned by E2E / E2E-R4
+        ├── helpers.py, run_e2e.py, test_harness_selftest.py
+        ├── test_tier{1..4}_*.py                 # Frozen 127 baseline E2E tests (must stay 100% green)
+        └── test_r4_lessons_3d_video.py          # Owned by E2E-R4 (opaque-box Round 4 Tiers 1–4)
 ```
 
 ---
 
 ## Feature Inventory
-*(Mandatory cross-check: EVERY feature from `ORIGINAL_REQUEST.md` and all 3 Step 0 Survey reports is assigned to a Milestone below. Zero features unassigned.)*
+*(Mandatory cross-check: EVERY feature from `ORIGINAL_REQUEST.md` — Rounds 1–3 `F01`–`F18` AND Round 4 `F19`–`F27` — is assigned to a Milestone below. Zero features unassigned.)*
 
 | # | Feature | Description | Milestone | Source |
 |---|---------|-------------|-----------|--------|
-| F01 | Repo Hygiene & Static GitHub Pages Foundation | `.gitignore` excluding `.agents/` and caches, `.nojekyll` at root for zero-build static GitHub Pages hosting. | M1 | survey_repo |
-| F02 | ROCvA MBO College Westpoort Design System | Inline zero-CDN CSS design tokens (`#ED1A3B`, `#1B1918`, `#F4F5F7`, `#FFFFFF`, semantic colors + icons), ROCvA SVG emblem, WCAG 2.1 AA contrast, keyboard focus, `prefers-reduced-motion`, ≥44px tablet-proof tap targets. | M1 | survey_gdrive, survey_repo, survey_specs |
-| F03 | Shared Interactive Core (`SafeStorage`, `EmbedMode`, `SoundFX`, HUD) | `try/catch` `localStorage` (`rocva_cyber_v1`) with in-memory fallback, `?embed=true` & `window.self !== window.top` auto-detection hiding outer chrome, lazy Web Audio synthesizer with mute toggle, progress checklist, error counter (`foutenteller`), `Opnieuw` reset, `aria-live` feedback, optional N1 read-aloud (`speechSynthesis`). | M1 | survey_gdrive, survey_repo, survey_specs |
-| F04 | Printable Certificate (≥80%) & Verifiable Canvas Completion Code | ≥80% pass unlock, student name + optional klas input, `@media print` ROCvA certificate (Print/Save as PDF + Download SVG fallback), deterministic FNV-1a completion code (`ROCVA-N<1-4>-W<1-5>-<SCORE>-<4HEX>`) + copy button. | M1 | survey_gdrive, survey_specs |
-| F05 | Authoritative Curriculum, Frameworks & 16+ Real Incidents Data | Structured Dutch dataset: 6 Basisregels, 9 Red Flags (incl. AI-polished phishing), 8-Step Incident Plan, all 13 Dutch meldpunten/check-tools, MBO Raad 3.1 / DigComp 3.0 / SBB `K0022`/`K0023` / Burgerschap mappings, and 16+ verified Dutch & international incidents (Bol.com/Brabantia €750k, Crelan €70M, Belastingdienst >160k, DNC, DigiNotar 2011, WannaCry 2017, NotPetya/Maersk 2017, Pathé 2018, UM 2019, Hof van Twente `Welkom2020`, GGD 2021, Bakker Logistiek/AH 2021, VDL 2021, MediaMarkt 2021, KNVB 2023, Arup Deepfake 2024, Politie NL 2024, TU/e 2025, Clinical Diagnostics 2025, Canvas & AH 2026 + NVB/Alert Online stats). | M1 | survey_gdrive, survey_specs |
-| F06 | Zero-CDN Single-File Standalone Game Builder | `scripts/build_games.py` assembling `src/shared/*` + `src/weeks/w<N>/*` into locked standalone `games/n<1-4>-w<1-5>-<slug>.html` with `--weeks` scoping and `--check` external-asset verification. | M1 | survey_gdrive, survey_specs |
-| F07 | Week 1 Practical HTML Game (N1–N4): Phishing, Smishing, Quishing & Social Engineering | Interactive SVG laptop inbox, smartphone SMS/WhatsApp, physical QR-sticker scanner, tap-to-inspect URL/header magnifier (zero hover-only clues), DTC Phishing Bingo red-flag tagger, action routing (`Veilig` / `Checkjelinkje` / `Melden`). Differentiated across N1 (1F guided pakket-SMS) → N2 (QR & mixed inbox) → N3 (AI-flawless Dutch phishing + physical desk social engineering) → N4 (SMTP `SPF/DKIM/DMARC/Return-Path` headers + Pathé/Bol.com CEO-fraude + coaching colleague). | M2 | ORIGINAL_REQUEST, survey_gdrive, survey_specs |
-| F08 | Week 2 Practical HTML Game (N1–N4): Accounts, Wachtwoorden, 2FA & KopieID | Live `<canvas>` 2D password-cracking & entropy lab (`Welkom2020` vs 30-char passphrase), SVG 2FA authenticator pairing (*weet/hebt/bent*) & fake code-scam blocking, school-PC lock/logout hygiene, interactive SVG **KopieID-Werkbank** (active BSN redaction + custom watermark stamp), N3 hijacked-account session/forwarding-rule cleanup (`checkjehack.nl`), N4 RDP/M365 hardening & least-privilege RBAC audit (GGD/Politie). | M2 | ORIGINAL_REQUEST, survey_gdrive, survey_specs |
-| F09 | Week 3 Practical HTML Game (N1–N4): Online Fraude, Geldezels, Crypto & AI-Deepfakes | Split-screen SVG smartphone with `<canvas>` 2D audio-waveform & Web Audio ring/voice-clone feedback ("hoi mam" WhatsApp, bankhelpdesk asking for AnyDesk/TeamViewer, interactive dialpad to hang up & call saved old number + codeword), interactive Webshop & Marktplaats forensic browser (clickable keurmerk test, `check.veiliginternetten.nl`, `politie.nl/checkdeverkoper`, `stopheling.nl`), DM triage for geldezels (HALT legal impact: strafblad/VOG), nepvacatures ("Indeed reviews"), crypto rug-pulls, N3–N4 **EBA address poisoning** hex comparator & Arup-style CFO deepfake video-call / 4-eyes payment defense & recovery-scam rejection. | M3 | ORIGINAL_REQUEST, survey_gdrive, survey_specs |
-| F10 | Week 4 Practical HTML Game (N1–N4): Ransomware, Updates, Netwerken & BYOD | Interactive SVG office/shop/train floorplan scan (switch off rogue `"Free_NS_WiFi"` → `Publicroam`/VPN/hotspot, install OS/router/smart-doorbell updates, remove found USB, lock screen, privacy filter, BYOD check, 3-2-1 backup) + live `<canvas>` 2D interactive ransomware network-propagation crisis (unplug infected kassa's/nodes before spread, take evidence screenshot, refuse ransom, TU/e out-of-band crisis comms, **No More Ransom**, restore offline backup; N4 SOC segmentation & AVG 72-hour AP trigger). | M3 | ORIGINAL_REQUEST, survey_gdrive, survey_specs |
-| F11 | Week 5 Practical HTML Game (N1–N4): Cyber Response Desk, Welzijn & Praktijkexamen (≥80%) | Multi-station practical exam desk: interactive 8-step incident-response sequencer, live 13-meldpunten router (incl. trauma-informed, non-shaming bystander/blufmail **sextortion** routing to `Helpwanted.nl`, Politie Zeden `0900-8844`, `Meldknop.nl`, `Slachtofferhulp 0900-0101`; live scam `112`; ID theft `CMI`; HALT `ChangeYourGame`), AVG data-minimization redaction & spookfactuur IBAN ledger check, N4 colleague meldcultuur coaching & 72h AP breach triage, ≥80% ROCvA Certificate + verifiable code. | M4 | ORIGINAL_REQUEST, survey_gdrive, survey_specs |
-| F12 | True 4-Level MBO Differentiation Across All 20 Games | Genuine N1 (Entree / 1F simple Dutch, ≤12-word sentences, hints, read-aloud), N2 (Basisberoeps / 2F / MBO Raad A), N3 (Vakopleiding / 2F-BPV / MBO Raad B / AI-flawless phishing), N4 (Middenkader / 3F / MBO Raad B–C / technical/legal/coaching depth) across all 5 weeks (20 distinct playable `.html` builds). | M2, M3, M4 | ORIGINAL_REQUEST, survey_gdrive, survey_specs |
-| F13 | Unified Online 5-Week HTML Learning Portal (`index.html`) | Responsive ROCvA portal with MBO 1–4 level selector, 5-week course roadmap, live progress tracking (`SafeStorage`), thorough level-adapted Dutch **Uitleg** (theorie, 6 Basisregels, 9 Red Flags, 8-Stappenplan, 13 Meldpunten), interactive **Echte Gebeurtenissen** dossiers (16+ incidents), embedded/direct game launcher, and printable **Voortgangspaspoort**. | M5 | ORIGINAL_REQUEST, survey_gdrive, survey_repo |
-| F14 | Teacher Hub, Curriculum Matrix, Embed Generator & Code Verifier (`docent.html` + `README.md`) | ROCvA docentenhandleiding with MBO Raad 3.1 / DigComp 3.0 / SBB `K0022`/`K0023` / Burgerschap alignment table, 1-click Canvas `<iframe>` embed code generator for all 20 games, interactive **Verificatiecode-Checker** validating `ROCVA-N*-W*-*` codes, and comprehensive project `README.md`. | M5 | survey_gdrive, survey_repo, survey_specs |
-| F15 | Canvas LMS `.imscc` Export Builder (Master + 4 Per-Level Packages) | `scripts/build_imscc.py` generating CC 1.1.0 + `cccv1p0.xsd` `.imscc` archives (`cyber-awareness-mbo-alle-niveaus.imscc` + `niveau-1..4.imscc`) with `course_settings/canvas_export.txt`, `course_settings.xml`, `module_meta.xml`, `assignment_groups.xml`, `files_meta.xml`, `context.xml`, Canvas-allowlisted `wiki_content/*.html` explanation pages, native Assignments (`online_text_entry,online_upload`) with configurable `--base-url` `<iframe>` embeds AND bundled offline `web_resources/games/*.html` via `$IMS-CC-FILEBASE$`, plus `canvas-export/README-CANVAS.md`. | M6 | ORIGINAL_REQUEST, survey_specs |
-| F16 | Automated Canvas `.imscc` Integrity & Allowlist Validator | `scripts/validate_imscc.py` checking ZIP integrity, UTF-8 root `imsmanifest.xml`, XML well-formedness, `canvas_export.txt` detection flag, `xs:ID` compliance, manifest↔ZIP↔module_meta↔assignment_groups↔files_meta↔wiki meta referential integrity, `ContextModuleSubHeader` & `files_meta` path rules, Canvas HTML allowlist compliance (zero stripped tags/CSS), zero broken `$IMS-CC-FILEBASE$`/`$WIKI_REFERENCE$` links, and zero external resource loads in `web_resources/games/*.html`. | M6 | survey_specs |
-| F17 | Opaque-Box 4-Tier E2E Test Suite (`TEST_INFRA.md`, `tests/e2e/`, `TEST_READY.md`) | Independent requirement-driven Playwright + IMSCC test suite covering Tier 1 (≥5/feature), Tier 2 (≥5 boundary/corner per feature), Tier 3 (cross-feature pairwise), Tier 4 (realistic MBO student/teacher/Canvas workflows) across desktop (1366×768) & iPad (768×1024). | E2E | Project Pattern |
-| F18 | Final Acceptance (Tiers 1–4 100% Pass) & Tier 5 Adversarial Coverage Hardening | Phase 1: Sequential Tiers 1→2→3→4 E2E verification & fixes until 100% pass; Phase 2: White-box Challenger-initiated Tier 5 adversarial testing & bug remediation until 0 remaining gaps. | M7 | Project Pattern |
+| F01 | Repo Hygiene & Static GitHub Pages Foundation | `.gitignore` excluding `.agents/` and caches, 0-byte `.nojekyll` at root for zero-build static GitHub Pages hosting. | M1 (DONE) | survey_repo |
+| F02 | ROC van Amsterdam Design System (All MBO Colleges) | Official `assets/logo-rocva.svg` (`roc van amsterdam \| podium voor talent`), inline zero-CDN CSS tokens (`#ED1A3B`/`#C8102E`/`#1B1918`/`#F4F5F7`/`#FFFFFF`), WCAG 2.1 AA, keyboard focus, `prefers-reduced-motion`, ≥44px tap targets, 0 Westpoort references. | M1 (DONE) / M8 | ORIGINAL_REQUEST, commit 598996c |
+| F03 | Shared Interactive Core (`SafeStorage`, `EmbedMode`, `SoundFX`, HUD) | `try/catch` `localStorage` (`rocva_cyber_v1`) with in-memory fallback, `?embed=true` & iframe auto-detection, lazy Web Audio synthesizer with mute toggle, progress checklist, error counter, `Opnieuw` reset, `aria-live`, N1 read-aloud. | M1 (DONE) | survey_gdrive, survey_specs |
+| F04 | Printable Certificate (≥80%) & Verifiable Canvas Completion Code | ≥80% pass unlock, student name + optional klas, `@media print` ROC van Amsterdam certificate + SVG download, deterministic FNV-1a completion code (`ROCVA-N<1-4>-W<1-5>-<SCORE>-<4HEX>`, salt `ROCVA_CYBER_MBO_2026`). | M1 (DONE) | survey_gdrive, commit 598996c |
+| F05 | Authoritative Curriculum, Frameworks & 21 Real Incidents Data | Structured Dutch dataset (`src/shared/curriculum-data.js`): 6 Basisregels, 9 Red Flags (+ NCSC AI zero-typos warning), 12 DTC Bingo tiles, 8 Incident Steps, 13 Dutch meldpunten + 6 tools, 21 verified incidents, 8 stats, MBO Raad 3.1 / DigComp 3.0 / SBB / Burgerschap mappings. | M1 (DONE) | survey_gdrive, survey_specs |
+| F06 | Zero-CDN Single-File Standalone Game Builder | `scripts/build_games.py` compiling 20 locked standalone `games/n<1-4>-w<1-5>-<slug>.html` (`allow_relative_local=False`). | M1 (DONE) | survey_specs |
+| F07 | Week 1 Practical HTML Game (N1–N4): Phishing, Smishing, Quishing & Social Engineering | Interactive inbox/SMS/QR/header inspection & action routing across N1–N4. | M2 (DONE) | ORIGINAL_REQUEST |
+| F08 | Week 2 Practical HTML Game (N1–N4): Accounts, Wachtwoorden, 2FA & KopieID | Live `<canvas>` password-crack lab, 2FA pairing, school-PC hygiene, KopieID BSN redaction, RBAC hardening across N1–N4. | M2 (DONE) | ORIGINAL_REQUEST |
+| F09 | Week 3 Practical HTML Game (N1–N4): Online Fraude, Geldezels, Crypto & AI-Deepfakes | Smartphone/waveform voice-clone defense, webshop forensic browser, geldezels (HALT), crypto address poisoning & Arup deepfake CFO across N1–N4. | M3 (DONE) | ORIGINAL_REQUEST |
+| F10 | Week 4 Practical HTML Game (N1–N4): Ransomware, Updates, Netwerken & BYOD | Interactive floorplan (`Publicroam`/VPN/USB/3-2-1 backup) + live `<canvas>` ransomware propagation & isolation crisis across N1–N4. | M3 (DONE) | ORIGINAL_REQUEST |
+| F11 | Week 5 Practical HTML Game (N1–N4): Cyber Response Desk, Welzijn & Praktijkexamen (≥80%) | 8-step sequencer, 13-meldpunten router (non-shaming trauma-informed sextortion care), AVG/spookfactuur/meldcultuur, ≥80% certificate across N1–N4. | M4 (DONE) | ORIGINAL_REQUEST |
+| F12 | True 4-Level MBO Differentiation Across All 20 Games | Genuine N1 (`1F` ≤12w/zin) → N2 (`2F`/A) → N3 (`2F`-BPV/B) → N4 (`3F`/B–C) differentiation across all 20 games. | M2–M4 (DONE) | ORIGINAL_REQUEST |
+| F13 | Unified Online 5-Week HTML Learning Portal (`index.html`) | Responsive ROC van Amsterdam portal with N1–N4 selector, 5-week roadmap, 4 APG tabs (`lessen`/`uitleg`/`gebeurtenissen`/`paspoort`), and 1-page A4 Voortgangspaspoort. | M5 (DONE) | ORIGINAL_REQUEST |
+| F14 | Teacher Hub, Curriculum Matrix, Embed Generator & Code Verifier (`docent.html` + `README.md`) | Alignment matrix, 20-game Canvas embed generator, `Verificatiecode-Checker`, and `README.md`. | M5 (DONE) | survey_specs |
+| F15 | Canvas LMS `.imscc` Export Builder (Master + 4 Per-Level Packages) | `scripts/build_imscc.py` producing 5 deterministic CC 1.1.0 + Canvas Extensions `.imscc` packages with Dual-Delivery assignments & allowlisted wiki pages. | M6 (DONE) | ORIGINAL_REQUEST |
+| F16 | Automated Canvas `.imscc` Integrity & Allowlist Validator | `scripts/validate_imscc.py` enforcing 7-phase integrity, `STRICT_122_CANVAS_CSS`, and zero-CDN purity. | M6 (DONE) | survey_specs |
+| F17 | Opaque-Box 4-Tier E2E Test Suite (Baseline 127 Tests) | `TEST_INFRA.md`, `tests/e2e/test_tier{1..4}_*.py`, `TEST_READY.md` (127 tests across A1–A9). | E2E (DONE) | Project Pattern |
+| F18 | Rounds 1–3 Final Acceptance & Tier 5 Hardening | 160/160 unit + 127/127 E2E passing at commit `598996c`. | M7 (DONE) | Project Pattern |
+| F19 | Complete 5-Phase MBO Lesson, 20 Case-Study & 20 Teacher-Plan Data Layer + Zero-Westpoort Guard | `src/lessons/lesson-data.js` (ES5 literals: 5-phase buildup N1–N4 × W1–W5, 20 real-world case dossiers with timeline/redFlags/analysisQuestions/checklists, 20 Docentenlesplannen + answer keys, N1 ≤12w/zin, trauma-informed W5 sextortion care) + automated zero-Westpoort regression test across all production files. | M8 | Round 4 Request, spec_miner_r4 |
+| F20 | ElevenLabs TTS v1 Voice Pipeline & Honest Multi-Tier Narration Engine | `assets/audio/narration-manifest.json` (200 Dutch clips across N1–N4 × W1–W5 with SHA-256 hashes & subtitles), pure-stdlib `scripts/generate_elevenlabs_audio.py` (`eleven_multilingual_v2` without `language_code`, `?output_format=mp3_44100_128`, clamped speed `0.7–1.2`, SHA-256 cache, `--concurrency 1`, 429 backoff, `--dry-run`/`--list-voices`/`--verify-voice`/`--scan-existing`), and zero-404 `src/lessons/narration.js` (`ElevenLabs MP3` → `nl-NL speechSynthesis` → `captions-only`) with mandatory honest `[data-voice-source-badge]`. | M8 | Round 4 Request, spec_miner_r4, explorer_r4_media |
+| F21 | Zero-CDN Dual-Renderer 3D Instructional Engine & 5 Week-Specific 3D Models | `src/lessons/engine3d.js` (WebGL1 primary `preserveDrawingBuffer: true` + automatic Canvas2D 3D software fallback + `?renderer=2d`, orbit/touch/keyboard controls, `prefers-reduced-motion`, ≥44×44px projected HTML `<button>` hotspot pins, 5-step camera choreography) + 5 domain-authentic procedural 3D models (`src/lessons/models3d-w{1..5}.js`: W1 Phishing Werkplek, W2 Accountkluis/2FA/KopieID-lagen, W3 Fraude/Deepfake/Betaalketen, W4 Netwerktopologie/Ransomware-isolatie, W5 Cyber Response Desk/8-Stappenplan-Podium). | M9 | Round 4 Request, explorer_r4_media, spec_miner_r4 |
+| F22 | Hybrid Supporting Video Clips (Interactive Motion-Video Studio Player + Pre-Rendered `.mp4`/`.webm`/`.vtt`) | `src/lessons/video-studio.js` (zero-CDN 16:9 animated ROCvA Canvas/SVG explainer player for W1–W5 × N1–N4 with play/pause/scene-skip/scrubber/speed/JS-captions/transcript/reduced-motion/narration sync) + `scripts/build_media.py` (deterministic PyAV + Pillow encoder) producing `media/w{1..5}-uitleg.{mp4,webm,vtt}` (H.264+AAC + VP9+Opus + Dutch WebVTT, ≤6 MB total, optional `--mux-audio` for ElevenLabs voiceovers). | M10 | Round 4 Request, explorer_r4_media, spec_miner_r4 |
+| F23 | Complete 5-Phase Standalone Lesson Builder & 20 Self-Contained Lesson Pages (`lessons/*.html`) | `src/lessons/lesson-shell.css`, `src/lessons/lesson-shell.js`, and pure-stdlib `scripts/build_lessons.py` compiling 20 zero-CDN standalone lesson pages (`lessons/n{1..4}-w{1..5}-les.html`) combining Fase 1 Opener, Fase 2 3D Model + Video Studio, Fase 3 Casus + Checklist + Printable A4 Naslagkaart, Fase 4 Praktijkgame Bridge (`SafeStorage`), and Fase 5 Reflection + Canvas Copy, working online, in `?embed=true`, and offline `file://`. | M11 | Round 4 Request, spec_miner_r4 |
+| F24 | Online Portal & Teacher Hub Complete-Lesson Upgrade (`index.html`, `docent.html`, `portal/*`, `README.md`) | Adds `[data-launch-lesson="n<L>-w<W>"]` + 5-phase progress indicators on portal week cards (preserving exact 3 `<link>`, 4 `<script>`, 4 APG tabs, 5 `[data-launch-game]`, 6-SVG BBox, 1-page Paspoort PDF), filterable/printable Docentenlesplannen + Casus-antwoordsleutels (`#lesplannen`), ElevenLabs Docentstem status/guide (`#elevenlabs-audio`), Dual Embed Generator mode (`Praktijkgame` default \| `Complete Les`), and updated `README.md`. | M12 | Round 4 Request, explorer_r4_codebase, spec_miner_r4 |
+| F25 | Complete-Lesson Canvas LMS `.imscc` Exports & Extended Validator | Upgrades `scripts/build_imscc.py`, `scripts/validate_imscc.py`, `canvas-export/*.imscc`, `canvas-export/README-CANVAS.md`, and `tests/unit/test_m6_imscc.py`: enriched Lesopbouw/Casus/Checklist wiki pages (N1 ≤12w/zin), new `n<L>-week-<W>-3d-video.html` Dual-Delivery wiki pages (HTTPS `<iframe>` + native `<video>` from `web_resources/media/` + offline download from `web_resources/lessons/` + transcript), upgraded Docentenhandleiding, Fase 5 Reflectie in Assignments, Phase 7 zero-CDN scan on `web_resources/lessons/*.html`, preserving `web_resources/games/` (20/5 exact) & `STRICT_122_CANVAS_CSS`. | M13 | Round 4 Request, explorer_r4_codebase, spec_miner_r4 |
+| F26 | Round 4 Opaque-Box E2E Test Suite Extension & HTTP Range `206` Server | Extends `TEST_INFRA.md`, `tests/e2e/helpers.py` (RFC 9110 `Accept-Ranges: bytes` / `206` + Round 4 opaque-box helpers), `test_harness_selftest.py`, `tests/e2e/test_r4_lessons_3d_video.py` (Tiers 1–4 across complete lessons, 3D, video, cases, ElevenLabs honesty, zero-Westpoort, portal/docent/IMSCC), and `TEST_READY.md` while keeping all 127 baseline E2E tests intact. | E2E-R4 | Project Pattern, explorer_r4_media |
+| F27 | Round 4 Final Acceptance (All Unit + E2E Tiers 1–4 100% Pass) & Tier 5 Adversarial Hardening | Phase 1: Full unit suite + sequential E2E Tiers 1→2→3→4→all 100% PASS + Tier 4 Whole-Project Audit; Phase 2: White-box Challenger-initiated Tier 5 hardening (`tests/unit/test_m14_tier5_r4_adversarial.py`) until 0 gaps + Whole-Project Final Audit CLEAN. | M14 | Project Pattern |
 
 ---
 
@@ -112,103 +168,98 @@
 
 | # | Name | Scope | Dependencies | Status | Sub-Orch Conv ID |
 |---|------|-------|-------------|--------|------------------|
-| M1 | Core Engine, Curriculum Data & Build Pipeline | `.gitignore`, `.nojekyll`, `src/shared/*`, `scripts/build_games.py`, `tests/unit/test_m1_core.py` (F01–F06) | none | DONE (Iter 5, 5/5 PASS, 27/27 OK) | 346929a82c7f69b43878dc6c4eb19623 |
-| M2 | Week 1 & Week 2 Interactive HTML Games (N1–N4: 8 Games) | `src/weeks/w1/*`, `src/weeks/w2/*`, `games/n{1..4}-w{1,2}-*.html`, `tests/unit/test_m2_*.py` (F07, F08, F12) | M1 | DONE (10/10 PASS: W1 12/12 + W2 15/15 OK) | c106c48ccb09e4dc4dc82413c7b4224b |
-| M3 | Week 3 & Week 4 Interactive HTML Games (N1–N4: 8 Games) | `src/weeks/w3/*`, `src/weeks/w4/*`, `games/n{1..4}-w{3,4}-*.html`, `tests/unit/test_m3_*.py` (F09, F10, F12) | M1 | DONE (10/10 PASS: W3 11/11 + W4 21/21 OK) | 90b173aaf424489efe9e28063c39ea11 |
-| M4 | Week 5 Crisis Desk & Practical Exam Games (N1–N4: 4 Games) | `src/weeks/w5/*`, `games/n{1..4}-w5-*.html`, `tests/unit/test_m4_w5.py` (F11, F12) | M1 | DONE (Iter 2, 5/5 PASS, 11/11 OK, 12/12 E2E A5) | a3230c52a15be018e10fdacdb914ebee |
-| M5 | Online 5-Week Learning Portal & Teacher Hub | `index.html`, `docent.html`, `portal/*`, `README.md`, `tests/unit/test_m5_portal.py` (F13, F14) | M1, M2, M3, M4 | DONE (Iter 3, 5/5 PASS, 12/12 OK, 0 WCAG/SVG/print fails) | 7d71ecf6ee90f1f01f971e0319dd08fa |
-| M6 | Canvas LMS `.imscc` Export Builder, Packages & Validator | `scripts/build_imscc.py`, `scripts/validate_imscc.py`, `canvas-export/*`, `tests/unit/test_m6_imscc.py` (F15, F16) | M1, M2, M3, M4 | DONE (Iter 2, 5/5 PASS, 36/36 OK, 5/5 `.imscc` E2E-compat) | 6692ba460f4ca809ef0e6d39eed7d11b |
-| E2E | E2E Testing Track (Parallel Opaque-Box Suite) | `TEST_INFRA.md`, `tests/e2e/*`, `TEST_READY.md` (F17) | none (starts now) | DONE (15/15 PASS across E2E-1/2/3; 127 tests; TEST_READY.md published) | 6305d6ca762c8f7eed9dba9ab824b6d0 |
-| M7 | Final Milestone: E2E Tiers 1–4 Pass & Tier 5 Hardening | Phase 1 (Tiers 1→2→3→4 100% pass) + Phase 2 (Tier 5 Adversarial Hardening) (F18) | M5, M6, E2E (`TEST_READY.md`) | IN_PROGRESS | a9d2336f1a8413c8122d8e8e81ed5624 |
+| M1–M7 | Rounds 1–3 Baseline (Core, 20 Games, Portal, Teacher Hub, 5 `.imscc`, M7 Acceptance) | F01–F16, F18 (commit `598996c`: 160/160 unit + 127/127 E2E green, ROC van Amsterdam branding, 0 Westpoort) | none | DONE | historical (`orchestrator_r3`) |
+| E2E | Rounds 1–3 Baseline Opaque-Box E2E Suite (127 Tests) | F17 (`tests/e2e/test_tier{1..4}_*.py`, `TEST_READY.md`) | none | DONE | historical (`sub_orch_e2e_track_r3`) |
+| **M8** | **Complete Lesson/Case/Teacher Data Layer & ElevenLabs Narration Pipeline** | `src/lessons/lesson-data.js`, `src/lessons/narration.js`, `assets/audio/narration-manifest.json`, `scripts/generate_elevenlabs_audio.py`, `tests/unit/test_m8_lessons_narration.py` (F02 guard, F19, F20) | none (Wave 1) | DONE (24/24 M8 unit tests PASS) | a4bbe8572d95ca76af7695dd3b8f8351 |
+| **M9** | **Zero-CDN Dual-Renderer 3D Instructional Engine & 5 Week-Specific 3D Models** | `src/lessons/engine3d.js`, `src/lessons/models3d-w{1..5}.js`, `tests/unit/test_m9_3d_models.py` (F21) | none (Wave 1) | DONE (13/13 M9 unit tests PASS) | c3d554a549144343788fa3c13217bbbd |
+| **E2E-R4** | **Round 4 Opaque-Box E2E Test Suite Extension (Parallel Track)** | `TEST_INFRA.md`, `tests/e2e/helpers.py`, `test_harness_selftest.py`, `tests/e2e/test_r4_lessons_3d_video.py`, `TEST_READY.md` (F26) | none (Wave 1) | DONE (17/17 self-test, 159/159 count gate PASS) | 4ed96df459ccafdc4102c378aed85aa0 |
+| **M10** | **Hybrid Supporting Video Studio Player & Pre-Rendered PyAV `.mp4`/`.webm`/`.vtt` Clips** | `src/lessons/video-studio.js`, `scripts/build_media.py`, `media/w{1..5}-uitleg.{mp4,webm,vtt}` (F22) | M8 (Wave 2) | DONE (15 media files 1.22 MiB, Chromium 206 PASS) | 69c4dd6e7883f7fb06e1b3d13cc0c38b |
+| **M11** | **Complete 5-Phase Lesson Shell, Builder & 20 Standalone Lessons (`lessons/*.html`)** | `src/lessons/lesson-shell.{css,js}`, `scripts/build_lessons.py`, `lessons/n{1..4}-w{1..5}-les.html` (F23) | M8, M9, M10 (Wave 2B) | DONE (20/20 zero-CDN lessons PASS) | direct |
+| **M12** | **Portal (`index.html`), Teacher Hub (`docent.html`) & `README.md` Complete-Lesson Upgrade** | `index.html`, `docent.html`, `portal/portal.{css,js}`, `README.md` (F24) | M8, M11 (Wave 3) | DONE (portal + docent + README PASS) | direct |
+| **M13** | **Complete-Lesson Canvas LMS `.imscc` Exports, Validator & 5 Rebuilt Packages** | `scripts/build_imscc.py`, `scripts/validate_imscc.py`, `canvas-export/*`, `tests/unit/test_m6_imscc.py` (F25) | M8, M10, M11 (Wave 3) | DONE (5/5 `.imscc` 45/15 wiki + 20/5 lessons + 15 media PASS) | direct |
+| **M14** | **Final Milestone: Full Verification, Visual Audit & GitHub Pages Release** | Full unit + E2E Tiers 1–4 acceptance (159/159 E2E PASS + 17/17 self-test + CLI/Zero-Westpoort/visual audit), commit & push to `origin/main` (F27) | M12, M13, E2E-R4 (Wave 4) | DONE (159/159 E2E PASS, 0 failures) | direct |
 
 ---
 
 ## Interface Contracts
 
-### 1. Canonical Game Filenames & URLs (M1 ↔ M2/M3/M4 ↔ M5 ↔ M6 ↔ E2E)
-All 20 standalone single-file HTML games live at exact paths:
-- Week 1: `games/n1-w1-phishing.html`, `games/n2-w1-phishing.html`, `games/n3-w1-phishing.html`, `games/n4-w1-phishing.html`
-- Week 2: `games/n1-w2-accounts.html`, `games/n2-w2-accounts.html`, `games/n3-w2-accounts.html`, `games/n4-w2-accounts.html`
-- Week 3: `games/n1-w3-fraude-ai.html`, `games/n2-w3-fraude-ai.html`, `games/n3-w3-fraude-ai.html`, `games/n4-w3-fraude-ai.html`
-- Week 4: `games/n1-w4-ransomware-netwerk.html`, `games/n2-w4-ransomware-netwerk.html`, `games/n3-w4-ransomware-netwerk.html`, `games/n4-w4-ransomware-netwerk.html`
-- Week 5: `games/n1-w5-crisis-examen.html`, `games/n2-w5-crisis-examen.html`, `games/n3-w5-crisis-examen.html`, `games/n4-w5-crisis-examen.html`
+### 1. Canonical Game & Complete Lesson Paths (Frozen Games + New Lessons + Media)
+- **Existing 20 Standalone Games (`allow_relative_local=False`):**
+  - `games/n{1..4}-w1-phishing.html`, `games/n{1..4}-w2-accounts.html`, `games/n{1..4}-w3-fraude-ai.html`, `games/n{1..4}-w4-ransomware-netwerk.html`, `games/n{1..4}-w5-crisis-examen.html`
+- **Round 4 — 20 Standalone Complete Lessons (`allow_relative_local=False` when compiled):**
+  - `lessons/n{1..4}-w{1..5}-les.html` (exact canonical slug: e.g., `lessons/n1-w1-les.html` .. `lessons/n4-w5-les.html`)
+- **Round 4 — Pre-Rendered Weekly Video Assets (15 files):**
+  - `media/w{1..5}-uitleg.mp4`, `media/w{1..5}-uitleg.webm`, `media/w{1..5}-uitleg.vtt`
+- **Round 4 — Audio Narration Manifest & Drop-in Location:**
+  - `assets/audio/narration-manifest.json`
+  - Generated MP3 paths (when teacher runs ElevenLabs CLI): `assets/audio/n<1-4>/w<1-5>/<clipId>.mp3`
 
-### 2. Week Module ↔ Build Script Contract (`src/weeks/w<N>/` ↔ `scripts/build_games.py`)
-Each `src/weeks/w<N>/` folder (`N` ∈ `1..5`) MUST contain:
-- `manifest.json`:
-  ```json
-  {
-    "week": 1,
-    "slug": "phishing",
-    "title": "Week 1: Phishing, Smishing, Quishing & Social Engineering",
-    "shortTitle": "Phishing & Misleiding",
-    "themeRule": "Eerst checken, dan klikken",
-    "levels": {
-      "1": {
-        "level": 1,
-        "levelName": "MBO Niveau 1 (Entree)",
-        "taalniveau": "1F / A2-B1",
-        "gameTitle": "...",
-        "subtitle": "...",
-        "introHtml": "...",
-        "leerdoelen": ["Herkennen: ...", "Voorkomen: ...", "Handelen: ..."],
-        "frameworks": { "mboRaad": "4.1/4.2 Instap-A", "digComp": ["CS4.2.03"], "sbb": "Voorbereiding K0022", "burgerschap": "Economisch & Sociaal" },
-        "incidentIds": ["belastingdienst-phishing", "um-2019"],
-        "passThreshold": 80,
-        "scaffolding": { "hintsEnabled": true, "readAloud": true, "maxHints": 99 },
-        "tasks": [ /* week-engine-specific practical tasks */ ]
-      }
-      /* "2", "3", "4" */
-    }
-  }
-  ```
-- `style.css`: Week-specific styles (no external `@import` or remote `url(http...)`).
-- `engine.js`: Self-invoking module registering `window.initWeekGame(config, core)` (called automatically on `DOMContentLoaded` by the compiled HTML template with `window.GAME_CONFIG` and `window.ROCvACyber`).
-- **Build CLI (`scripts/build_games.py`)**:
-  - `python3 scripts/build_games.py` — builds all present weeks under `src/weeks/w*`.
-  - `python3 scripts/build_games.py --weeks 1 2` — builds only specified week numbers (enabling parallel conflict-free builds by M2/M3/M4).
-  - `python3 scripts/build_games.py --require-all` — exits non-zero unless all 5 weeks (`w1..w5`) exist and produce all 20 games.
-  - `python3 scripts/build_games.py --check` — validates zero external resource loads (`<script src>`, `<link href>`, `<img src="http...">`, CSS `url(http...)`), valid UTF-8, ROCvA palette tokens, single `<h1>`, and intact `window.GAME_CONFIG` JSON.
+### 2. Normative `VerifyCode` & `SafeStorage` Contract (`src/shared/core.js`)
+- `STORAGE_KEY = 'rocva_cyber_v1'`, `PASS_THRESHOLD = 80`, **`VERIFY_SALT = 'ROCVA_CYBER_MBO_2026'`**.
+- `payload = "v1|N" + level + "|W" + week + "|" + score + "|" + normalized + "|ROCVA_CYBER_MBO_2026"` (UTF-8 FNV-1a 32-bit folded to 4 uppercase hex).
+- Backward-compatible `SafeStorage` top-level `lessons` support (`SafeStorage.getLessonProgress(level, week)` / `SafeStorage.saveLessonProgress(level, week, patch)`):
+  - `store.lessons["n<L>-w<W>"] = { completedPhases: [1..5], openerAnswer: "...", checkedChecklist: [...], reflection: { confidence: 1..5, privateAction: "...", stageAction: "..." }, updatedAt: ISO }` (preserved across `saveGameResult()` and self-healed on corrupt payloads).
 
-### 3. Shared Runtime Contract (`window.ROCvACyber` in `src/shared/core.js`)
-Exposed globally in every compiled standalone game and usable by `portal/`:
-- `SafeStorage`: `{ get(key, fallback), set(key, value), remove(key), loadProgress(), saveGameResult({ level, week, score, passed, code, studentName, completedAt }) }` — namespaced under `rocva_cyber_v1`, wrapped in `try/catch` with in-memory fallback.
-- `EmbedMode`: `{ isEmbed(), apply() }` — `true` when `?embed=true` OR `window.self !== window.top`; sets `document.documentElement.dataset.embed = "true"` and hides `[data-hide-in-embed]` elements.
-- `SoundFX`: `{ init(), play(type), isMuted(), setMuted(bool), toggleMute() }` — lazy `AudioContext` on user gesture; types: `'click'`, `'inspect'`, `'success'`, `'error'`, `'alert'`, `'ring'`, `'fanfare'`; mute state persisted via `SafeStorage`.
-- `VerifyCode`: `{ normalizeName(name), computeChecksum(level, week, score, name), generate(level, week, score, name), verify(code, name) }`
-  - **Exact Deterministic Algorithm (normative across JS & Python)**:
-    - `normalized = name.trim().toLowerCase().replace(/\s+/g, ' ')`
-    - `payload = "v1|N" + level + "|W" + week + "|" + score + "|" + normalized + "|ROCVA_CYBER_WESTPOORT_2026"`
-    - UTF-8 bytes of `payload` hashed with **FNV-1a 32-bit** (`offset = 0x811c9dc5`, `prime = 0x01000193`), folded via `((h >>> 16) ^ (h & 0xffff)) & 0xffff`, formatted as 4 uppercase hex digits (`0000`–`FFFF`).
-    - Output format: `ROCVA-N<level>-W<week>-<score>-<4HEX>` (requires integer `level` ∈ `1..4`, `week` ∈ `1..5`, `score` ∈ `80..100`, non-empty `normalized`).
-    - `verify(code, name)` returns `{ valid: boolean, level?, week?, score?, reason? }`.
-- `HUD`: `{ mount(containerEl, opts), setProgress(done, total), setScore(pct), incrementErrors(), setFeedback(kind, title, explanation, ruleRef?), onReset(fn) }` — renders accessible progress checklist, error counter (`foutenteller`), live score %, `Opnieuw` reset button, mute button, optional N1 read-aloud toggle, and `aria-live="polite"` feedback region.
-- `Certificate`: `{ show(containerEl, { level, week, gameTitle, score, passThreshold, onRetry }) }` — unlocks when `score >= 80`; renders student name + optional klas form, live ROCvA Westpoort SVG certificate preview, `Printen / Opslaan als PDF` (`window.print()`), `Download Certificaat (SVG)`, and `Kopieer verificatiecode` (`ROCVA-N*-W*-*`).
-- `CurriculumData` (`window.ROCVA_CURRICULUM` from `src/shared/curriculum-data.js`): exposes `levels` (1..4), `weeks` (1..5), `basisregels` (6), `redFlags` (9), `incidentSteps` (8), `meldpunten` (13), `incidents` (16+ verified), and `frameworks`.
-- `SVGScenes` (`window.ROCvASVG` from `src/shared/svg-scenes.js`): ROCvA Westpoort emblem SVG, realistic device frames, semantic status icons, shield celebration canvas helper.
+### 3. Lesson Data & Narration Manifest Contract (M8 ↔ M9/M10/M11/M12/M13)
+- **`src/lessons/lesson-data.js`** (`window.ROCVA_LESSONS` + Node CommonJS `module.exports`, strictly **ES5 `var` literals** so `build_imscc.py` / `build_lessons.py` can parse it cleanly in pure Python stdlib without Node):
+  - `ROCVA_LESSONS.version = '1.0.0'`
+  - `ROCVA_LESSONS.weeks["1".."5"]`: `{ week, slug, title, shortTitle, themeRule, model3dId, model3dTitle, videoTitle, videoScenes: [4 scenes: { index, id, title, visualType, durationSec, keyPoint }], levels: { "1".."4": { level, week, totalMinutes, phaseMinutes: [f1,f2,f3,f4,f5], introClipId, leerdoelen: [3], bpvContext, opener: { prompt, options: [{ id, label, feedback, isRecommended }] }, theoryBlocks: [{ heading, body, ruleRef }], model3dSteps: [5 steps: { step, hotspotId, title, pillar, body, clipId }], videoNarration: [4 scenes: { sceneIndex, clipId, text, captions: [{ start, end, text }] }], caseDossier: { id, incidentId, title, contextBadge, scenarioNl, timeline: [{ step, dateLabel, event }], redFlagIds: [...], analysisQuestions: [{ id, question, hint, modelAnswer }], checklistTitle, checklistItems: [{ id, text }] }, reflection: { summaryPoints: [3], selfCheckPrompts: [2..3], privatePlaceholder, stagePlaceholder }, teacherPlan: { materials: [...], phaseGuide: [{ phase, minutes, werkvorm, guidance }], differentiationTips: [...], discussionQuestions: [3], caseAnswerKey: [...], careNote } } } }`
+  - **N1 Readability Rule:** Every student-facing sentence in `level === 1` (`opener`, `theoryBlocks`, `model3dSteps`, `videoNarration`, `caseDossier.scenarioNl`/`timeline`/`analysisQuestions`/`checklistItems`, `reflection`) MUST be **≤12 words/sentence** (matching `test_m1_core.py` & `test_m6_imscc.py`) and zero unguided N4 jargon.
+  - **Trauma-Informed Sextortion Rule (W5):** Explicitly affirm `"Het is niet jouw schuld"` / `"Het is nooit jouw schuld"`, zero victim-blaming, zero explicit descriptions.
+- **`assets/audio/narration-manifest.json`** (200 clips: `n<1-4>-w<1-5>-intro`, `n<1-4>-w<1-5>-3d-s<1-5>`, `n<1-4>-w<1-5>-video-s<1-4>`):
+  - Schema: `{ schemaVersion: "1.0.0", provider: "elevenlabs", apiEndpoint: "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}", defaultModelId: "eleven_multilingual_v2", defaultOutputFormat: "mp3_44100_128", voiceId: null, voiceName: null, updatedAt: "...", clips: { "<clipId>": { id, level, week, kind, index, title, text, textSha256, cacheSha256, file, status: "pending"|"generated", estimatedDurationSec, durationSec, voiceSettings: { stability, similarity_boost, style, use_speaker_boost, speed }, subtitles: [{ start, end, text }] } } }`
+- **`src/lessons/narration.js`** (`window.ROCvANarration` + Node CommonJS):
+  - API: `{ init(manifest, opts), getClip(clipId), getVoiceSource(clipId), getBadgeInfo(clipId), play(clipId, callbacks), pause(), stop(), isPlaying(), setRate(r), setMuted(bool) }`
+  - Strict Priority: `(1)` Local MP3 ONLY if `clip.status === "generated"` (never probes missing files → zero 404 console errors) → `(2)` Dutch `speechSynthesis` (`nl-NL`, silent-safe `onerror`) → `(3)` Timed caption cue fallback.
+  - Honest Badge Contract: `data-voice-source="elevenlabs" | "speech-synthesis" | "captions-only"` — NEVER claims ElevenLabs is active when `status !== "generated"`.
+- **`scripts/generate_elevenlabs_audio.py`** (pure Python 3.12 stdlib):
+  - Flags: `--manifest`, `--out-dir`, `--voice-id`, `--model` (default `eleven_multilingual_v2`), `--output-format` (default `mp3_44100_128`), `--weeks`, `--levels`, `--kinds`, `--concurrency` (default `1`, max `5`), `--dry-run`, `--list-voices`, `--verify-voice`, `--scan-existing`, `--force`, `--rebuild-manifest`, `--api-base-url`, `--mux-videos`.
+  - MUST omit `language_code` when `model == "eleven_multilingual_v2"`; clamp `speed` to `[0.7, 1.2]` (omit on `eleven_v3`/`eleven_v4`); pass `output_format` as query parameter; never leak `xi-api-key`.
 
-### 4. Stable Public DOM / Accessibility Contract (Portal, Games & E2E)
-- Every HTML page has `lang="nl"`, `<meta charset="UTF-8">`, responsive `<meta name="viewport">`, descriptive `<title>`, `<meta name="description">`, exactly **one `<h1>`**, semantic `<header>`, `<main>`, and unique descriptive `id`/`data-testid` attributes on primary interactive landmarks:
-  - Portal (`index.html`): `[data-level-select="1..4"]`, `[data-week-card="1..5"]`, `[data-tab="lessen|uitleg|gebeurtenissen|paspoort"]`, `[data-launch-game="n<1-4>-w<1-5>"]`, `[data-print-passport]`.
-  - Teacher Hub (`docent.html`): `[data-verify-code-input]`, `[data-verify-name-input]`, `[data-verify-submit]`, `[data-verify-result]`, `[data-embed-level]`, `[data-embed-week]`, `[data-embed-code]`.
-  - Standalone Games (`games/n*-w*-*.html`): `[data-game-root]`, `[data-game-level]`, `[data-game-week]`, `[data-hud-score]`, `[data-hud-errors]`, `[data-hud-progress]`, `[data-btn-reset]`, `[data-btn-mute]`, `[data-feedback-banner]` (`aria-live="polite"`), `[data-explanation-toggle]` (collapsible lesson explanation + real-world incident drawer), `[data-certificate-panel]`, `[data-student-name-input]`, `[data-generate-cert-btn]`, `[data-verify-code-output]`, `[data-btn-print-cert]`, `[data-btn-download-cert]`.
+### 4. Interactive 3D Instructional Engine Contract (M9 ↔ M11 ↔ E2E-R4)
+- **`src/lessons/engine3d.js`** (`window.ROCvA3D`) & **`src/lessons/models3d-w{1..5}.js`** (`window.ROCVA_3D_MODELS["w1".."w5"]`):
+  - `ROCvA3D.mount(stageEl, { scene, steps, onStepChange, onInteract, preferRenderer })` returns controller `{ setStep(n), nextStep(), prevStep(), rotateBy(dYaw, dPitch), zoomBy(delta), resetView(), getState(), destroy() }`.
+  - Renders WebGL1 (`preserveDrawingBuffer: true`) primary with automatic transparent fallback to Canvas2D 3D software renderer (when WebGL unavailable or `?renderer=2d` or `preferRenderer === 'canvas2d'`).
+  - Sets live public DOM attributes on `stageEl`: `data-model3d-renderer="webgl|canvas2d"`, `data-model3d-yaw`, `data-model3d-pitch`, `data-model3d-zoom`, `data-model3d-active-step="1..5"`.
+  - Projects all 5 hotspots (`[data-hotspot-id="h1..h5"]`) as real DOM `<button>` elements inside `[data-model3d-hotspots]`, `>=44×44px`, clamped inside stage bounds, WCAG 2.1 AA contrast, zero hover-only clues, synced with companion step buttons `[data-model3d-step="1..5"]`.
+  - Supports mouse drag, 1-finger touch drag, keyboard (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`+`/`-`/`R`/`1`–`5`), and respects `prefers-reduced-motion: reduce`.
 
-### 5. Canvas LMS `.imscc` Contract (M6 ↔ E2E)
-- CLI build: `python3 scripts/build_imscc.py [--base-url https://meuwsene-rocva.github.io/Cyber-awareness] [--out-dir canvas-export]`
-- CLI validate: `python3 scripts/validate_imscc.py canvas-export/` (exits `0` if ALL `.imscc` files pass every integrity, schema, reference, Canvas allowlist, and zero-CDN check; exits non-zero with detailed diagnostics on any violation).
-- Emitted archives:
-  1. `canvas-export/cyber-awareness-mbo-alle-niveaus.imscc`
-  2. `canvas-export/cyber-awareness-mbo-niveau-1.imscc`
-  3. `canvas-export/cyber-awareness-mbo-niveau-2.imscc`
-  4. `canvas-export/cyber-awareness-mbo-niveau-3.imscc`
-  5. `canvas-export/cyber-awareness-mbo-niveau-4.imscc`
+### 5. Hybrid Video Studio & Pre-Rendered Media Contract (M10 ↔ M11 ↔ M13 ↔ E2E-R4)
+- **`src/lessons/video-studio.js`** (`window.ROCvAVideoStudio`):
+  - `ROCvAVideoStudio.mount(containerEl, { week, level, storyboard, narrationClips, narrationEngine, mediaPaths })` returns controller `{ play(), pause(), togglePlay(), seekTo(sec), goToScene(idx), setSpeed(rate), setCaptionsVisible(bool), getState(), destroy() }`.
+  - Renders 16:9 `<canvas data-video-canvas>` animated ROCvA motion-graphics storyboard (4 scenes per week), controls (`[data-video-play]`, `[data-video-prev]`, `[data-video-next]`, `[data-video-scrubber]`, `[data-video-speed]`, `[data-video-captions-toggle]`, `[data-video-captions]`, `[data-video-transcript-toggle]`, `[data-voice-source-badge]`), all `>=44×44px`, zero hover-only clues, static keyframe mode under `prefers-reduced-motion: reduce`.
+  - Over `http:`/`https:` ONLY (never in `file://` or static HTML attrs so `allow_relative_local=False` passes cleanly!), optionally offers a mode switch/download button to play or download `../media/w<W>-uitleg.mp4` / `.webm`.
+- **`scripts/build_media.py`**:
+  - CLI: `python3 scripts/build_media.py [--weeks 1 2 3 4 5] [--check] [--mux-audio assets/audio]`
+  - Uses pre-installed `av` (PyAV 19.0.2) + `PIL` (Pillow 13.0.0) + `DejaVuSans-Bold.ttf` to produce deterministic `media/w{1..5}-uitleg.mp4` (H.264+AAC `+faststart`), `media/w{1..5}-uitleg.webm` (VP9+Opus), and `media/w{1..5}-uitleg.vtt` (valid `WEBVTT` Dutch captions). Total size across all 15 files target `<= 6 MB`.
+
+### 6. Stable Public DOM Contract (Portal, Teacher Hub, Games & Complete Lessons)
+- **Portal (`index.html`) — PRESERVE EXISTING + ADD LESSON LAUNCHERS:**
+  - Frozen: exact 3 `<link>`, 4 `<script>`, 0 static `<iframe>`, 0 `[title]`, 0 `fetch()`, 0 direct `localStorage`, exact 4 tabs (`[data-tab="lessen|uitleg|gebeurtenissen|paspoort"]`), `[data-level-select="1..4"]`, 5 `[data-week-card="1..5"]`, exact 5 `[data-launch-game="n<1-4>-w<1-5>"]`, 6-SVG BBox containment, `[data-print-passport]` (exact 1 A4 portrait page).
+  - New: exact 5 `[data-launch-lesson="n<1-4>-w<1-5>"]` anchors pointing to `lessons/n<1-4>-w<1-5>-les.html` + `[data-lesson-progress-badge="1..5"]`.
+- **Teacher Hub (`docent.html`) — PRESERVE EXISTING + ADD LESPLANNEN & ELEVENLABS:**
+  - Frozen: exact 3 `<link>`, 4 `<script>`, 0 `<a href*="canvas-export">`, `[data-verify-code-input]`, `[data-verify-name-input]`, `[data-verify-submit]`, `[data-verify-result]`, `[data-embed-level]`, `[data-embed-week]`, `[data-embed-code]` (defaulting to `games/n<L>-w<W>-<slug>.html?embed=true`!).
+  - New: `[data-embed-target="game|lesson"]` mode switch (default `game`), `#lesplannen` (`[data-plan-level]`, `[data-plan-week]`, `[data-teacher-plan-view]`, `[data-print-lesson-plan]`), `#elevenlabs-audio` (`[data-elevenlabs-status]`).
+- **Complete Lessons (`lessons/n<1-4>-w<1-5>-les.html`):**
+  - Document contract: `lang="nl"`, UTF-8 `<meta charset>`, responsive `<meta name="viewport">`, non-empty `<title>` & `<meta name="description">`, single `<h1>`, `<header>`, single `<main>`, `0` external/relative static asset refs (`allow_relative_local=False`), `0` Westpoort references, ROC van Amsterdam inline logo & palette, `>=44×44px` touch targets, `0` hover-only clues, `?embed=true` hiding `[data-hide-in-embed]`.
+  - Landmarks: `[data-lesson-root]`, `[data-lesson-level="1..4"]`, `[data-lesson-week="1..5"]`, `[data-phase-nav]`, `[data-phase-btn="1..5"]`, `[data-phase-panel="1..5"]`, `[data-opener-option]`, `[data-model3d-stage]`, `[data-model3d-canvas]`, `[data-model3d-hotspots]`, `[data-hotspot-id]`, `[data-model3d-step="1..5"]`, `[data-model3d-callout]`, `[data-model3d-rotate]`, `[data-model3d-zoom]`, `[data-video-player]`, `[data-video-canvas]`, `[data-video-play]`, `[data-video-scrubber]`, `[data-video-captions]`, `[data-video-transcript-toggle]`, `[data-video-speed]`, `[data-voice-source-badge]`, `[data-case-dossier]`, `[data-checklist-root]`, `[data-print-naslagkaart]`, `[data-lesson-launch-game="n<1-4>-w<1-5>"]`, `[data-reflection-form]`, `[data-reflection-save]`, `[data-reflection-copy]`.
+
+### 7. Complete-Lesson Canvas LMS `.imscc` Contract (M13 ↔ E2E-R4)
+- CLI build: `python3 scripts/build_imscc.py [--base-url https://meuwsene-rocva.github.io/Cyber-awareness] [--out-dir canvas-export]` (pure Python stdlib, bit-deterministic).
+- CLI validate: `python3 -I scripts/validate_imscc.py canvas-export/` (exits `0` with `0` issues).
+- Emitted archives (5 unchanged canonical names):
+  - `cyber-awareness-mbo-alle-niveaus.imscc`: 6 modules, **45 wiki pages** (5 core + 20 `n<L>-week-<W>-uitleg.html` + 20 `n<L>-week-<W>-3d-video.html`), **20 assignments** (Dual-Delivery game + Fase 5 Reflectie), **20 `web_resources/games/*.html`** (exact SHA-256), **20 `web_resources/lessons/*.html`** (exact SHA-256, zero-CDN verified), **15 `web_resources/media/w{1..5}-uitleg.{mp4,webm,vtt}`**.
+  - `cyber-awareness-mbo-niveau-{1..4}.imscc`: 6 modules, **15 wiki pages** (5 core + 5 uitleg + 5 3d-video), **5 assignments**, **5 `web_resources/games/*.html`**, **5 `web_resources/lessons/*.html`**, **15 `web_resources/media/*`**.
+- Strict Canvas HTML allowlist (`STRICT_122_CANVAS_CSS`): zero `font-weight` (use `<strong>`), zero `rel` on `<a>`, zero `sandbox` on `<iframe>`, `scope="col"` on `<th>`, N1 ≤12 words/sentence outside `<details>`, zero Westpoort references, `<video controls="controls" playsinline="playsinline" preload="metadata" width="854" height="480">` + `<source>` + `<track>` strictly using allowlisted attributes!
 
 ---
 
 ## Verification & Quality Gates
-- **Unit tests (per milestone)**: `python3 -m unittest discover -s tests/unit -p "test_m<N>_*.py" -v` (and full `tests/unit/` suite on primary Reviewer).
-- **JS syntax checks**: `node --check` on all `.js` modules + extracted `<script>` blocks of compiled `.html` games.
-- **Standalone game build & zero-CDN check**: `python3 scripts/build_games.py --weeks <...> --check`.
-- **Browser runtime verification (Playwright headless Chromium)**: zero `console.error`, zero `pageerror`, desktop (`1366×768`) + iPad (`768×1024`), `?embed=true` mode, real interactive play through to ≥80% certificate + valid `ROCVA-N*-W*-*` code generation!
-- **Canvas `.imscc` validation**: `python3 scripts/validate_imscc.py canvas-export/` + `unzip -t canvas-export/*.imscc`.
-- **E2E Suite**: Defined in `TEST_INFRA.md` / `TEST_READY.md` (`tests/e2e/`); 100% pass required in M7 Phase 1 before Phase 2 Adversarial Hardening.
+- **Unit tests (per milestone & full suite)**: `python3 -m unittest discover -s tests/unit -p "test_m*.py" -v`
+- **JS syntax checks**: `node --check` on all `.js` modules + extracted `<script>` blocks of compiled `.html` games and lessons.
+- **Standalone game & lesson build + zero-CDN check**: `python3 scripts/build_games.py --check-only --require-all` & `python3 scripts/build_lessons.py --check-only --require-all`.
+- **Media check**: `python3 scripts/build_media.py --check`.
+- **ElevenLabs dry-run check**: `python3 scripts/generate_elevenlabs_audio.py --dry-run`.
+- **Canvas `.imscc` validation**: `python3 -I scripts/validate_imscc.py canvas-export/` + `unzip -t canvas-export/*.imscc`.
+- **Zero-Westpoort check**: 0 occurrences across all production files & all 5 `.imscc` archives.
+- **E2E Suite**: `python3 tests/e2e/run_e2e.py --self-test --verify-counts -v` and sequential `--tier 1` → `--tier 2` → `--tier 3` → `--tier 4` → `--all -v` (100% PASS required in M14 Phase 1 before Phase 2 Adversarial Hardening).

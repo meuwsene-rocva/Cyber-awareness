@@ -204,19 +204,49 @@ class TestCommittedCanvasExportsReadOnly(unittest.TestCase):
     def test_programmatic_validate_imscc_all_five_clean_and_expected_counts(self) -> None:
         expected = {
             "cyber-awareness-mbo-alle-niveaus.imscc": dict(
-                bundled_games=20, assignments=20, wiki_pages=25, assignment_groups=4, modules=6
+                bundled_games=20,
+                bundled_lessons=20,
+                bundled_media=15,
+                assignments=20,
+                wiki_pages=45,
+                assignment_groups=4,
+                modules=6,
             ),
             "cyber-awareness-mbo-niveau-1.imscc": dict(
-                bundled_games=5, assignments=5, wiki_pages=10, assignment_groups=1, modules=6
+                bundled_games=5,
+                bundled_lessons=5,
+                bundled_media=15,
+                assignments=5,
+                wiki_pages=15,
+                assignment_groups=1,
+                modules=6,
             ),
             "cyber-awareness-mbo-niveau-2.imscc": dict(
-                bundled_games=5, assignments=5, wiki_pages=10, assignment_groups=1, modules=6
+                bundled_games=5,
+                bundled_lessons=5,
+                bundled_media=15,
+                assignments=5,
+                wiki_pages=15,
+                assignment_groups=1,
+                modules=6,
             ),
             "cyber-awareness-mbo-niveau-3.imscc": dict(
-                bundled_games=5, assignments=5, wiki_pages=10, assignment_groups=1, modules=6
+                bundled_games=5,
+                bundled_lessons=5,
+                bundled_media=15,
+                assignments=5,
+                wiki_pages=15,
+                assignment_groups=1,
+                modules=6,
             ),
             "cyber-awareness-mbo-niveau-4.imscc": dict(
-                bundled_games=5, assignments=5, wiki_pages=10, assignment_groups=1, modules=6
+                bundled_games=5,
+                bundled_lessons=5,
+                bundled_media=15,
+                assignments=5,
+                wiki_pages=15,
+                assignment_groups=1,
+                modules=6,
             ),
         }
         for name, exp_stats in expected.items():
@@ -226,7 +256,7 @@ class TestCommittedCanvasExportsReadOnly(unittest.TestCase):
             for stat_k, stat_v in exp_stats.items():
                 self.assertEqual(rep.stats.get(stat_k), stat_v, f"{name} stat {stat_k}")
 
-            # Verify per-level archives bundle exclusively that level's 5 games
+            # Verify per-level archives bundle exclusively that level's 5 games & 5 lessons (+ all 15 shared media)
             if "niveau-" in name:
                 lvl_num = name.rsplit("niveau-", 1)[1].split(".", 1)[0]
                 with zipfile.ZipFile(arch, "r") as zf:
@@ -236,6 +266,13 @@ class TestCommittedCanvasExportsReadOnly(unittest.TestCase):
                         self.assertTrue(
                             Path(b).name.startswith(f"n{lvl_num}-w"),
                             f"{name} bundled wrong level game: {b}",
+                        )
+                    bundled_lessons = [m for m in zf.namelist() if m.startswith("web_resources/lessons/")]
+                    self.assertEqual(len(bundled_lessons), 5)
+                    for bl in bundled_lessons:
+                        self.assertTrue(
+                            Path(bl).name.startswith(f"n{lvl_num}-w"),
+                            f"{name} bundled wrong level lesson: {bl}",
                         )
 
     def test_bundled_games_byte_identical_to_games_dir_and_pass_build_games(self) -> None:

@@ -38,6 +38,8 @@ import zipfile
 DEFAULT_BASE_URL = "https://meuwsene-rocva.github.io/Cyber-awareness"
 DEFAULT_OUT_DIR = "canvas-export"
 DEFAULT_GAMES_DIR = "games"
+DEFAULT_LESSONS_DIR = "lessons"
+DEFAULT_MEDIA_DIR = "media"
 DEFAULT_SRC_DIR = "src"
 
 FIXED_ZIP_DT: tuple[int, int, int, int, int, int] = (2026, 12, 1, 12, 0, 0)
@@ -430,6 +432,28 @@ def load_curriculum_data(js_path: Path) -> dict[str, Any]:
     if not isinstance(root_obj, dict):
         raise ValueError("Parsed ROCVA_CURRICULUM is not an object")
 
+    return {
+        k: v
+        for k, v in root_obj.items()
+        if not (isinstance(v, tuple) and len(v) == 2 and v[0] == "__REF__")
+    }
+
+
+def load_lesson_data(js_path: Path) -> dict[str, Any]:
+    """Parse src/lessons/lesson-data.js purely in Python 3.12 stdlib."""
+    src = js_path.read_text(encoding="utf-8")
+    env: dict[str, Any] = {}
+    for var_name in ("week1", "week2", "week3", "week4", "week5", "weeks"):
+        m = re.search(rf"(?m)^  var {re.escape(var_name)}\s*=\s*", src)
+        if not m:
+            raise ValueError(f"Could not find 'var {var_name} =' in {js_path}")
+        env[var_name] = _JSLiteralParser(src, m.end(), env).parse_value()
+    m_root = re.search(r"(?m)^  var ROCVA_LESSONS\s*=\s*", src)
+    if not m_root:
+        raise ValueError(f"Could not find 'var ROCVA_LESSONS =' in {js_path}")
+    root_obj = _JSLiteralParser(src, m_root.end(), env).parse_value()
+    if not isinstance(root_obj, dict):
+        raise ValueError("Parsed ROCVA_LESSONS is not an object")
     return {
         k: v
         for k, v in root_obj.items()
@@ -1440,6 +1464,19 @@ def _render_docentenhandleiding_page(
         "</div>"
     )
 
+    # 6. Complete 5-Phase Lessons, 3D Models, Supporting Videos & ElevenLabs
+    parts.append(
+        f'<div style="{STYLE_CARD}">'
+        f'<h2 style="{STYLE_H2}">6. Complete 5-Fasen Lessen, 3D-Modellen, Video\'s &amp; ElevenLabs Docentstem</h2>'
+        '<p style="margin: 0 0 8px 0;">Elke weekmodule biedt een volledige 5-fasen lesopbouw: <strong>Fase 1 Start &amp; Activeren</strong> → <strong>Fase 2 Interactief 3D-Instructiemodel &amp; Uitlegvideo</strong> → <strong>Fase 3 Echte Praktijkcasus &amp; Checklist</strong> → <strong>Fase 4 Praktijkgame (≥80%)</strong> → <strong>Fase 5 Reflectie &amp; Transfer</strong>.</p>'
+        '<ul style="margin: 0; padding-left: 20px;">'
+        '<li style="margin-bottom: 5px;"><strong>3D-Modellen &amp; Video-uitleg:</strong> elke week heeft een eigen Canvas-pagina <code>3D-Model &amp; Video-uitleg</code> met zowel de gehoste complete les (<code>?embed=true</code>), een lokaal gebundelde <code>MP4/WebM/VTT</code>-uitlegvideo als de volledige offline lesdownload (<code>Bestanden → lessons/</code>).</li>'
+        f'<li style="margin-bottom: 5px;"><strong>Docentenlesplannen &amp; Casus-antwoordsleutels:</strong> alle 20 uitgewerkte lesplannen met werkvormen en bespreekvragen staan printklaar in <a href="{esc(base_url)}/docent.html#lesplannen" target="_blank" style="{STYLE_LINK_RED}"><strong>docent.html#lesplannen</strong></a>.</li>'
+        '<li style="margin-bottom: 0;"><strong>Eigen stem via ElevenLabs:</strong> genereer alle 200 Nederlandse clips met <code>python3 scripts/generate_elevenlabs_audio.py --voice-id &lt;ID&gt; --mux-videos</code>. Zolang er geen MP3-bestanden gegenereerd zijn, gebruiken lessen automatisch de browser-voorleesstem (<code>nl-NL</code>) en ondertiteling.</li>'
+        "</ul>"
+        "</div>"
+    )
+
     parts.append(_nav_footer(is_n1=False))
     return "\n".join(parts)
 
@@ -1451,6 +1488,7 @@ def _render_week_uitleg_page(
     curriculum: dict[str, Any],
     manifest: dict[str, Any],
     asg_id: str,
+    lesson_week: dict[str, Any] | None = None,
 ) -> str:
     is_n1 = level == 1
     lcfg = manifest["levels"][str(level)]
@@ -1720,6 +1758,42 @@ def _render_week_uitleg_page(
             "</div>"
         )
 
+    # 8b. Round 4 Fase 3 Praktijkcasus, Checklist & 3D/Video Link (strict N1 <= 12w/zin!)
+    if lesson_week and isinstance(lesson_week.get("levels"), dict):
+        lv_les = lesson_week["levels"].get(str(level))
+        if isinstance(lv_les, dict):
+            dossier = lv_les.get("caseDossier") or {}
+            chk_items = dossier.get("checklistItems") or []
+            chk_li = "".join(
+                f'<li style="margin-bottom: 4px;">{esc(str(ci.get("text", "")))}</li>'
+                for ci in chk_items
+                if isinstance(ci, dict) and ci.get("text")
+            )
+            if dossier.get("title") or chk_li:
+                parts.append(
+                    f'<div style="{STYLE_CARD}">'
+                    f'<h2 style="{STYLE_H2}">'
+                    + (f"Casus: {esc(str(dossier.get('title', '')))}" if is_n1 else f"Fase 3 — Echte Praktijkcasus: {esc(str(dossier.get('title', '')))}")
+                    + "</h2>"
+                    + (f'<p style="margin: 0 0 8px 0;">{esc(str(dossier.get("scenarioNl", "")))}</p>' if dossier.get("scenarioNl") else "")
+                    + (f'<h3 style="{STYLE_H3}">{esc(str(dossier.get("checklistTitle", "Checklist")))}</h3><ul style="margin: 0; padding-left: 20px;">{chk_li}</ul>' if chk_li else "")
+                    + "</div>"
+                )
+            vid_slug = f"n{level}-week-{week}-3d-video"
+            parts.append(
+                f'<div style="{STYLE_SURFACE}">'
+                f'<h2 style="{STYLE_H2}">' + ("3D-model en video" if is_n1 else "Fase 2 — Interactief 3D-Model &amp; Uitlegvideo") + "</h2>"
+                + (
+                    '<p style="margin: 0 0 10px 0;">Bekijk het 3D-model en de korte video.</p>'
+                    if is_n1
+                    else f'<p style="margin: 0 0 10px 0;">Verken het 3D-model <strong>{esc(str(lesson_week.get("model3dTitle", "")))}</strong> en bekijk de uitlegvideo voor Week {week}.</p>'
+                )
+                + f'<p style="margin: 0;"><a href="$WIKI_REFERENCE$/pages/{esc(vid_slug)}" style="{STYLE_LINK_DARK}"><strong>'
+                + ("Open 3D-model en video" if is_n1 else f"Open 3D-Model &amp; Video-uitleg Week {week} (Niveau {level})")
+                + "</strong></a></p>"
+                + "</div>"
+            )
+
     # 9. CTA to Assignment
     cta_text = (
         f"Start de game: {lcfg['gameTitle']}"
@@ -1763,6 +1837,128 @@ def _render_week_uitleg_page(
     return "\n".join(parts)
 
 
+def _render_week_3d_video_page(
+    *,
+    level: int,
+    week: int,
+    manifest: dict[str, Any],
+    lesson_week: dict[str, Any],
+    asg_id: str,
+    base_url: str,
+) -> str:
+    """Render Canvas-allowlist-safe Fase 2 3D-Model & Video-uitleg Dual-Delivery wiki page."""
+    is_n1 = level == 1
+    lv_les = (lesson_week.get("levels") or {}).get(str(level)) or {}
+    model_title = str(lesson_week.get("model3dTitle") or manifest["shortTitle"])
+    video_title = str(lesson_week.get("videoTitle") or manifest["shortTitle"])
+    lesson_filename = f"n{level}-w{week}-les.html"
+    hosted_lesson_url = f"{base_url}/lessons/{lesson_filename}"
+    embed_lesson_url = f"{hosted_lesson_url}?embed=true"
+    offline_lesson_href = (
+        f"$IMS-CC-FILEBASE$/lessons/{lesson_filename}?canvas_download=1&amp;canvas_qs_download_frd=1"
+    )
+    iframe_title = f"Complete Les Week {week}: {model_title} (MBO Niveau {level})"
+
+    parts: list[str] = []
+    if is_n1:
+        parts.append(
+            f'<div style="{STYLE_HERO}">'
+            f'<p style="margin: 0 0 6px 0; font-size: 13px; color: #E5E7EB;"><strong>ROC van Amsterdam · Week {week} · Niveau 1</strong></p>'
+            f'<h2 style="margin: 0 0 6px 0; font-size: 22px; color: #FFFFFF;">3D-model en video: {esc(manifest["shortTitle"])}</h2>'
+            '<p style="margin: 0; font-size: 14px; color: #FFFFFF;">Draai het 3D-model. Kijk daarna de korte video.</p>'
+            "</div>"
+        )
+    else:
+        parts.append(
+            f'<div style="{STYLE_HERO}">'
+            f'<p style="margin: 0 0 6px 0; font-size: 13px; color: #E5E7EB;"><strong>ROC van Amsterdam (Alle mbo-colleges) · Week {week} · MBO Niveau {level}</strong></p>'
+            f'<h2 style="margin: 0 0 6px 0; font-size: 22px; color: #FFFFFF;">Fase 2 — 3D-Model &amp; Video-uitleg: {esc(model_title)}</h2>'
+            '<p style="margin: 0; font-size: 14px; color: #FFFFFF;">Interactieve complete les met 3D-model, uitlegvideo, echte casus en offline download.</p>'
+            "</div>"
+        )
+
+    # Dual-Delivery 1: Hosted HTTPS iframe to Complete Lesson (?embed=true)
+    parts.append(
+        f'<div style="{STYLE_CARD}">'
+        f'<h2 style="{STYLE_H2}">' + ("1. Interactief 3D-model" if is_n1 else "1. Interactieve Complete Les (3D-Model, Video &amp; Casus)") + "</h2>"
+        + (
+            '<p style="margin: 0 0 10px 0;">Gebruik de 5 knoppen. Zo leer je alle stappen.</p>'
+            if is_n1
+            else '<p style="margin: 0 0 10px 0;">Verken alle 5 stappen van het interactieve 3D-model en de geanimeerde Video Studio rechtstreeks in Canvas:</p>'
+        )
+        + f'<iframe src="{esc(embed_lesson_url)}" title="{esc(iframe_title)}" '
+        + 'width="100%" height="860" '
+        + 'style="width: 100%; height: 860px; border: 1px solid #DCE2EA; border-radius: 8px; background-color: #FFFFFF; display: block;" '
+        + 'allowfullscreen="allowfullscreen" allow="fullscreen" loading="lazy"></iframe>'
+        + '<p style="margin: 10px 0 0 0; font-size: 14px;">'
+        + f'<a href="{esc(hosted_lesson_url)}" target="_blank" style="{STYLE_LINK_RED}"><strong>'
+        + ("Open les in nieuw tabblad" if is_n1 else "Open complete les op volledig scherm")
+        + "</strong></a> · "
+        + f'<a href="{offline_lesson_href}" style="{STYLE_LINK_DARK}"><strong>'
+        + ("Download offline les" if is_n1 else f"Download offline complete les ({esc(lesson_filename)})")
+        + "</strong></a></p>"
+        + "</div>"
+    )
+
+    # Dual-Delivery 2: Native Canvas HTML5 <video> with bundled MP4 + WebM + Dutch WebVTT
+    parts.append(
+        f'<div style="{STYLE_SURFACE}">'
+        f'<h2 style="{STYLE_H2}">' + (f"2. Video: {esc(video_title)}" if is_n1 else f"2. Lokale Uitlegvideo — {esc(video_title)}") + "</h2>"
+        + (
+            '<p style="margin: 0 0 10px 0;">Deze video werkt ook zonder externe website.</p>'
+            if is_n1
+            else '<p style="margin: 0 0 10px 0;">Direct afspeelbare micro-video met Nederlandse ondertiteling (lokaal meegeleverd in dit Canvas-pakket):</p>'
+        )
+        + '<video controls="controls" playsinline="playsinline" preload="metadata" width="854" height="480">\n'
+        + f'  <source src="$IMS-CC-FILEBASE$/media/w{week}-uitleg.mp4" type="video/mp4"/>\n'
+        + f'  <source src="$IMS-CC-FILEBASE$/media/w{week}-uitleg.webm" type="video/webm"/>\n'
+        + f'  <track kind="subtitles" srclang="nl" label="Nederlands" src="$IMS-CC-FILEBASE$/media/w{week}-uitleg.vtt" default="default"/>\n'
+        + "</video>"
+        + "</div>"
+    )
+
+    # Accessible full Dutch transcript & 5 3D step summaries inside <details>
+    narr_items = lv_les.get("videoNarration") or []
+    scenes = lesson_week.get("videoScenes") or []
+    transcript_rows: list[str] = []
+    for idx, nr in enumerate(narr_items):
+        sc_t = str((scenes[idx] if idx < len(scenes) else {}).get("title") or f"Scène {idx + 1}")
+        txt = str(nr.get("text") or "")
+        transcript_rows.append(f'<li style="margin-bottom: 6px;"><strong>Scène {idx + 1} ({esc(sc_t)}):</strong> {esc(txt)}</li>')
+
+    step_rows: list[str] = []
+    for st in lv_les.get("model3dSteps") or []:
+        step_rows.append(
+            f'<li style="margin-bottom: 5px;"><strong>Stap {esc(str(st.get("step", "")))} — {esc(str(st.get("title", "")))} ({esc(str(st.get("pillar", "")))}):</strong> {esc(str(st.get("body", "")))}</li>'
+        )
+
+    parts.append(
+        '<details style="background-color: #FFFFFF; border: 1px solid #DCE2EA; border-radius: 8px; padding: 14px; margin-bottom: 14px;">'
+        "<summary><strong>Uitgeschreven tekst (transcript) &amp; 5 stappen uit het 3D-model</strong></summary>"
+        '<h3 style="margin: 12px 0 6px 0; font-size: 16px; color: #1B1918;">Video-transcript</h3>'
+        f'<ol style="margin: 0 0 12px 0; padding-left: 20px;">{"".join(transcript_rows)}</ol>'
+        '<h3 style="margin: 10px 0 6px 0; font-size: 16px; color: #1B1918;">5 Stappen 3D-instructiemodel</h3>'
+        f'<ol style="margin: 0; padding-left: 20px;">{"".join(step_rows)}</ol>'
+        "</details>"
+    )
+
+    # Next step CTA to Assignment
+    parts.append(
+        f'<div style="{STYLE_SOFT_RED}">'
+        '<p style="margin: 0;">'
+        f'<a href="$WIKI_REFERENCE$/pages/n{level}-week-{week}-uitleg" style="{STYLE_LINK_DARK}"><strong>'
+        + ("Terug naar uitleg" if is_n1 else f"Terug naar Uitleg &amp; Casus Week {week}")
+        + "</strong></a> · "
+        f'<a href="$CANVAS_OBJECT_REFERENCE$/assignments/{esc(asg_id)}" style="{STYLE_LINK_RED}"><strong>'
+        + ("Start praktijkgame" if is_n1 else f"Ga naar Praktijkgame Week {week} (≥80%)")
+        + "</strong></a></p>"
+        "</div>"
+    )
+
+    parts.append(_nav_footer(is_n1=is_n1))
+    return "\n".join(parts)
+
+
 def _render_assignment_html(
     *,
     level: int,
@@ -1790,7 +1986,7 @@ def _render_assignment_html(
             f'<p style="margin: 0 0 6px 0; font-size: 13px; color: #4A5A6B;"><strong>ROC van Amsterdam</strong> · Week {week} · Niveau 1</p>'
             f'<h2 style="{STYLE_H2}">Game: {esc(game_title)}</h2>'
             f'<p style="margin: 0 0 8px 0; font-size: 15px; color: #2B3440;">{esc(subtitle)}</p>'
-            f'<p style="margin: 0; font-size: 14px;">Lees eerst de <a href="$WIKI_REFERENCE$/pages/n1-week-{week}-uitleg" style="{STYLE_LINK_RED}"><strong>uitleg van Week {week}</strong></a>.</p>'
+            f'<p style="margin: 0; font-size: 14px;">Lees eerst de <a href="$WIKI_REFERENCE$/pages/n1-week-{week}-uitleg" style="{STYLE_LINK_RED}"><strong>uitleg van Week {week}</strong></a>. Bekijk ook het <a href="$WIKI_REFERENCE$/pages/n1-week-{week}-3d-video" style="{STYLE_LINK_DARK}"><strong>3D-model en de video</strong></a>.</p>'
             "</div>"
         )
         fallback_block = (
@@ -1804,11 +2000,12 @@ def _render_assignment_html(
         )
         submit_block = (
             f'<div style="{STYLE_SOFT_RED}">'
-            f'<h3 style="{STYLE_H3}">Inleveren in Canvas (minimaal 80%)</h3>'
+            f'<h3 style="{STYLE_H3}">Inleveren en Fase 5 Reflectie (minimaal 80%)</h3>'
             '<ol style="margin: 0; padding-left: 20px; color: #1B1918; font-size: 14px;">'
             '<li style="margin-bottom: 6px;">Speel het hele spel. Haal minimaal <strong>80%</strong>.</li>'
             '<li style="margin-bottom: 6px;">Typ je voor- en achternaam op het certificaat.</li>'
             f'<li style="margin-bottom: 6px;"><strong>Tekstinvoer:</strong> plak je code <code>ROCVA-N1-W{week}-&lt;SCORE&gt;-&lt;4HEX&gt;</code> en je naam.</li>'
+            '<li style="margin-bottom: 6px;"><strong>Fase 5 Reflectie:</strong> schrijf op wat jij thuis en op stage doet.</li>'
             '<li style="margin-bottom: 0;"><strong>Of bestand:</strong> upload je <strong>ROC van Amsterdam Certificaat</strong> (PDF of SVG).</li>'
             "</ol>"
             "</div>"
@@ -1819,7 +2016,7 @@ def _render_assignment_html(
             f'<p style="margin: 0 0 6px 0; font-size: 13px; color: #4A5A6B;"><strong>ROC van Amsterdam (Alle mbo-colleges)</strong> · Week {week} · {esc(level_name)}</p>'
             f'<h2 style="{STYLE_H2}">Praktijkgame — {esc(game_title)}</h2>'
             f'<p style="margin: 0 0 8px 0; font-size: 15px; color: #2B3440;">{esc(subtitle)}</p>'
-            f'<p style="margin: 0; font-size: 14px; color: #1B1918;">Lees zo nodig eerst de <a href="$WIKI_REFERENCE$/pages/n{level}-week-{week}-uitleg" style="{STYLE_LINK_RED}"><strong>uitleg en echte gebeurtenissen van Week {week}</strong></a>.</p>'
+            f'<p style="margin: 0; font-size: 14px; color: #1B1918;">Bekijk eerst de <a href="$WIKI_REFERENCE$/pages/n{level}-week-{week}-uitleg" style="{STYLE_LINK_RED}"><strong>uitleg &amp; casus van Week {week}</strong></a> en het <a href="$WIKI_REFERENCE$/pages/n{level}-week-{week}-3d-video" style="{STYLE_LINK_DARK}"><strong>3D-model &amp; de video</strong></a>.</p>'
             "</div>"
         )
         fallback_block = (
@@ -1833,13 +2030,14 @@ def _render_assignment_html(
         )
         submit_block = (
             f'<div style="{STYLE_SOFT_RED}">'
-            f'<h3 style="{STYLE_H3}">Inleveren voor beoordeling in Canvas SpeedGrader (minimaal 80%)</h3>'
+            f'<h3 style="{STYLE_H3}">Inleveren &amp; Fase 5 Reflectie voor Canvas SpeedGrader (minimaal 80%)</h3>'
             '<ol style="margin: 0; padding-left: 20px; color: #1B1918; font-size: 14px;">'
             '<li style="margin-bottom: 6px;">Speel alle praktijkopdrachten in de game uit tot een score van <strong>minimaal 80%</strong>.</li>'
             '<li style="margin-bottom: 6px;">Vul op het certificaatscherm je <strong>volledige voor- en achternaam</strong> (en optioneel je klas) in.</li>'
+            '<li style="margin-bottom: 6px;"><strong>Fase 5 Reflectie &amp; Transfer:</strong> noteer 1 concreet actiepunt voor thuis/privé en 1 voor je school of stage (BPV) — of gebruik de knop <em>Kopieer reflectie + code</em> in de complete les.</li>'
             '<li style="margin-bottom: 0;">Kies één van deze twee inlevermanieren via de knop <strong>Opdracht inleveren</strong>:'
             '<ul style="margin: 6px 0 0 0; padding-left: 18px;">'
-            f'<li style="margin-bottom: 4px;"><strong>Tekstinvoer (snelst):</strong> kopieer en plak je unieke <strong>verificatiecode</strong> in het formaat <code>ROCVA-N{level}-W{week}-&lt;SCORE&gt;-&lt;4HEX&gt;</code> samen met je volledige naam (exact zoals op het certificaat).</li>'
+            f'<li style="margin-bottom: 4px;"><strong>Tekstinvoer (snelst):</strong> kopieer en plak je unieke <strong>verificatiecode</strong> in het formaat <code>ROCVA-N{level}-W{week}-&lt;SCORE&gt;-&lt;4HEX&gt;</code> samen met je volledige naam en korte Fase 5 reflectie.</li>'
             '<li><strong>Bestandsupload:</strong> sla je <strong>ROC van Amsterdam Certificaat</strong> op als <strong>PDF</strong> (via <em>Printen / Opslaan als PDF</em>) of download het <strong>SVG-certificaat</strong> (<code>.pdf</code>, <code>.svg</code>, <code>.png</code>, <code>.jpg</code>) en upload dit bestand.</li>'
             "</ul>"
             "</li>"
@@ -1976,9 +2174,10 @@ def _build_files_meta_xml(file_entries: list[tuple[str, str]]) -> bytes:
         {f"{{{XSI_NS}}}schemaLocation": CCC_SCHEMA_LOC},
     )
     folders = _add_el(root, f"{{{CCC_NS}}}folders")
-    fld = _add_el(folders, f"{{{CCC_NS}}}folder", attrib={"path": "games"})
-    _add_el(fld, f"{{{CCC_NS}}}hidden", "false")
-    _add_el(fld, f"{{{CCC_NS}}}locked", "false")
+    for folder_name in ("games", "lessons", "media"):
+        fld = _add_el(folders, f"{{{CCC_NS}}}folder", attrib={"path": folder_name})
+        _add_el(fld, f"{{{CCC_NS}}}hidden", "false")
+        _add_el(fld, f"{{{CCC_NS}}}locked", "false")
 
     files_el = _add_el(root, f"{{{CCC_NS}}}files")
     for file_id, display_name in file_entries:
@@ -2219,7 +2418,10 @@ def build_package(
     spec: PackageSpec,
     curriculum: dict[str, Any],
     manifests: dict[int, dict[str, Any]],
+    lessons_data: dict[str, Any],
     game_bytes_map: dict[str, bytes],
+    lesson_bytes_map: dict[str, bytes],
+    media_bytes_map: dict[str, bytes],
     base_url: str,
     out_dir: Path,
 ) -> Path:
@@ -2278,9 +2480,13 @@ def build_package(
             front_page=is_front,
         ).encode("utf-8")
 
-    # 2. Level-Adapted Weekly Wiki Pages (n<L>-week-<W>-uitleg.html)
+    # 2. Level-Adapted Weekly Wiki Pages:
+    #    - n<L>-week-<W>-uitleg.html (Fase 1 & 3 Theorie, Casus & Checklist)
+    #    - n<L>-week-<W>-3d-video.html (Fase 2 Dual-Delivery 3D-Model + Native MP4/WebM/VTT + Transcript)
+    lesson_weeks = lessons_data.get("weeks") or {}
     for wk in range(1, 6):
         mf = manifests[wk]
+        lw_data = lesson_weeks.get(str(wk)) or {}
         for lvl in spec.levels:
             wslug = f"n{lvl}-week-{wk}-uitleg"
             wid = make_canvas_id(f"{pkg}:wiki:{wslug}", "i")
@@ -2294,6 +2500,7 @@ def build_package(
                 curriculum=curriculum,
                 manifest=mf,
                 asg_id=asg_ids[(lvl, wk)],
+                lesson_week=lw_data,
             )
             entries[whref] = _render_wiki_document(
                 title=title,
@@ -2302,7 +2509,28 @@ def build_package(
                 front_page=False,
             ).encode("utf-8")
 
-    # 3. Assignments (HTML + assignment_settings.xml) + Bundled Offline Games
+            vslug = f"n{lvl}-week-{wk}-3d-video"
+            vid = make_canvas_id(f"{pkg}:wiki:{vslug}", "i")
+            wiki_ids[vslug] = vid
+            vhref = f"wiki_content/{vslug}.html"
+            wiki_resources.append((vid, vhref))
+            vtitle = f"3D-Model & Video-uitleg Week {wk}: {mf['shortTitle']} (MBO Niveau {lvl})"
+            vbody = _render_week_3d_video_page(
+                level=lvl,
+                week=wk,
+                manifest=mf,
+                lesson_week=lw_data,
+                asg_id=asg_ids[(lvl, wk)],
+                base_url=base_url,
+            )
+            entries[vhref] = _render_wiki_document(
+                title=vtitle,
+                identifier=vid,
+                body_html=vbody,
+                front_page=False,
+            ).encode("utf-8")
+
+    # 3. Assignments (HTML + assignment_settings.xml) + Bundled Games, Complete Lessons & Media
     assignment_resources: list[tuple[str, str, str]] = []
     game_resources: list[tuple[str, str]] = []
     files_meta_entries: list[tuple[str, str]] = []
@@ -2339,6 +2567,22 @@ def build_package(
             entries[fhref] = game_bytes_map[game_filename]
             game_resources.append((fid, fhref))
             files_meta_entries.append((fid, game_filename))
+
+            # Bundled offline standalone complete lesson (exact byte-for-byte copy, NEVER Attachment!)
+            lesson_filename = f"n{lvl}-w{wk}-les.html"
+            lfid = make_canvas_id(f"{pkg}:file:lessons/{lesson_filename}", "i")
+            lfhref = f"web_resources/lessons/{lesson_filename}"
+            entries[lfhref] = lesson_bytes_map[lesson_filename]
+            game_resources.append((lfid, lfhref))
+            files_meta_entries.append((lfid, lesson_filename))
+
+    # Bundled pre-rendered weekly micro-videos & Dutch WebVTT subtitles (all 15 files in every archive)
+    for media_filename in sorted(media_bytes_map):
+        mfid = make_canvas_id(f"{pkg}:file:media/{media_filename}", "i")
+        mfhref = f"web_resources/media/{media_filename}"
+        entries[mfhref] = media_bytes_map[media_filename]
+        game_resources.append((mfid, mfhref))
+        files_meta_entries.append((mfid, media_filename))
 
     # 4. Build Exact 6 Modules (Module 1: Start & Naslagwerk; Modules 2..6: Week 1..5)
     modules: list[_ModuleSpec] = []
@@ -2437,6 +2681,16 @@ def build_package(
                 pos_idx += 1
                 mitems.append(
                     _ModuleItemSpec(
+                        item_id=make_canvas_id(f"{pkg}:module_item:{mkey}:{pos_idx:02d}:vid_n{lvl}", "i"),
+                        content_type="WikiPage",
+                        title=f"3D-Model & Video-uitleg Week {wk}: {mf['shortTitle']} (MBO Niveau {lvl})",
+                        indent=1,
+                        identifierref=wiki_ids[f"n{lvl}-week-{wk}-3d-video"],
+                    )
+                )
+                pos_idx += 1
+                mitems.append(
+                    _ModuleItemSpec(
                         item_id=make_canvas_id(f"{pkg}:module_item:{mkey}:{pos_idx:02d}:asg_n{lvl}", "i"),
                         content_type="Assignment",
                         title=_format_assignment_title(wk, str(lcfg["gameTitle"]), lvl),
@@ -2452,7 +2706,7 @@ def build_package(
                     _ModuleItemSpec(
                         item_id=make_canvas_id(f"{pkg}:module_item:{mkey}:01:sh_theorie", "i"),
                         content_type="ContextModuleSubHeader",
-                        title="1. Theorie, Uitleg & Echte Gebeurtenissen",
+                        title="1. Lesopbouw, Casus, 3D-Model & Video-uitleg",
                         indent=0,
                         identifierref=None,
                     ),
@@ -2464,14 +2718,21 @@ def build_package(
                         identifierref=wiki_ids[f"n{lvl}-week-{wk}-uitleg"],
                     ),
                     _ModuleItemSpec(
-                        item_id=make_canvas_id(f"{pkg}:module_item:{mkey}:03:sh_game", "i"),
+                        item_id=make_canvas_id(f"{pkg}:module_item:{mkey}:03:vid_n{lvl}", "i"),
+                        content_type="WikiPage",
+                        title=f"3D-Model & Video-uitleg Week {wk}: {mf['shortTitle']} (MBO Niveau {lvl})",
+                        indent=1,
+                        identifierref=wiki_ids[f"n{lvl}-week-{wk}-3d-video"],
+                    ),
+                    _ModuleItemSpec(
+                        item_id=make_canvas_id(f"{pkg}:module_item:{mkey}:04:sh_game", "i"),
                         content_type="ContextModuleSubHeader",
-                        title="2. Praktijkopdracht (Interactieve HTML-Game ≥80%)",
+                        title="2. Praktijkopdracht & Reflectie (Interactieve HTML-Game ≥80%)",
                         indent=0,
                         identifierref=None,
                     ),
                     _ModuleItemSpec(
-                        item_id=make_canvas_id(f"{pkg}:module_item:{mkey}:04:asg_n{lvl}", "i"),
+                        item_id=make_canvas_id(f"{pkg}:module_item:{mkey}:05:asg_n{lvl}", "i"),
                         content_type="Assignment",
                         title=_format_assignment_title(wk, str(lcfg["gameTitle"]), lvl),
                         indent=1,
@@ -2528,22 +2789,39 @@ def build_all_packages(
     base_url: str = DEFAULT_BASE_URL,
     out_dir: Path | str = DEFAULT_OUT_DIR,
     games_dir: Path | str = DEFAULT_GAMES_DIR,
+    lessons_dir: Path | str | None = None,
+    media_dir: Path | str | None = None,
     src_dir: Path | str = DEFAULT_SRC_DIR,
 ) -> list[Path]:
-    """Load curriculum/manifests/20 standalone games and emit all 5 .imscc archives."""
+    """Load curriculum/lesson-data/manifests/20 games/20 lessons/15 media and emit all 5 .imscc archives."""
     clean_base_url = validate_base_url(base_url)
     src_path = Path(src_dir)
     games_path = Path(games_dir)
     out_path = Path(out_dir)
 
+    repo_base = src_path.resolve().parent if src_path.is_dir() else Path(__file__).resolve().parent.parent
+    lessons_path = Path(lessons_dir) if lessons_dir is not None else (
+        Path(DEFAULT_LESSONS_DIR) if Path(DEFAULT_LESSONS_DIR).is_dir() else (repo_base / DEFAULT_LESSONS_DIR)
+    )
+    media_path = Path(media_dir) if media_dir is not None else (
+        Path(DEFAULT_MEDIA_DIR) if Path(DEFAULT_MEDIA_DIR).is_dir() else (repo_base / DEFAULT_MEDIA_DIR)
+    )
+
     curriculum_js = src_path / "shared" / "curriculum-data.js"
     if not curriculum_js.is_file():
         raise FileNotFoundError(f"Required curriculum data file missing: {curriculum_js}")
     curriculum = load_curriculum_data(curriculum_js)
+
+    lesson_data_js = src_path / "lessons" / "lesson-data.js"
+    if not lesson_data_js.is_file():
+        raise FileNotFoundError(f"Required lesson data file missing: {lesson_data_js}")
+    lessons_data = load_lesson_data(lesson_data_js)
+
     manifests = load_week_manifests(src_path)
 
     # Verify & load all 20 canonical standalone games byte-for-byte
     game_bytes_map: dict[str, bytes] = {}
+    lesson_bytes_map: dict[str, bytes] = {}
     for wk in range(1, 6):
         slug = str(manifests[wk]["slug"])
         if slug != CANONICAL_WEEK_SLUGS[wk]:
@@ -2554,9 +2832,29 @@ def build_all_packages(
             if not gfile.is_file():
                 raise FileNotFoundError(f"Required standalone HTML game missing: {gfile}")
             raw_bytes = gfile.read_bytes()
-            # Ensure valid UTF-8 before bundling
             raw_bytes.decode("utf-8", errors="strict")
             game_bytes_map[fname] = raw_bytes
+
+            lname = f"n{lvl}-w{wk}-les.html"
+            lfile = lessons_path / lname
+            if not lfile.is_file():
+                raise FileNotFoundError(f"Required standalone HTML complete lesson missing: {lfile}")
+            l_bytes = lfile.read_bytes()
+            l_bytes.decode("utf-8", errors="strict")
+            lesson_bytes_map[lname] = l_bytes
+
+    # Verify & load all 15 weekly micro-video + VTT files byte-for-byte
+    media_bytes_map: dict[str, bytes] = {}
+    for wk in range(1, 6):
+        for ext in ("mp4", "webm", "vtt"):
+            mname = f"w{wk}-uitleg.{ext}"
+            mfile = media_path / mname
+            if not mfile.is_file():
+                raise FileNotFoundError(f"Required weekly media asset missing: {mfile}")
+            m_bytes = mfile.read_bytes()
+            if ext == "vtt":
+                m_bytes.decode("utf-8", errors="strict")
+            media_bytes_map[mname] = m_bytes
 
     emitted: list[Path] = []
     for spec in PACKAGE_SPECS:
@@ -2564,7 +2862,10 @@ def build_all_packages(
             spec=spec,
             curriculum=curriculum,
             manifests=manifests,
+            lessons_data=lessons_data,
             game_bytes_map=game_bytes_map,
+            lesson_bytes_map=lesson_bytes_map,
+            media_bytes_map=media_bytes_map,
             base_url=clean_base_url,
             out_dir=out_path,
         )
@@ -2585,7 +2886,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--base-url",
         default=DEFAULT_BASE_URL,
-        help=f"HTTPS base URL where hosted games/portal live (default: {DEFAULT_BASE_URL})",
+        help=f"HTTPS base URL where hosted games/lessons/portal live (default: {DEFAULT_BASE_URL})",
     )
     parser.add_argument(
         "--out-dir",
@@ -2598,9 +2899,19 @@ def main(argv: list[str] | None = None) -> int:
         help=f"Directory containing all 20 built standalone HTML games (default: {DEFAULT_GAMES_DIR})",
     )
     parser.add_argument(
+        "--lessons-dir",
+        default=None,
+        help=f"Directory containing all 20 built standalone complete lessons (default: {DEFAULT_LESSONS_DIR})",
+    )
+    parser.add_argument(
+        "--media-dir",
+        default=None,
+        help=f"Directory containing all 15 weekly MP4/WebM/VTT media files (default: {DEFAULT_MEDIA_DIR})",
+    )
+    parser.add_argument(
         "--src-dir",
         default=DEFAULT_SRC_DIR,
-        help=f"Source directory containing shared/curriculum-data.js and weeks/w1..w5/manifest.json (default: {DEFAULT_SRC_DIR})",
+        help=f"Source directory containing shared/curriculum-data.js, lessons/lesson-data.js and weeks/w1..w5/manifest.json (default: {DEFAULT_SRC_DIR})",
     )
     args = parser.parse_args(argv)
 
@@ -2609,6 +2920,8 @@ def main(argv: list[str] | None = None) -> int:
             base_url=args.base_url,
             out_dir=args.out_dir,
             games_dir=args.games_dir,
+            lessons_dir=args.lessons_dir,
+            media_dir=args.media_dir,
             src_dir=args.src_dir,
         )
     except (ValueError, FileNotFoundError, UnicodeDecodeError, OSError) as exc:

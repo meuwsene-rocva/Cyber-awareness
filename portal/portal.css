@@ -2192,8 +2192,111 @@
   body[data-portal-page="docent"] .framework-card,
   body[data-portal-page="docent"] .dual-delivery-card,
   body[data-portal-page="docent"] .care-box,
-  body[data-portal-page="docent"] .meldcultuur-box {
+  body[data-portal-page="docent"] .meldcultuur-box,
+  body[data-portal-page="docent"] .teacher-plan-card {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 }
+
+/* --------------------------------------------------------------------------
+   13. Round 4 Complete Lessons, Docentenlesplannen & ElevenLabs Guide Styles
+   -------------------------------------------------------------------------- */
+.week-card__badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lesson-progress-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: var(--text-xs, 0.78rem);
+  font-weight: 700;
+  background-color: #EFF6FF;
+  color: #1E40AF;
+  border: 1px solid #BFDBFE;
+}
+
+.lesson-progress-badge--done {
+  background-color: #DCFCE7;
+  color: #166534;
+  border-color: #86EFAC;
+}
+
+.week-card__launch-lesson {
+  width: 100%;
+  justify-content: center;
+}
+
+.plan-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3, 12px);
+  align-items: end;
+  margin-bottom: var(--space-4, 16px);
+}
+
+.embed-controls-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.teacher-plan-view {
+  display: grid;
+  gap: var(--space-4, 16px);
+}
+
+.teacher-plan-card {
+  background-color: var(--roc-bg, #F4F5F7);
+  border: 1px solid var(--roc-border-strong, #CBD5E1);
+  border-radius: var(--radius-sm, 10px);
+  padding: var(--space-4, 16px);
+}
+
+.teacher-plan-card h3 {
+  margin: 0 0 10px;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.teacher-plan-card ul,
+.teacher-plan-card ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.elevenlabs-status-card {
+  background-color: #EFF6FF;
+  border: 1.5px solid #93C5FD;
+  border-left: 5px solid #1D4ED8;
+  border-radius: var(--radius-sm, 10px);
+  padding: var(--space-4, 16px);
+  color: var(--roc-ink, #2B3440);
+  margin-bottom: var(--space-4, 16px);
+}
+
+.elevenlabs-cli-pre {
+  background-color: var(--roc-anthracite, #1B1918);
+  color: #FFFFFF;
+  padding: 14px 16px;
+  border-radius: 10px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+@media (max-width: 900px) {
+  .plan-controls-grid,
+  .embed-controls-grid--three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

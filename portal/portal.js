@@ -201,7 +201,11 @@
     if (svg && typeof svg.getStatusIcon === 'function') {
       return svg.getStatusIcon(kind, { size: size || 18 });
     }
-    return '';
+    var s = size || 18;
+    var path = kind === 'success'
+      ? '<circle cx="12" cy="12" r="9.5"/><path d="M8.2 12.3l2.6 2.6 5.2-5.4"/>'
+      : '<polygon points="7.8,2.5 16.2,2.5 21.5,7.8 21.5,16.2 16.2,21.5 7.8,21.5 2.5,16.2 2.5,7.8"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
   }
 
   function playSound(type) {
@@ -869,6 +873,9 @@
       }
       var lvlMeta = C.getLevel(state.level);
       var games = (progress && progress.games) || {};
+      var lessonsMap = (progress && progress.lessons && typeof progress.lessons === 'object' && !Array.isArray(progress.lessons))
+        ? progress.lessons
+        : {};
       var cardsHtml = '';
 
       for (var i = 0; i < C.weeks.length; i++) {
@@ -893,6 +900,29 @@
           statusText = 'Bezig · Beste: ' + safeScore + '%';
         }
 
+        var lessonRec = Object.prototype.hasOwnProperty.call(lessonsMap, game.id) &&
+          lessonsMap[game.id] && typeof lessonsMap[game.id] === 'object' && !Array.isArray(lessonsMap[game.id])
+          ? lessonsMap[game.id]
+          : null;
+        var donePhases = [];
+        if (lessonRec && Array.isArray(lessonRec.completedPhases)) {
+          for (var dp = 0; dp < lessonRec.completedPhases.length; dp++) {
+            var pVal = parseInt(lessonRec.completedPhases[dp], 10);
+            if (pVal >= 1 && pVal <= 5 && donePhases.indexOf(pVal) === -1) {
+              donePhases.push(pVal);
+            }
+          }
+        }
+        if (isPassed && donePhases.indexOf(4) === -1) {
+          donePhases.push(4);
+        }
+        var doneCount = donePhases.length;
+        var lessonBadgeCls = doneCount >= 5 ? 'lesson-progress-badge lesson-progress-badge--done' : 'lesson-progress-badge';
+        var lessonBadgeText = doneCount >= 5
+          ? 'Les afgerond · 5/5 fasen'
+          : ('Les: ' + doneCount + '/5 fasen');
+        var lessonHref = 'lessons/' + game.id + '-les.html';
+
         var leerdoelen = WEEK_LEVEL_LEERDOELEN[game.id] || [];
         var leerdoelenHtml = leerdoelen.map(function (item) {
           return '<li>' + esc(item) + '</li>';
@@ -916,9 +946,12 @@
           '<article class="week-card" data-week-card="' + wk.week + '">' +
             '<div class="week-card__top">' +
               '<span class="week-card__badge">Week ' + wk.week + ' van 5</span>' +
-              '<span class="status-pill ' + statusClass + '" data-week-status="' + wk.week + '">' +
-                statusIcon + '<span>' + esc(statusText) + '</span>' +
-              '</span>' +
+              '<div class="week-card__badges-row">' +
+                '<span class="' + lessonBadgeCls + '" data-lesson-progress-badge="' + wk.week + '">' + esc(lessonBadgeText) + '</span>' +
+                '<span class="status-pill ' + statusClass + '" data-week-status="' + wk.week + '">' +
+                  statusIcon + '<span>' + esc(statusText) + '</span>' +
+                '</span>' +
+              '</div>' +
             '</div>' +
             '<div class="week-card__visual">' + buildWeekIllustrationSVG(wk.week) + '</div>' +
             '<div class="week-card__title-group">' +
@@ -936,6 +969,9 @@
             '</div>' +
             codeStripHtml +
             '<div class="week-card__actions">' +
+              '<a class="btn btn-dark week-card__launch-lesson" data-launch-lesson="' + esc(game.id) + '" href="' + esc(lessonHref) + '">' +
+                svgIcon('book', 18) + '<span>Open Complete Les: 3D, Video &amp; Casus</span>' +
+              '</a>' +
               '<a class="btn btn-primary week-card__launch" data-launch-game="' + esc(game.id) + '" href="' + esc(game.path) + '">' +
                 svgIcon('shield', 18) + '<span>' + esc(launchLabel) + '</span>' +
               '</a>' +
@@ -2020,8 +2056,9 @@
     }
 
     /* ----------------------------------------------------------------------
-       2. Canvas <iframe> Embed-Code Generator (Canvas-Allowlist-Safe)
+       2. Canvas <iframe> Embed-Code Generator (Dual Mode: Game default | Lesson)
        ---------------------------------------------------------------------- */
+    var embedTargetEl = document.querySelector('[data-embed-target]');
     var embedLevelEl = document.querySelector('[data-embed-level]');
     var embedWeekEl = document.querySelector('[data-embed-week]');
     var embedCodeEl = document.querySelector('[data-embed-code]');
@@ -2030,20 +2067,28 @@
     var embedOpenLink = document.querySelector('[data-embed-open-link]');
     var embedSummaryEl = document.querySelector('[data-embed-game-summary]');
 
-    function buildCanvasIframeSnippet(level, week) {
+    function buildCanvasIframeSnippet(level, week, targetMode) {
+      var mode = targetMode === 'lesson' ? 'lesson' : 'game';
       var game = C.getGameMeta(level, week);
       if (!game) {
         return '';
       }
-      var srcUrl = GITHUB_PAGES_BASE_URL + '/' + game.path + '?embed=true';
+      var relPath = mode === 'lesson'
+        ? ('lessons/n' + level + '-w' + week + '-les.html')
+        : game.path;
+      var srcUrl = GITHUB_PAGES_BASE_URL + '/' + relPath + '?embed=true';
       var cleanGameTitle = String(game.gameTitle || '').trim().replace(
         new RegExp('\\s*\\((?:MBO\\s+)?Niveau\\s+' + level + '\\)\\s*$'),
         ''
       );
-      var safeTitle = esc('ROCvA Cyber Awareness — Week ' + week + ': ' + cleanGameTitle + ' (MBO Niveau ' + level + ')');
+      var titlePrefix = mode === 'lesson'
+        ? 'ROCvA Cyber Awareness — Complete Les Week '
+        : 'ROCvA Cyber Awareness — Week ';
+      var safeTitle = esc(titlePrefix + week + ': ' + cleanGameTitle + ' (MBO Niveau ' + level + ')');
+      var iframeH = mode === 'lesson' ? '860' : '780';
       return (
         '<iframe src="' + srcUrl + '" title="' + safeTitle +
-        '" width="100%" height="780" style="width: 100%; height: 780px; border: 1px solid #DCE2EA; border-radius: 8px; background: #F4F5F7;"' +
+        '" width="100%" height="' + iframeH + '" style="width: 100%; height: ' + iframeH + 'px; border: 1px solid #DCE2EA; border-radius: 8px; background: #F4F5F7;"' +
         ' allow="fullscreen" allowfullscreen="allowfullscreen" loading="lazy"></iframe>'
       );
     }
@@ -2052,6 +2097,7 @@
       if (!embedLevelEl || !embedWeekEl || !embedCodeEl) {
         return;
       }
+      var mode = (embedTargetEl && embedTargetEl.value === 'lesson') ? 'lesson' : 'game';
       var lvl = parseValidLevel(embedLevelEl.value) || 1;
       var wk = parseInt(embedWeekEl.value, 10);
       if (!(wk >= 1 && wk <= 5)) {
@@ -2061,24 +2107,35 @@
       if (!game) {
         return;
       }
-      var snippet = buildCanvasIframeSnippet(lvl, wk);
+      var relPath = mode === 'lesson'
+        ? ('lessons/n' + lvl + '-w' + wk + '-les.html')
+        : game.path;
+      var snippet = buildCanvasIframeSnippet(lvl, wk, mode);
       /* Dual-write BOTH .textContent and .value so text_content() & input_value() match */
       embedCodeEl.textContent = snippet;
       embedCodeEl.value = snippet;
 
       if (embedOpenLink) {
-        embedOpenLink.setAttribute('href', game.path);
+        embedOpenLink.setAttribute('href', relPath);
+        embedOpenLink.textContent = mode === 'lesson'
+          ? 'Open lokale complete les in nieuw tabblad'
+          : 'Open lokale game in nieuw tabblad';
       }
 
       if (embedSummaryEl) {
-        var targetUrl = GITHUB_PAGES_BASE_URL + '/' + game.path + '?embed=true';
+        var targetUrl = GITHUB_PAGES_BASE_URL + '/' + relPath + '?embed=true';
         embedSummaryEl.textContent = '';
 
         var line1 = document.createElement('div');
         var strongTitle = document.createElement('strong');
-        strongTitle.textContent = 'Geselecteerde praktijkgame (Niveau ' + lvl + ' · Week ' + wk + '): ';
+        strongTitle.textContent = (mode === 'lesson' ? 'Geselecteerde complete les' : 'Geselecteerde praktijkgame') +
+          ' (Niveau ' + lvl + ' · Week ' + wk + '): ';
         line1.appendChild(strongTitle);
-        line1.appendChild(document.createTextNode(game.gameTitle + ' (~' + game.estimatedMinutes + ' min · MBO Raad ' + game.mboRaad + ')'));
+        line1.appendChild(document.createTextNode(
+          mode === 'lesson'
+            ? ('5-fasen les (3D-model, uitlegvideo, casus & praktijkgame) — ' + game.gameTitle)
+            : (game.gameTitle + ' (~' + game.estimatedMinutes + ' min · MBO Raad ' + game.mboRaad + ')')
+        ));
         embedSummaryEl.appendChild(line1);
 
         var line2 = document.createElement('div');
@@ -2100,6 +2157,10 @@
     }
 
     if (embedLevelEl && embedWeekEl) {
+      if (embedTargetEl) {
+        embedTargetEl.addEventListener('change', updateEmbedGenerator);
+        embedTargetEl.addEventListener('input', updateEmbedGenerator);
+      }
       embedLevelEl.addEventListener('change', updateEmbedGenerator);
       embedLevelEl.addEventListener('input', updateEmbedGenerator);
       embedWeekEl.addEventListener('change', updateEmbedGenerator);
@@ -2262,6 +2323,102 @@
           }
         });
       }
+    }
+
+    /* ----------------------------------------------------------------------
+       6. Docentenlesplannen & Casus-Antwoordsleutels (#lesplannen)
+       ---------------------------------------------------------------------- */
+    var planLevelEl = document.querySelector('[data-plan-level]');
+    var planWeekEl = document.querySelector('[data-plan-week]');
+    var planViewEl = document.querySelector('[data-teacher-plan-view]');
+    var printPlanBtn = document.querySelector('[data-print-lesson-plan]');
+    var L = window.ROCVA_LESSONS || null;
+
+    function renderTeacherPlan() {
+      if (!planViewEl || !planLevelEl || !planWeekEl) {
+        return;
+      }
+      var lvl = parseValidLevel(planLevelEl.value) || 2;
+      var wk = parseInt(planWeekEl.value, 10);
+      if (!(wk >= 1 && wk <= 5)) {
+        wk = 1;
+      }
+      var wkData = L && L.weeks ? L.weeks[String(wk)] : null;
+      var lvData = wkData && wkData.levels ? wkData.levels[String(lvl)] : null;
+      var gameMeta = C.getGameMeta(lvl, wk);
+      if (!wkData || !lvData) {
+        planViewEl.innerHTML = '<article class="teacher-plan-card"><h3>Lesplan Week ' + wk + ' (Niveau ' + lvl + ')</h3><p>Lesplandata niet geladen.</p></article>';
+        return;
+      }
+      var tp = lvData.teacherPlan || {};
+      var dossier = lvData.caseDossier || {};
+      var phaseRows = (tp.phaseGuide || []).map(function (pg) {
+        return (
+          '<tr>' +
+            '<th scope="row">Fase ' + esc(pg.phase) + '</th>' +
+            '<td>' + esc(pg.minutes) + ' min</td>' +
+            '<td><strong>' + esc(pg.werkvorm) + '</strong></td>' +
+            '<td>' + esc(pg.guidance) + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      var matItems = (tp.materials || []).map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('');
+      var diffItems = (tp.differentiationTips || []).map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('');
+      var discItems = (tp.discussionQuestions || []).map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('');
+      var ansItems = (tp.caseAnswerKey || []).map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('');
+
+      planViewEl.innerHTML =
+        '<article class="teacher-plan-card">' +
+          '<h3>Docentenlesplan — Week ' + wk + ': ' + esc(wkData.shortTitle) + ' (MBO Niveau ' + lvl + ' · ~' + esc(lvData.totalMinutes || 50) + ' min)</h3>' +
+          '<p><strong>Basisregel:</strong> ' + esc(wkData.themeRule) + ' · <strong>3D-model:</strong> ' + esc(wkData.model3dTitle) + ' · <strong>Video:</strong> ' + esc(wkData.videoTitle) + '</p>' +
+          '<p><strong>BPV-context:</strong> ' + esc(lvData.bpvContext) + '</p>' +
+          '<div class="embed-actions no-print" style="margin-top:10px;">' +
+            '<a class="btn btn-dark" href="lessons/n' + lvl + '-w' + wk + '-les.html">Open Complete Les (N' + lvl + ' W' + wk + ')</a>' +
+            (gameMeta ? '<a class="btn btn-secondary" href="' + esc(gameMeta.path) + '">Open Praktijkgame (N' + lvl + ' W' + wk + ')</a>' : '') +
+          '</div>' +
+        '</article>' +
+        '<div class="table-scroll-wrap">' +
+          '<table class="docent-table">' +
+            '<caption>5-Fasen Lesopbouw &amp; Werkvormen (Week ' + wk + ' · Niveau ' + lvl + ')</caption>' +
+            '<thead><tr><th scope="col">Fase</th><th scope="col">Tijd</th><th scope="col">Werkvorm</th><th scope="col">Docentinstructie &amp; Begeleiding</th></tr></thead>' +
+            '<tbody>' + phaseRows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="dual-delivery-grid">' +
+          '<article class="teacher-plan-card">' +
+            '<h3>Benodigde Materialen &amp; Differentiatietips</h3>' +
+            '<ul>' + matItems + '</ul>' +
+            '<h4 style="margin-top:12px;">Differentiatie &amp; Ondersteuning</h4>' +
+            '<ul>' + diffItems + '</ul>' +
+          '</article>' +
+          '<article class="teacher-plan-card">' +
+            '<h3>Klassikale Bespreekvragen &amp; Zorgnotitie</h3>' +
+            '<ol>' + discItems + '</ol>' +
+            (tp.careNote ? '<p style="margin-top:10px;"><strong>Zorgnotitie:</strong> ' + esc(tp.careNote) + '</p>' : '') +
+          '</article>' +
+        '</div>' +
+        '<article class="teacher-plan-card">' +
+          '<h3>Casus-Antwoordsleutel: ' + esc(dossier.title || '') + '</h3>' +
+          '<p>' + esc(dossier.scenarioNl || '') + '</p>' +
+          '<ol style="margin-top:10px;">' + ansItems + '</ol>' +
+        '</article>';
+    }
+
+    if (planLevelEl && planWeekEl && planViewEl) {
+      planLevelEl.addEventListener('change', renderTeacherPlan);
+      planLevelEl.addEventListener('input', renderTeacherPlan);
+      planWeekEl.addEventListener('change', renderTeacherPlan);
+      planWeekEl.addEventListener('input', renderTeacherPlan);
+      renderTeacherPlan();
+    }
+
+    if (printPlanBtn) {
+      printPlanBtn.addEventListener('click', function () {
+        if (typeof window.print === 'function') {
+          window.print();
+        }
+      });
     }
   }
 

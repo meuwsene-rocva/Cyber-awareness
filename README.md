@@ -45,6 +45,20 @@ Elke lesweek is inhoudelijk, taalkundig en interactief gedifferentieerd over all
 
 ---
 
+## Alle 20 Complete 5-Fasen Lessen (3D-Model, Uitlegvideo, Casus & Praktijkgame)
+
+Elke complete les biedt een 5-fasen opbouw (*Start → 3D-Instructiemodel & Uitlegvideo → Echte Praktijkcasus & A4-Naslagkaart → Praktijkgame ≥80% → Reflectie & Canvas-kopie*) en werkt 100% Zero-CDN & offline:
+
+| Lesweek & 3D-Model | Niveau 1 (Entree) | Niveau 2 (Basisberoeps) | Niveau 3 (Vakopleiding) | Niveau 4 (Middenkader) |
+|---|---|---|---|---|
+| **Week 1** — 3D Phishing Werkplek & QR-Desk | [Complete Les N1 W1](lessons/n1-w1-les.html) | [Complete Les N2 W1](lessons/n2-w1-les.html) | [Complete Les N3 W1](lessons/n3-w1-les.html) | [Complete Les N4 W1](lessons/n4-w1-les.html) |
+| **Week 2** — 3D Accountkluis, 2FA & KopieID-Lagen | [Complete Les N1 W2](lessons/n1-w2-les.html) | [Complete Les N2 W2](lessons/n2-w2-les.html) | [Complete Les N3 W2](lessons/n3-w2-les.html) | [Complete Les N4 W2](lessons/n4-w2-les.html) |
+| **Week 3** — 3D Fraude, Deepfake & Betaalketen | [Complete Les N1 W3](lessons/n1-w3-les.html) | [Complete Les N2 W3](lessons/n2-w3-les.html) | [Complete Les N3 W3](lessons/n3-w3-les.html) | [Complete Les N4 W3](lessons/n4-w3-les.html) |
+| **Week 4** — 3D Netwerktopologie & Ransomware-Isolatie | [Complete Les N1 W4](lessons/n1-w4-les.html) | [Complete Les N2 W4](lessons/n2-w4-les.html) | [Complete Les N3 W4](lessons/n3-w4-les.html) | [Complete Les N4 W4](lessons/n4-w4-les.html) |
+| **Week 5** — 3D Cyber Response Desk & 8-Stappenplan | [Complete Les N1 W5](lessons/n1-w5-les.html) | [Complete Les N2 W5](lessons/n2-w5-les.html) | [Complete Les N3 W5](lessons/n3-w5-les.html) | [Complete Les N4 W5](lessons/n4-w5-les.html) |
+
+---
+
 ## Alle 20 Praktische HTML-Games (5 Weken × 4 Niveaus)
 
 Elke link hieronder opent rechtstreeks de zelfstandige, zero-CDN HTML-game:
@@ -59,13 +73,32 @@ Elke link hieronder opent rechtstreeks de zelfstandige, zero-CDN HTML-game:
 
 ---
 
+## ElevenLabs Docentstem & Ondersteunende Micro-Video's
+
+- **Ondersteunende video's (`media/w{1..5}-uitleg.{mp4,webm,vtt}`)**: 5 compacte ROC van Amsterdam uitlegvideo's (H.264+AAC `+faststart` + VP9+Opus + Nederlandse WebVTT-ondertiteling) voor directe weergave in Canvas LMS en online lessen, plus de zero-CDN interactieve Motion-Video Studio in elke les.
+- **ElevenLabs-pipeline (`scripts/generate_elevenlabs_audio.py`)**: 200 Nederlandse inspreekscripts in `assets/audio/narration-manifest.json` met eerlijke automatische fallback (`nl-NL speechSynthesis` + ondertiteling zolang er nog geen lokale MP3-bestanden zijn gegenereerd).
+
+```bash
+# 1. Beschikbare stemmen bekijken en veilig droogdraaien (zonder API-kosten)
+export ELEVENLABS_API_KEY="sk_..."
+python3 scripts/generate_elevenlabs_audio.py --list-voices
+python3 scripts/generate_elevenlabs_audio.py --dry-run
+
+# 2. Eigen docentstem genereren, in de 5 uitlegvideo's muxen en lessen + Canvas-pakketten hercompileren
+python3 scripts/generate_elevenlabs_audio.py --voice-id JOUW_VOICE_ID --mux-videos
+python3 scripts/build_lessons.py --require-all --check
+python3 scripts/build_imscc.py --out-dir canvas-export
+```
+
+---
+
 ## ROCvA Certificaat (≥80%) & Verificatiecodes
 
 - Elke praktijkgame ontgrendelt bij een score van **≥80%** het printbare/PDF/SVG **ROC van Amsterdam Certificaat** en een deterministische verificatiecode in het formaat:
   `ROCVA-N<1-4>-W<1-5>-<80-100>-<4HEX>`
 - De 4-tekens hex-checksum wordt berekend met **FNV-1a 32-bit** over het UTF-8-payload met genormaliseerde studentnaam, niveau, week en score.
-- Studenten leveren hun code (via **Tekstinvoer**) of certificaat (PDF/SVG) in via Canvas, of drukken hun complete 5-weken **Voortgangspaspoort** af in [index.html](index.html).
-- Docenten controleren elke code binnen 2 seconden en 100% lokaal in de browser via de **Verificatiecode-Checker** in [docent.html](docent.html).
+- Studenten leveren hun code (via **Tekstinvoer**) of certificaat (PDF/SVG) in via Canvas, kopiëren hun Fase 5 reflectie + code met één klik, of drukken hun complete 5-weken **Voortgangspaspoort** af in [index.html](index.html).
+- Docenten controleren elke code binnen 2 seconden en 100% lokaal in de browser via de **Verificatiecode-Checker** en raadplegen alle 20 **Docentenlesplannen** in [docent.html](docent.html).
 
 ---
 
@@ -73,7 +106,7 @@ Elke link hieronder opent rechtstreeks de zelfstandige, zero-CDN HTML-game:
 
 De Canvas-exportpakketten (IMS Common Cartridge 1.1.0 + Canvas Extensions) staan onder `canvas-export/`:
 
-- `canvas-export/cyber-awareness-mbo-alle-niveaus.imscc` — Masterpakket (alle 4 MBO-niveaus × 5 weken)
+- `canvas-export/cyber-awareness-mbo-alle-niveaus.imscc` — Masterpakket (alle 4 MBO-niveaus × 5 weken: 45 wikipagina's, 20 opdrachten, 20 games, 20 complete lessen, 15 mediabestanden)
 - `canvas-export/cyber-awareness-mbo-niveau-1.imscc` — MBO Niveau 1 (Entree / 1F)
 - `canvas-export/cyber-awareness-mbo-niveau-2.imscc` — MBO Niveau 2 (Basisberoeps / 2F)
 - `canvas-export/cyber-awareness-mbo-niveau-3.imscc` — MBO Niveau 3 (Vakopleiding / 2F-BPV)
@@ -87,33 +120,29 @@ De Canvas-exportpakketten (IMS Common Cartridge 1.1.0 + Canvas Extensions) staan
 4. Selecteer het gewenste `.imscc`-bestand, kies **Alle inhoud** en klik op **Importeren**.
 
 ### Waarom Dual-Delivery?
-Omdat Canvas Files geüploade HTML-previews standaard sandboxed zonder JavaScript (`allow-scripts`), combineert elke opdracht in de `.imscc`-pakketten twee volledig werkende routes:
-1. **Interactieve HTTPS `<iframe>`-embed (`?embed=true`)**: verbergt automatisch de buitenste header/footer en speelt direct met SVG, Canvas 2D en Web Audio in Canvas.
-2. **Offline HTML-fallback (`web_resources/games/*.html` via `$IMS-CC-FILEBASE$`)**: exact dezelfde zelfstandige zero-CDN HTML-game als directe download bij strenge firewalls of offline gebruik.
+Omdat Canvas Files geüploade HTML-previews standaard sandboxed zonder JavaScript (`allow-scripts`), combineert elke les en opdracht in de `.imscc`-pakketten twee volledig werkende routes:
+1. **Interactieve HTTPS `<iframe>`-embed (`?embed=true`)**: verbergt automatisch de buitenste header/footer en speelt direct met 3D-modellen, Video Studio, SVG, Canvas 2D en Web Audio in Canvas.
+2. **Offline HTML-fallback & native `<video>`**: exact dezelfde zelfstandige zero-CDN HTML-lessen (`web_resources/lessons/*.html`), games (`web_resources/games/*.html`) en lokale MP4/WebM/VTT-uitlegvideo's (`web_resources/media/*`) via `$IMS-CC-FILEBASE$`.
 
 ---
 
 ## CLI-commando's (Bouwen, Valideren & Testen)
 
-De game-builder [scripts/build_games.py](scripts/build_games.py) en Canvas-exportscripts (`scripts/build_imscc.py`, `scripts/validate_imscc.py`) werken volledig met Python 3 stdlib:
+De game- en lesbuilders ([scripts/build_games.py](scripts/build_games.py), [scripts/build_lessons.py](scripts/build_lessons.py)), mediabuilder ([scripts/build_media.py](scripts/build_media.py)), ElevenLabs-CLI ([scripts/generate_elevenlabs_audio.py](scripts/generate_elevenlabs_audio.py)) en Canvas-exportscripts (`scripts/build_imscc.py`, `scripts/validate_imscc.py`):
 
 ```bash
-# Alle 20 standalone HTML-games bouwen & zero-CDN valideren
-python3 scripts/build_games.py --require-all --check --verbose
-
-# Alleen bestaande games read-only valideren
-python3 scripts/build_games.py --check-only --require-all --verbose
-
-# Specifieke weken bouwen
-python3 scripts/build_games.py --weeks 1 2 --check
+# Alle 20 standalone HTML-games & 20 complete lessen bouwen & zero-CDN valideren
+python3 scripts/build_games.py --require-all --check
+python3 scripts/build_lessons.py --require-all --check
+python3 scripts/build_media.py --check
+python3 scripts/generate_elevenlabs_audio.py --dry-run
 
 # Alle 5 Canvas LMS .imscc-pakketten bouwen & streng valideren
 python3 scripts/build_imscc.py --base-url https://meuwsene-rocva.github.io/Cyber-awareness --out-dir canvas-export
-python3 scripts/validate_imscc.py canvas-export/
+python3 -I scripts/validate_imscc.py canvas-export/
 
 # JavaScript-syntax en unit- & Playwright-tests uitvoeren
 node --check portal/portal.js
-python3 -m unittest discover -s tests/unit -p "test_m5_*.py" -v
 python3 -m unittest discover -s tests/unit -p "test_m*.py" -v
 
 # Opaque-box E2E-suite (zie TEST_INFRA.md)
@@ -127,16 +156,20 @@ python3 tests/e2e/run_e2e.py --all -v
 
 ```text
 Cyber-awareness/
-├── index.html                  # Studentenportaal (5-Weekse Route, Uitleg, 21 Incidenten, Voortgangspaspoort)
-├── docent.html                 # Docentenhub (Verificatiecode-Checker, Embed-Generator, Dekkingsmatrix, Canvas-gids)
-├── portal/
-│   ├── portal.css              # ROC van Amsterdam portaal- & printstijlen (WCAG 2.1 AA, zero-CDN)
-│   └── portal.js               # Klassieke portaal- & docentenruntime (zero fetch, zero ES modules)
+├── index.html                  # Studentenportaal (5-Weekse Route + Complete Lessen, Uitleg, 21 Incidenten, Paspoort)
+├── docent.html                 # Docentenhub (Verificatiecode-Checker, Dual Embed, Docentenlesplannen, ElevenLabs)
+├── portal/                     # ROC van Amsterdam portaal- & printstijlen + runtime
+├── assets/
+│   ├── logo-rocva.svg          # Officieel ROC van Amsterdam split-logo
+│   └── audio/narration-manifest.json # 200 Nederlandse spraakscripts (ElevenLabs v1)
+├── media/                      # 15 pre-rendered micro-video's (w1..w5 .mp4/.webm/.vtt)
 ├── src/
 │   ├── shared/                 # Gedeelde tokens, basis-CSS, curriculum-data, SVG-bibliotheek en kernruntime
-│   └── weeks/w1..w5/           # Weekmodules (manifest.json, style.css, engine.js)
+│   ├── weeks/w1..w5/           # Weekmodules voor de 20 praktijkgames
+│   └── lessons/                # Complete-les data, 3D-engine, 5 3D-modellen, Video Studio, narratie & shell
 ├── games/                      # 20 zelfstandige single-file HTML-games (n1..n4 × w1..w5)
-├── scripts/                    # Build- en validatiescripts (build_games.py, build_imscc.py, validate_imscc.py)
+├── lessons/                    # 20 zelfstandige complete 5-fasen HTML-lessen (n1..n4 × w1..w5)
+├── scripts/                    # Build-, media-, ElevenLabs- en Canvas .imscc-scripts
 ├── canvas-export/              # 5 Canvas LMS .imscc-pakketten + README-CANVAS.md
 ├── tests/                      # Unit-, browser- (Playwright) en opaque-box E2E-tests
 ├── PROJECT.md                  # Architectuur, contracten en volledige feature-inventaris

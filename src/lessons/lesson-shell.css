@@ -1,0 +1,1082 @@
+/* ==========================================================================
+   ROC van Amsterdam (Alle mbo-colleges) — Complete 5-Phase Lesson Shell CSS
+   Zero-CDN | WCAG 2.1 AA | >=44px Touch Targets | @media print A4 Naslagkaart
+   ========================================================================== */
+
+.lesson-header {
+  background: var(--roc-anthracite, #1B1918);
+  color: #FFFFFF;
+  border-bottom: 4px solid var(--roc-red, #ED1A3B);
+}
+
+.lesson-header__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lesson-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lesson-header__crest {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.lesson-header__brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.lesson-header__org {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.lesson-header__sub {
+  font-size: 0.85rem;
+  color: #E2E8F0;
+}
+
+.lesson-header__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lesson-header__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.lesson-header__link:hover,
+.lesson-header__link:focus-visible {
+  background: var(--roc-red-text, #C8102E);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+/* Main Shell */
+.lesson-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 18px 40px;
+}
+
+.lesson-hero {
+  background: var(--roc-surface, #FFFFFF);
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-top: 5px solid var(--roc-red, #ED1A3B);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.lesson-hero__eyebrow {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--roc-red-text, #C8102E);
+  margin-bottom: 6px;
+}
+
+.lesson-hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.35rem, 2.4vw, 1.95rem);
+  line-height: 1.22;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.lesson-hero__rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #FEF1F3;
+  border: 1px solid #F6BCC5;
+  color: #8F0B20;
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin: 0 0 10px;
+}
+
+.lesson-hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lesson-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--roc-bg, #F4F5F7);
+  color: var(--roc-ink, #2B3440);
+  border: 1px solid var(--roc-border, #DCE2EA);
+}
+
+.lesson-chip--red {
+  background: #FEF1F3;
+  color: #A60D26;
+  border-color: #F6BCC5;
+}
+
+.lesson-chip--info {
+  background: #DBEAFE;
+  color: #1E40AF;
+  border-color: #BFDBFE;
+}
+
+.lesson-chip--success {
+  background: #DCFCE7;
+  color: #166534;
+  border-color: #BBF7D0;
+}
+
+.lesson-hero__aside {
+  background: var(--roc-bg, #F4F5F7);
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.lesson-progress-track {
+  height: 10px;
+  background: #DCE2EA;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lesson-progress-fill {
+  height: 100%;
+  background: var(--roc-red, #ED1A3B);
+  width: 0%;
+  transition: width 0.25s ease;
+}
+
+.lesson-voice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lesson-voice-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: var(--roc-ink, #2B3440);
+  border: 1px solid var(--roc-border, #DCE2EA);
+}
+
+/* 5-Phase Stepper Navigation */
+.phase-nav {
+  background: var(--roc-surface, #FFFFFF);
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 18px;
+}
+
+.phase-nav__list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.phase-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  min-width: 44px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--roc-border, #DCE2EA);
+  background: var(--roc-bg, #F4F5F7);
+  color: var(--roc-ink, #2B3440);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.phase-btn__num {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--roc-slate, #4A5A6B);
+}
+
+.phase-btn__label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.phase-btn__state {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #166534;
+}
+
+.phase-btn.is-active,
+.phase-btn[aria-selected="true"] {
+  background: var(--roc-red-text, #C8102E);
+  border-color: var(--roc-anthracite, #1B1918);
+  color: #FFFFFF;
+}
+
+.phase-btn.is-active .phase-btn__num,
+.phase-btn[aria-selected="true"] .phase-btn__num,
+.phase-btn.is-active .phase-btn__state,
+.phase-btn[aria-selected="true"] .phase-btn__state {
+  color: #FFFFFF;
+}
+
+.phase-btn.is-done:not(.is-active) {
+  background: #F0FDF4;
+  border-color: #86EFAC;
+}
+
+/* Phase Panel Card */
+.phase-panel {
+  background: var(--roc-surface, #FFFFFF);
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+
+.phase-panel[hidden] {
+  display: none !important;
+}
+
+.phase-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--roc-bg, #F4F5F7);
+}
+
+.phase-panel__head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.phase-panel__time {
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--roc-bg, #F4F5F7);
+  color: var(--roc-ink, #2B3440);
+  border: 1px solid var(--roc-border, #DCE2EA);
+}
+
+.lesson-card {
+  background: var(--roc-bg, #F4F5F7);
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.lesson-card--white {
+  background: #FFFFFF;
+}
+
+.lesson-card--care {
+  background: #EFF6FF;
+  border: 2px solid #93C5FD;
+  border-left: 6px solid #1D4ED8;
+}
+
+.lesson-card h3 {
+  margin: 0 0 10px;
+  font-size: 1.08rem;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.lesson-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.lesson-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+/* Fase 1 Opener */
+.opener-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.opener-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 48px;
+  min-width: 44px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 2px solid var(--roc-border, #DCE2EA);
+  background: #FFFFFF;
+  color: var(--roc-ink, #2B3440);
+  font-size: 0.96rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.opener-btn:hover,
+.opener-btn:focus-visible {
+  border-color: var(--roc-red-text, #C8102E);
+  background: #FEF1F3;
+}
+
+.opener-btn.is-selected {
+  border-color: var(--roc-anthracite, #1B1918);
+  background: #FEF1F3;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.opener-feedback {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 2px solid #15803D;
+  background: #F0FDF4;
+  color: #14532D;
+}
+
+.opener-feedback--warn {
+  border-color: #B45309;
+  background: #FFFBEB;
+  color: #78350F;
+}
+
+/* Fase 2 Theory + 3D Stage + Video Studio */
+.theory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.theory-card {
+  background: var(--roc-bg, #F4F5F7);
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-top: 4px solid var(--roc-anthracite, #1B1918);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.theory-card h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.theory-card__rule {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--roc-red-text, #C8102E);
+}
+
+.model3d-shell {
+  background: var(--roc-bg, #F4F5F7);
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.model3d-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.model3d-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.model3d-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.model3d-stage {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--roc-border, #DCE2EA);
+  background: #E8ECF1;
+  touch-action: none;
+}
+
+.model3d-stage canvas,
+[data-model3d-canvas] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.model3d-stage canvas:active {
+  cursor: grabbing;
+}
+
+[data-model3d-hotspots] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hotspot-3d {
+  position: absolute;
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 3px solid #FFFFFF;
+  background: var(--roc-anthracite, #1B1918);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+
+.hotspot-3d.is-active,
+.hotspot-3d[aria-pressed="true"] {
+  background: var(--roc-red-text, #C8102E);
+  border-color: #FFFFFF;
+}
+
+.hotspot-3d:focus-visible {
+  outline: 3px solid #1D4ED8;
+  outline-offset: 2px;
+}
+
+.model3d-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.model3d-toolbar .btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+}
+
+.model3d-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.model3d-steps {
+  display: grid;
+  gap: 8px;
+}
+
+.model3d-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 44px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--roc-border, #DCE2EA);
+  background: #FFFFFF;
+  color: var(--roc-ink, #2B3440);
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.model3d-step-btn.is-active,
+.model3d-step-btn[aria-pressed="true"] {
+  background: var(--roc-red-text, #C8102E);
+  border-color: var(--roc-anthracite, #1B1918);
+  color: #FFFFFF;
+}
+
+.model3d-callout {
+  background: #FFFFFF;
+  border: 2px solid var(--roc-border, #DCE2EA);
+  border-left: 5px solid var(--roc-red, #ED1A3B);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.model3d-callout__pillar {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--roc-red-text, #C8102E);
+  margin-bottom: 4px;
+}
+
+.model3d-callout h4 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.model3d-callout p {
+  margin: 0;
+  color: var(--roc-ink, #2B3440);
+}
+
+/* Video Studio Shell */
+.vs-root {
+  background: var(--roc-bg, #F4F5F7);
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.vs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.vs-heading-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vs-title {
+  font-size: 1.05rem;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.vs-scene-indicator {
+  font-size: 0.86rem;
+  color: var(--roc-slate, #4A5A6B);
+  font-weight: 600;
+}
+
+.vs-voice-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: var(--roc-anthracite, #1B1918);
+  border: 1px solid var(--roc-border, #DCE2EA);
+}
+
+.vs-stage {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--roc-anthracite, #1B1918);
+  background: var(--roc-anthracite, #1B1918);
+}
+
+.vs-native-video {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.vs-captions {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--roc-anthracite, #1B1918);
+  color: #FFFFFF;
+  font-size: 0.96rem;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.vs-scrubber-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.vs-scrubber {
+  flex: 1 1 auto;
+  min-height: 44px;
+  accent-color: var(--roc-red-text, #C8102E);
+  cursor: pointer;
+}
+
+.vs-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--roc-ink, #2B3440);
+  white-space: nowrap;
+}
+
+.vs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vs-btn,
+.vs-speed {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.vs-speed {
+  width: auto;
+  min-width: 78px;
+  flex: 0 0 auto;
+}
+
+.vs-transcript {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--roc-border, #DCE2EA);
+  display: grid;
+  gap: 10px;
+}
+
+.vs-transcript[hidden] {
+  display: none !important;
+}
+
+.vs-transcript-item {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--roc-bg, #F4F5F7);
+}
+
+/* Fase 3 Case Dossier & Checklist */
+.case-timeline {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.case-timeline__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  background: #FFFFFF;
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.case-timeline__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--roc-anthracite, #1B1918);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.case-qa {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.case-qa__item {
+  background: #FFFFFF;
+  border: 1px solid var(--roc-border, #DCE2EA);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.case-qa__details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--roc-red-text, #C8102E);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.checklist-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--roc-border, #DCE2EA);
+  background: #FFFFFF;
+  cursor: pointer;
+}
+
+.checklist-item input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--roc-red-text, #C8102E);
+  flex-shrink: 0;
+}
+
+.checklist-item.is-checked {
+  border-color: #15803D;
+  background: #F0FDF4;
+}
+
+/* Fase 4 Game Bridge */
+.game-bridge {
+  background: #FFFFFF;
+  border: 2px solid var(--roc-anthracite, #1B1918);
+  border-top: 6px solid var(--roc-red, #ED1A3B);
+  border-radius: 14px;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.game-bridge__status {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--roc-bg, #F4F5F7);
+  border: 1px solid var(--roc-border, #DCE2EA);
+  font-weight: 600;
+}
+
+.game-bridge__status--passed {
+  background: #F0FDF4;
+  border-color: #86EFAC;
+  color: #14532D;
+}
+
+.game-bridge__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Fase 5 Reflection */
+.reflection-form {
+  display: grid;
+  gap: 16px;
+}
+
+.reflection-field {
+  display: grid;
+  gap: 6px;
+}
+
+.reflection-field label {
+  font-weight: 700;
+  color: var(--roc-anthracite, #1B1918);
+}
+
+.reflection-field textarea,
+.reflection-field input[type="text"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--roc-border, #DCE2EA);
+  font-family: inherit;
+  font-size: 0.96rem;
+  color: var(--roc-ink, #2B3440);
+  background: #FFFFFF;
+}
+
+.confidence-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.confidence-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--roc-border, #DCE2EA);
+  background: #FFFFFF;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.confidence-option input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--roc-red-text, #C8102E);
+}
+
+.reflection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.reflection-status {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #F0FDF4;
+  border: 1px solid #86EFAC;
+  color: #14532D;
+  font-weight: 700;
+}
+
+.phase-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--roc-border, #DCE2EA);
+}
+
+.lesson-footer {
+  border-top: 1px solid var(--roc-border, #DCE2EA);
+  background: #FFFFFF;
+  padding: 16px 20px;
+  margin-top: 24px;
+}
+
+.lesson-footer__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--roc-slate, #4A5A6B);
+}
+
+/* Printable Naslagkaart (shown on print) */
+.print-naslagkaart-sheet {
+  display: none;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+  .lesson-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .model3d-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .model3d-stage {
+    height: 360px;
+  }
+
+  .lesson-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .phase-nav__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .lesson-shell {
+    padding: 12px 10px 28px;
+  }
+
+  .phase-panel,
+  .lesson-hero {
+    padding: 16px 14px;
+  }
+
+  .phase-nav__list {
+    grid-template-columns: 1fr;
+  }
+
+  .model3d-stage {
+    height: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A4 Print Naslagkaart */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .no-print,
+  .lesson-header,
+  .lesson-footer,
+  .phase-nav,
+  .phase-footer-nav,
+  .model3d-shell,
+  .vs-root,
+  [data-phase-panel="1"],
+  [data-phase-panel="2"],
+  [data-phase-panel="4"],
+  [data-phase-panel="5"] {
+    display: none !important;
+  }
+
+  .print-naslagkaart-sheet {
+    display: block !important;
+    border: 2px solid #1B1918;
+    border-top: 6px solid #ED1A3B;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+
+  [data-phase-panel="3"] {
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+}

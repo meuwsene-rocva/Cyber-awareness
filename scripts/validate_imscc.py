@@ -2902,8 +2902,9 @@ def validate_imscc(archive_path: Path | str) -> ValidationReport:
                 context="<organization>",
                 issues=issues,
             )
-            if oid == "org_1" and org_el.get("structure") == "rooted-hierarchy":
-                org_1_el = org_el
+            if oid and org_el.get("structure") == "rooted-hierarchy":
+                if oid == "org_1" or org_1_el is None:
+                    org_1_el = org_el
             for item_el in org_el.iter(f"{{{CC11_NS}}}item"):
                 iid = item_el.get("identifier")
                 if _check_xs_id(
@@ -4242,7 +4243,7 @@ def validate_imscc(archive_path: Path | str) -> ValidationReport:
                     )
 
     # ------------------------------------------------------------------
-    # Phase 7: Zero-CDN & Standalone Game Verification
+    # Phase 7: Zero-CDN & Standalone Game/Lesson + Media Verification
     # ------------------------------------------------------------------
     bundled_games = sorted(
         m for m in member_bytes if m.startswith("web_resources/games/") and m.lower().endswith(".html")
@@ -4263,6 +4264,62 @@ def validate_imscc(archive_path: Path | str) -> ValidationReport:
             if game_text is None:
                 continue
             issues.extend(validate_standalone_game_html(game_text, source_name=game_member))
+
+    bundled_lessons = sorted(
+        m for m in member_bytes if m.startswith("web_resources/lessons/") and m.lower().endswith(".html")
+    )
+    report.stats["bundled_lessons"] = len(bundled_lessons)
+    for lesson_member in bundled_lessons:
+        lesson_text = _decode_utf8_strict(member_bytes[lesson_member], lesson_member, 7, issues)
+        if lesson_text is None:
+            continue
+        issues.extend(validate_standalone_game_html(lesson_text, source_name=lesson_member))
+
+    bundled_media = sorted(
+        m for m in member_bytes if m.startswith("web_resources/media/") and not m.endswith("/")
+    )
+    report.stats["bundled_media"] = len(bundled_media)
+    for media_member in bundled_media:
+        raw_m = member_bytes[media_member]
+        low_m = media_member.lower()
+        if not raw_m:
+            issues.append(
+                ValidationIssue(7, "empty_media_file", media_member, f"Media file {media_member!r} is empty")
+            )
+            continue
+        if low_m.endswith(".vtt"):
+            vtt_text = _decode_utf8_strict(raw_m, media_member, 7, issues)
+            if vtt_text is not None:
+                cleaned_vtt = vtt_text.lstrip("\ufeff")
+                if not re.match(r"^WEBVTT(?:[ \t\r\n]|$)", cleaned_vtt):
+                    issues.append(
+                        ValidationIssue(
+                            7,
+                            "invalid_vtt_header",
+                            media_member,
+                            f"WebVTT file {media_member!r} missing valid WEBVTT header",
+                        )
+                    )
+        elif low_m.endswith(".webm"):
+            if not raw_m.startswith(b"\x1a\x45\xdf\xa3"):
+                issues.append(
+                    ValidationIssue(
+                        7,
+                        "invalid_webm_header",
+                        media_member,
+                        f"WebM file {media_member!r} missing EBML header magic",
+                    )
+                )
+        elif low_m.endswith(".mp4"):
+            if b"ftyp" not in raw_m[:64] or b"moov" not in raw_m:
+                issues.append(
+                    ValidationIssue(
+                        7,
+                        "invalid_mp4_header",
+                        media_member,
+                        f"MP4 file {media_member!r} missing ISO BMFF ftyp/moov boxes",
+                    )
+                )
 
     return report
 

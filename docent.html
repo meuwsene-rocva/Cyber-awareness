@@ -33,6 +33,8 @@
       <div class="docent-jump-nav__inner">
         <a class="docent-jump-link" href="#verificatie">Verificatiecode-Checker</a>
         <a class="docent-jump-link" href="#embed-generator">Canvas Embed-Generator</a>
+        <a class="docent-jump-link" href="#lesplannen">Docentenlesplannen</a>
+        <a class="docent-jump-link" href="#elevenlabs-audio">ElevenLabs Docentstem</a>
         <a class="docent-jump-link" href="#dekkingsmatrix">Dekkingsmatrix (20 games)</a>
         <a class="docent-jump-link" href="#canvas-import">Canvas .imscc Import</a>
         <a class="docent-jump-link" href="#pedagogische-zorg">Pedagogische Zorg</a>
@@ -125,7 +127,15 @@
         </p>
       </div>
 
-      <div class="embed-controls-grid">
+      <div class="embed-controls-grid embed-controls-grid--three">
+        <div class="form-field">
+          <label class="form-label" for="embed-target">Onderdeel</label>
+          <select id="embed-target" class="select" data-embed-target>
+            <option value="game" selected>Praktijkgame (HTML-simulatie)</option>
+            <option value="lesson">Complete Les (5 fasen: 3D, Video &amp; Casus)</option>
+          </select>
+        </div>
+
         <div class="form-field">
           <label class="form-label" for="embed-level">MBO-niveau</label>
           <select id="embed-level" class="select" data-embed-level>
@@ -399,6 +409,84 @@
         </article>
       </div>
     </section>
+
+    <!-- 6. Docentenlesplannen & Casus-Antwoordsleutels (W1-W5 x N1-N4) -->
+    <section id="lesplannen" class="docent-section" aria-labelledby="lesplannen-h2">
+      <div class="docent-section__head">
+        <h2 id="lesplannen-h2">6. Docentenlesplannen &amp; Casus-Antwoordsleutels (W1–W5 × N1–N4)</h2>
+        <p class="portal-section-lead">
+          Selecteer een MBO-niveau en lesweek voor de volledige 5-fasen lesopbouw, tijdsindeling, werkvormen, differentiatietips, 3 klassikale bespreekvragen en de casus-antwoordsleutel.
+        </p>
+      </div>
+
+      <div class="plan-controls-grid no-print">
+        <div class="form-field">
+          <label class="form-label" for="plan-level">MBO-niveau lesplan</label>
+          <select id="plan-level" class="select" data-plan-level>
+            <option value="1">Niveau 1 — Entree (1F)</option>
+            <option value="2" selected>Niveau 2 — Basisberoeps (2F)</option>
+            <option value="3">Niveau 3 — Vakopleiding (2F BPV)</option>
+            <option value="4">Niveau 4 — Middenkader (3F)</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="plan-week">Lesweek</label>
+          <select id="plan-week" class="select" data-plan-week>
+            <option value="1" selected>Week 1 — Phishing, Smishing &amp; Quishing</option>
+            <option value="2">Week 2 — Accounts, Wachtwoorden, 2FA &amp; KopieID</option>
+            <option value="3">Week 3 — Online Fraude, Geldezels &amp; AI-Deepfakes</option>
+            <option value="4">Week 4 — Ransomware, Updates, Netwerken &amp; BYOD</option>
+            <option value="5">Week 5 — Cyber Response Desk, Welzijn &amp; Examen</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <button type="button" class="btn btn-primary" data-print-lesson-plan>Print Docentenlesplan</button>
+        </div>
+      </div>
+
+      <div class="teacher-plan-view" data-teacher-plan-view aria-live="polite">
+        <article class="teacher-plan-card">
+          <h3>Lesplan laden…</h3>
+          <p>Kies hierboven een MBO-niveau en lesweek om het complete docentenlesplan en de casus-antwoordsleutel weer te geven.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. ElevenLabs Docentstem Status & Koppeling -->
+    <section id="elevenlabs-audio" class="docent-section" aria-labelledby="elevenlabs-h2">
+      <div class="docent-section__head">
+        <h2 id="elevenlabs-h2">7. ElevenLabs Docentstem — Status &amp; Koppeling (200 Clips)</h2>
+        <p class="portal-section-lead">
+          Alle 20 complete lessen bevatten 200 gestructureerde Nederlandse inspreekscripts (intro, 5 3D-stappen en 4 videoscènes per niveau × week) met eerlijke automatische fallback.
+        </p>
+      </div>
+
+      <div class="elevenlabs-status-card" data-elevenlabs-status>
+        <strong>Huidige status:</strong> 0 van 200 ElevenLabs MP3-bestanden gegenereerd. Alle 20 complete lessen gebruiken automatisch de Nederlandse browser-voorleesstem (<code>nl-NL speechSynthesis</code>) met gesynchroniseerde ondertiteling en transcript totdat je jouw eigen ElevenLabs-stem genereert.
+      </div>
+
+      <div class="dual-delivery-grid">
+        <article class="dual-delivery-card">
+          <h3>Stap 1 — ElevenLabs Voice ID &amp; API-sleutel voorbereiden</h3>
+          <ol class="imscc-steps-list">
+            <li>Koppel je ElevenLabs-account of sla je sleutel lokaal op als omgevingsvariabele <code>ELEVENLABS_API_KEY</code> (nooit in git committen).</li>
+            <li>Bekijk jouw beschikbare stemmen en kopieer de gewenste <code>voice_id</code> met <code>--list-voices</code>.</li>
+            <li>Voer eerst een veilige <code>--dry-run</code> uit om het plan (200 clips, SHA-256-cache) zonder API-kosten te controleren.</li>
+          </ol>
+        </article>
+
+        <article class="dual-delivery-card">
+          <h3>Stap 2 — Eigen stem genereren, muxen &amp; lessen hercompileren</h3>
+          <pre class="elevenlabs-cli-pre">export ELEVENLABS_API_KEY="sk_..."
+python3 scripts/generate_elevenlabs_audio.py --list-voices
+python3 scripts/generate_elevenlabs_audio.py --dry-run
+python3 scripts/generate_elevenlabs_audio.py --voice-id JOUW_VOICE_ID --mux-videos
+python3 scripts/build_lessons.py --require-all --check</pre>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer class="portal-footer no-print" data-hide-in-embed>
@@ -409,7 +497,7 @@
   </footer>
 
   <script src="src/shared/curriculum-data.js"></script>
-  <script src="src/shared/svg-scenes.js"></script>
+  <script src="src/lessons/lesson-data.js"></script>
   <script src="src/shared/core.js"></script>
   <script src="portal/portal.js"></script>
 </body>

@@ -6557,6 +6557,7 @@ canvas[data-w4-network-canvas] {
           studentClass: ''
         },
         games: Object.create(null),
+        lessons: Object.create(null),
         kv: Object.create(null)
       };
     }
@@ -6621,6 +6622,58 @@ canvas[data-w4-network-canvas] {
       };
     }
 
+    function sanitizeLessonRecord(lessonKey, rawRec) {
+      if (!CANONICAL_GAME_KEY_RE.test(lessonKey)) {
+        return null;
+      }
+      if (!rawRec || typeof rawRec !== 'object' || Array.isArray(rawRec)) {
+        return null;
+      }
+      var cloned = tryCloneSerializable(rawRec);
+      if (!cloned.ok || !cloned.value || typeof cloned.value !== 'object' || Array.isArray(cloned.value)) {
+        return null;
+      }
+      var src = cloned.value;
+      var phases = [];
+      if (Array.isArray(src.completedPhases)) {
+        for (var p = 0; p < src.completedPhases.length; p++) {
+          var pn = parseInt(src.completedPhases[p], 10);
+          if (pn >= 1 && pn <= 5 && phases.indexOf(pn) === -1) {
+            phases.push(pn);
+          }
+        }
+        phases.sort(function (a, b) { return a - b; });
+      }
+      var checked = [];
+      if (Array.isArray(src.checkedChecklist)) {
+        for (var c = 0; c < src.checkedChecklist.length; c++) {
+          var cid = String(src.checkedChecklist[c] || '').trim();
+          if (cid && checked.indexOf(cid) === -1) {
+            checked.push(cid);
+          }
+        }
+      }
+      var reflRaw = (src.reflection && typeof src.reflection === 'object' && !Array.isArray(src.reflection))
+        ? src.reflection
+        : null;
+      var refl = null;
+      if (reflRaw) {
+        var confNum = parseInt(reflRaw.confidence, 10);
+        refl = {
+          confidence: (confNum >= 1 && confNum <= 5) ? confNum : 3,
+          privateAction: typeof reflRaw.privateAction === 'string' ? reflRaw.privateAction : '',
+          stageAction: typeof reflRaw.stageAction === 'string' ? reflRaw.stageAction : ''
+        };
+      }
+      return {
+        completedPhases: phases,
+        openerAnswer: typeof src.openerAnswer === 'string' ? src.openerAnswer : '',
+        checkedChecklist: checked,
+        reflection: refl,
+        updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : ''
+      };
+    }
+
     function normalizeStore(parsed) {
       var base = createEmptyStore();
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -6642,6 +6695,19 @@ canvas[data-w4-network-canvas] {
           var cleanRec = sanitizeGameRecord(gk, parsed.games[gk]);
           if (cleanRec) {
             defineOwnProp(base.games, gk, cleanRec);
+          }
+        }
+      }
+      if (parsed.lessons && typeof parsed.lessons === 'object' && !Array.isArray(parsed.lessons)) {
+        var lessonKeys = Object.keys(parsed.lessons);
+        for (var j = 0; j < lessonKeys.length; j++) {
+          var lk = lessonKeys[j];
+          if (!Object.prototype.hasOwnProperty.call(parsed.lessons, lk)) {
+            continue;
+          }
+          var cleanLesson = sanitizeLessonRecord(lk, parsed.lessons[lk]);
+          if (cleanLesson) {
+            defineOwnProp(base.lessons, lk, cleanLesson);
           }
         }
       }
@@ -6821,6 +6887,7 @@ canvas[data-w4-network-canvas] {
       return {
         version: 1,
         games: cloneValue(store.games),
+        lessons: cloneValue(store.lessons),
         prefs: cloneValue(store.prefs),
         summary: {
           completedCount: completedCount,
@@ -6828,6 +6895,55 @@ canvas[data-w4-network-canvas] {
           byLevel: byLevel
         }
       };
+    }
+
+    function getLessonProgress(level, week) {
+      var l = parseInt(level, 10);
+      var w = parseInt(week, 10);
+      if (!(l >= 1 && l <= 4) || !(w >= 1 && w <= 5)) {
+        return null;
+      }
+      var store = readStore();
+      var key = 'n' + l + '-w' + w;
+      if (Object.prototype.hasOwnProperty.call(store.lessons, key)) {
+        return cloneValue(store.lessons[key]);
+      }
+      return null;
+    }
+
+    function saveLessonProgress(level, week, patch) {
+      var l = parseInt(level, 10);
+      var w = parseInt(week, 10);
+      if (!(l >= 1 && l <= 4) || !(w >= 1 && w <= 5)) {
+        return null;
+      }
+      var store = readStore();
+      var key = 'n' + l + '-w' + w;
+      var prev = Object.prototype.hasOwnProperty.call(store.lessons, key) && store.lessons[key]
+        ? cloneValue(store.lessons[key])
+        : {
+            completedPhases: [],
+            openerAnswer: '',
+            checkedChecklist: [],
+            reflection: null,
+            updatedAt: ''
+          };
+      var data = (patch && typeof patch === 'object' && !Array.isArray(patch)) ? patch : {};
+      var merged = {
+        completedPhases: Array.isArray(data.completedPhases) ? data.completedPhases : prev.completedPhases,
+        openerAnswer: typeof data.openerAnswer === 'string' ? data.openerAnswer : prev.openerAnswer,
+        checkedChecklist: Array.isArray(data.checkedChecklist) ? data.checkedChecklist : prev.checkedChecklist,
+        reflection: (typeof data.reflection !== 'undefined') ? data.reflection : prev.reflection,
+        updatedAt: typeof data.updatedAt === 'string' && data.updatedAt ? data.updatedAt : new Date().toISOString()
+      };
+      var clean = sanitizeLessonRecord(key, merged);
+      if (!clean) {
+        return null;
+      }
+      defineOwnProp(store.lessons, key, clean);
+      store.prefs.selectedLevel = l;
+      writeStore(store);
+      return cloneValue(clean);
     }
 
     function saveGameResult(entry) {
@@ -6947,6 +7063,8 @@ canvas[data-w4-network-canvas] {
       set: set,
       remove: remove,
       loadProgress: loadProgress,
+      getLessonProgress: getLessonProgress,
+      saveLessonProgress: saveLessonProgress,
       saveGameResult: saveGameResult,
       isPersistent: isPersistent,
       clearAll: clearAll

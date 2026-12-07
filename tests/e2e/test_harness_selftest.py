@@ -24,11 +24,18 @@ from tests.e2e.helpers import (
     EXPECTED_CURRICULUM_FACTS,
     GAME_PATHS,
     IMSCC_FILES,
+    LESSON_PATHS,
     LEVELS,
+    MEDIA_VIDEO_PATHS,
+    NARRATION_MANIFEST_PATH,
     PASS_THRESHOLD,
+    R4_MIN_TOTAL_TESTS,
+    R4_TIER_THRESHOLDS,
     ROCVA_COLORS,
     STORAGE_KEY,
     SYNTHETIC_IMSCC_MUTATIONS,
+    SYNTHETIC_R4_IMSCC_MUTATIONS,
+    VALID_FEATURES,
     VERIFY_CODE_GOLDEN_VECTORS,
     VIEWPORT_DESKTOP,
     VIEWPORT_IPAD,
@@ -47,29 +54,48 @@ from tests.e2e.helpers import (
     assert_practical_simulation_graphics,
     assert_rocva_palette_present,
     assert_zero_external_asset_refs_in_html,
+    assert_zero_westpoort,
     check_canvas_html_allowlist,
+    check_strict_r4_canvas_html,
     collect_level_fingerprint,
     compute_verify_checksum,
     create_synthetic_imscc,
+    create_synthetic_r4_imscc,
     e2e_meta,
     evaluate_count_thresholds,
     exercise_game_interactions,
     expected_imscc_games,
+    expected_imscc_lessons,
+    expected_imscc_media,
     find_external_asset_refs_in_html,
     find_victim_blaming_phrases,
+    find_westpoort_refs,
     generate_verify_code,
     get_project_root,
     inspect_imscc,
+    inspect_mp4_faststart,
     is_allowed_offline_url,
     match_curriculum_items,
     normalize_student_name,
     open_explanation_drawer,
     open_page,
+    probe_3d_stage,
     probe_certificate_contract,
+    probe_video_playback,
+    probe_video_studio,
+    sel_hotspot,
     sel_launch,
+    sel_launch_lesson,
+    sel_lesson_launch_game,
+    sel_lesson_progress,
     sel_level,
+    sel_model3d_step,
+    sel_phase_btn,
+    sel_phase_panel,
     sel_tab,
     sel_week,
+    stub_speech_synthesis_unavailable_script,
+    stub_webgl_unavailable_script,
     verify_completion_code,
 )
 from tests.e2e import run_e2e
@@ -980,6 +1006,362 @@ class TestHarnessUnitContracts(unittest.TestCase):
         )
         self.assertEqual(p_no_args.returncode, 2)
 
+    def test_static_site_server_http_range_206_and_media_mimes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            payload = bytes((i * 37) % 256 for i in range(1024))
+            (root / "clip.mp4").write_bytes(payload)
+            (root / "clip.webm").write_bytes(payload[:256])
+            (root / "subs.vtt").write_text(
+                "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nEerst checken — één klik!\n",
+                encoding="utf-8",
+            )
+            (root / "voice.mp3").write_bytes(payload[:128])
+            (root / "manifest.json").write_text('{"ok": true}', encoding="utf-8")
+            (root / "empty.mp4").write_bytes(b"")
+            (root / "games").mkdir()
+            (root / "games" / "g1.html").write_text("<h1>G1</h1>", encoding="utf-8")
+
+            with StaticSiteServer(root) as srv:
+                # Directory listing HTTP 200 preserved (Trap #3)
+                with urllib.request.urlopen(srv.url("games/")) as dir_resp:
+                    self.assertEqual(dir_resp.status, 200)
+                    self.assertIn("g1.html", dir_resp.read().decode("utf-8"))
+
+                # Media MIME types + Accept-Ranges: bytes + Cache-Control: no-store
+                expected_mimes = {
+                    "clip.mp4": "video/mp4",
+                    "clip.webm": "video/webm",
+                    "subs.vtt": "text/vtt; charset=utf-8",
+                    "voice.mp3": "audio/mpeg",
+                    "manifest.json": "application/json; charset=utf-8",
+                }
+                for fname, exp_ct in expected_mimes.items():
+                    with urllib.request.urlopen(srv.url(fname)) as r:
+                        self.assertEqual(r.status, 200)
+                        self.assertEqual(r.headers["Content-Type"], exp_ct)
+                        self.assertEqual(r.headers["Accept-Ranges"], "bytes")
+                        self.assertIn("no-store", r.headers["Cache-Control"])
+
+                srv.clear_request_log()
+                self.assertEqual(srv.request_log, [])
+
+                # Valid single ranges (start-end, mid, clamped end, open-ended, suffix, oversized suffix)
+                range_cases = [
+                    ("bytes=0-99", 0, 99, payload[0:100]),
+                    ("bytes=100-199", 100, 199, payload[100:200]),
+                    ("bytes=900-9999", 900, 1023, payload[900:1024]),
+                    ("bytes=1000-", 1000, 1023, payload[1000:1024]),
+                    ("bytes=-50", 974, 1023, payload[974:1024]),
+                    ("bytes=-5000", 0, 1023, payload[0:1024]),
+                ]
+                for hdr, exp_s, exp_e, exp_body in range_cases:
+                    with self.subTest(range_header=hdr):
+                        req = urllib.request.Request(
+                            srv.url("clip.mp4"), headers={"Range": hdr}
+                        )
+                        with urllib.request.urlopen(req) as resp:
+                            self.assertEqual(resp.status, 206)
+                            self.assertEqual(resp.headers["Accept-Ranges"], "bytes")
+                            self.assertEqual(
+                                resp.headers["Content-Range"],
+                                f"bytes {exp_s}-{exp_e}/1024",
+                            )
+                            self.assertEqual(
+                                int(resp.headers["Content-Length"]), len(exp_body)
+                            )
+                            self.assertEqual(resp.read(), exp_body)
+
+                # HEAD parity with Range -> 206, zero body
+                head_req = urllib.request.Request(
+                    srv.url("clip.mp4"),
+                    method="HEAD",
+                    headers={"Range": "bytes=0-99"},
+                )
+                with urllib.request.urlopen(head_req) as hresp:
+                    self.assertEqual(hresp.status, 206)
+                    self.assertEqual(hresp.headers["Content-Range"], "bytes 0-99/1024")
+                    self.assertEqual(hresp.headers["Content-Length"], "100")
+                    self.assertEqual(hresp.read(), b"")
+
+                # RFC 9110 §14.2 200 OK fallback on unknown unit & valid multi-range
+                for fallback_hdr in ("items=0-5", "bytes=0-10, 20-30"):
+                    with self.subTest(fallback=fallback_hdr):
+                        req = urllib.request.Request(
+                            srv.url("clip.mp4"), headers={"Range": fallback_hdr}
+                        )
+                        with urllib.request.urlopen(req) as fresp:
+                            self.assertEqual(fresp.status, 200)
+                            self.assertEqual(fresp.read(), payload)
+
+                # 416 Range Not Satisfiable + Content-Range: bytes */<size> + Content-Length: 0
+                for bad_hdr in (
+                    "bytes=1024-1050",
+                    "bytes=2000-",
+                    "bytes=500-100",
+                    "bytes=-0",
+                    "bytes=abc-def",
+                    "bytes=-",
+                    "bytes=",
+                ):
+                    with self.subTest(bad_range=bad_hdr):
+                        req = urllib.request.Request(
+                            srv.url("clip.mp4"), headers={"Range": bad_hdr}
+                        )
+                        with self.assertRaises(urllib.error.HTTPError) as exc_ctx:
+                            urllib.request.urlopen(req)
+                        err = exc_ctx.exception
+                        self.assertEqual(err.code, 416)
+                        self.assertEqual(err.headers["Content-Range"], "bytes */1024")
+                        self.assertEqual(err.headers["Content-Length"], "0")
+                        err.close()
+
+                # 0-byte file: GET without Range -> 200; GET with Range -> 416 bytes */0
+                with urllib.request.urlopen(srv.url("empty.mp4")) as empty_ok:
+                    self.assertEqual(empty_ok.status, 200)
+                    self.assertEqual(empty_ok.headers["Content-Length"], "0")
+                    self.assertEqual(empty_ok.read(), b"")
+                req_empty_range = urllib.request.Request(
+                    srv.url("empty.mp4"), headers={"Range": "bytes=0-0"}
+                )
+                with self.assertRaises(urllib.error.HTTPError) as empty_exc:
+                    urllib.request.urlopen(req_empty_range)
+                self.assertEqual(empty_exc.exception.code, 416)
+                self.assertEqual(empty_exc.exception.headers["Content-Range"], "bytes */0")
+                empty_exc.exception.close()
+
+                # Verify request_log recorded 206, 200, and 416 entries cleanly
+                statuses_logged = {e["status"] for e in srv.request_log}
+                self.assertTrue({200, 206, 416}.issubset(statuses_logged))
+
+        # RFC 9110 DIGIT strict ASCII compliance (reject non-ASCII Unicode digits)
+        from tests.e2e.helpers import _parse_byte_range
+
+        for uni_hdr in (
+            "bytes=\u0660-\u0665",
+            "bytes=\uff10-\uff15",
+            "bytes=-\u0665",
+            "bytes=\u0660-",
+        ):
+            with self.subTest(unicode_range=uni_hdr):
+                self.assertEqual(_parse_byte_range(uni_hdr, 100), ("unsatisfiable", None))
+
+    def test_r4_constants_meta_westpoort_and_imscc_lesson_media(self) -> None:
+        # 1. Constants & selector builders
+        self.assertEqual(len(LESSON_PATHS), 20)
+        self.assertEqual(LESSON_PATHS[(1, 1)], "lessons/n1-w1-les.html")
+        self.assertEqual(LESSON_PATHS[(4, 5)], "lessons/n4-w5-les.html")
+        self.assertEqual(len(MEDIA_VIDEO_PATHS), 5)
+        self.assertEqual(MEDIA_VIDEO_PATHS[3]["mp4"], "media/w3-uitleg.mp4")
+        self.assertEqual(MEDIA_VIDEO_PATHS[3]["webm"], "media/w3-uitleg.webm")
+        self.assertEqual(MEDIA_VIDEO_PATHS[3]["vtt"], "media/w3-uitleg.vtt")
+        self.assertEqual(NARRATION_MANIFEST_PATH, "assets/audio/narration-manifest.json")
+        self.assertEqual(len(VALID_FEATURES), 27)
+        self.assertEqual(R4_MIN_TOTAL_TESTS, 28)
+        self.assertEqual(R4_TIER_THRESHOLDS, {1: 10, 2: 10, 3: 4, 4: 4})
+        self.assertIs(DOM_SELECTORS["docent"], DOM_SELECTORS["teacher"])
+        self.assertIn("launch_lesson", DOM_SELECTORS["portal"])
+        self.assertIn("embed_target", DOM_SELECTORS["docent"])
+        self.assertIn("model3d_stage", DOM_SELECTORS["lesson"])
+        self.assertIn("video_player", DOM_SELECTORS["lesson"])
+        self.assertEqual(sel_launch_lesson(2, 3), '[data-launch-lesson="n2-w3"]')
+        self.assertEqual(sel_lesson_progress(4), '[data-lesson-progress-badge="4"]')
+        self.assertEqual(sel_lesson_launch_game(3, 5), '[data-lesson-launch-game="n3-w5"]')
+        self.assertEqual(sel_phase_btn(2), '[data-phase-btn="2"]')
+        self.assertEqual(sel_phase_panel(5), '[data-phase-panel="5"]')
+        self.assertEqual(sel_model3d_step(4), '[data-model3d-step="4"]')
+        self.assertEqual(sel_hotspot(1), '[data-hotspot-id="h1"]')
+
+        for bad_call in (
+            lambda: sel_launch_lesson(True, 1),  # type: ignore[arg-type]
+            lambda: sel_launch_lesson(5, 1),
+            lambda: sel_lesson_progress(0),
+            lambda: sel_lesson_launch_game(1, 6),
+            lambda: sel_phase_btn(0),
+            lambda: sel_phase_panel(True),  # type: ignore[arg-type]
+            lambda: sel_model3d_step(6),
+            lambda: sel_hotspot(0),
+        ):
+            with self.assertRaises(ValueError):
+                bad_call()
+
+        # 2. @e2e_meta F19..F27 acceptance & F00/F28 rejection
+        @e2e_meta(tier=1, area="A3", features=("F19", "F21", "F26", "F27"))
+        def _r4_fn() -> None:
+            pass
+
+        self.assertEqual(_r4_fn._e2e_features, ("F19", "F21", "F26", "F27"))
+        for bad_feat in ("F00", "F28", "F99", "F26\n"):
+            with self.assertRaises(ValueError):
+                e2e_meta(1, "A1", [bad_feat])
+
+        # 3. Zero-Westpoort checks on text (including multiline split), directory (opaque-box pruned), corrupt .imscc, and valid .imscc
+        assert_zero_westpoort("ROC van Amsterdam — Alle mbo-colleges", "clean_str")
+        for bad_str in (
+            "MBO College Westpoort",
+            "rocva-west-poort",
+            "WEST_POORT",
+            "MBO College West\npoort",
+            "West\r\npoort",
+        ):
+            self.assertTrue(find_westpoort_refs(bad_str, "bad"))
+            with self.assertRaises(AssertionError):
+                assert_zero_westpoort(bad_str, "bad")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            (tmp / "index.html").write_text("<h1>ROC van Amsterdam</h1>", encoding="utf-8")
+            # Excluded meta/source paths must NOT be scanned (opaque-box purity)
+            (tmp / "PROJECT.md").write_text("Historical mention: Westpoort", encoding="utf-8")
+            (tmp / "src").mkdir()
+            (tmp / "src" / "internal.js").write_text("// Westpoort", encoding="utf-8")
+            assert_zero_westpoort(tmp)
+
+            # Injecting into public deliverable MUST fail
+            (tmp / "lessons").mkdir()
+            (tmp / "lessons" / "n1-w1-les.html").write_text("<p>Westpoort</p>", encoding="utf-8")
+            with self.assertRaises(AssertionError):
+                assert_zero_westpoort(tmp)
+            (tmp / "lessons" / "n1-w1-les.html").unlink()
+
+            # Corrupt .imscc containing raw WESTPOORT bytes MUST NOT silently pass
+            corrupt_imscc = tmp / "corrupt_wp.imscc"
+            corrupt_imscc.write_bytes(b"NOT_A_VALID_ZIP_WESTPOORT_PAYLOAD")
+            self.assertTrue(find_westpoort_refs(corrupt_imscc, "corrupt_wp.imscc"))
+            with self.assertRaises(AssertionError):
+                assert_zero_westpoort(corrupt_imscc, "corrupt_wp.imscc")
+            corrupt_imscc.unlink()
+
+            # 4. MP4 faststart box parser (positive & negative)
+            import struct as _struct
+
+            good_mp4 = tmp / "fast.mp4"
+            good_mp4.write_bytes(
+                _struct.pack(">I4s4sI4s", 20, b"ftyp", b"isom", 0, b"isom")
+                + _struct.pack(">I4s", 16, b"moov") + b"\x00" * 8
+                + _struct.pack(">I4s", 16, b"mdat") + b"\x00" * 8
+            )
+            fs_ok = inspect_mp4_faststart(good_mp4)
+            self.assertTrue(fs_ok["faststart"])
+            self.assertLess(fs_ok["moov_offset"], fs_ok["mdat_offset"])
+
+            slow_mp4 = tmp / "slow.mp4"
+            slow_mp4.write_bytes(
+                _struct.pack(">I4s4sI4s", 20, b"ftyp", b"isom", 0, b"isom")
+                + _struct.pack(">I4s", 16, b"mdat") + b"\x00" * 8
+                + _struct.pack(">I4s", 16, b"moov") + b"\x00" * 8
+            )
+            self.assertFalse(inspect_mp4_faststart(slow_mp4)["faststart"])
+
+            # 5. Canvas allowlist media tags + strict Round 4 HTML check
+            good_video_html = """<html><head><title>3D & Video</title></head><body>
+              <video controls="controls" playsinline="playsinline" preload="metadata" width="854" height="480">
+                <source src="$IMS-CC-FILEBASE$/media/w1-uitleg.mp4" type="video/mp4"/>
+                <track kind="subtitles" srclang="nl" label="Nederlands" src="$IMS-CC-FILEBASE$/media/w1-uitleg.vtt" default="default"/>
+              </video>
+              <table><thead><tr><th scope="col">Fase</th></tr></thead><tbody><tr><td><strong>1</strong></td></tr></tbody></table>
+              <iframe src="https://meuwsene-rocva.github.io/Cyber-awareness/lessons/n1-w1-les.html?embed=true" title="Les"></iframe>
+            </body></html>"""
+            v_ok = check_canvas_html_allowlist(good_video_html, "v.html", is_wiki_page=True)
+            self.assertTrue(v_ok.ok, f"Valid media HTML failed: {v_ok.issues}")
+            self.assertEqual(len(v_ok.video_tags), 1)
+            self.assertEqual(len(v_ok.media_srcs), 1)
+            self.assertEqual(len(v_ok.track_srcs), 1)
+            vs_ok = check_strict_r4_canvas_html(good_video_html, "v.html", is_wiki_page=True)
+            self.assertTrue(vs_ok.ok, f"Strict R4 HTML failed: {vs_ok.issues}")
+
+            for label, bad_html, exp_code in (
+                ("autoplay", '<body><video controls autoplay></video></body>', "disallowed_html_attr"),
+                ("controlslist", '<body><video controls controlslist="nodownload"></video></body>', "disallowed_html_attr"),
+                ("video_onplay", '<body><video controls onplay="alert(1)"></video></body>', "disallowed_html_attr"),
+                ("source_ftp", '<body><video controls><source src="ftp://bad.example/x.mp4"></video></body>', "invalid_media_src"),
+                ("source_srcset_ftp", '<body><video controls><source srcset="ftp://evil.example/x.mp4 1x"></video></body>', "invalid_media_src"),
+                ("source_srcset_file", '<body><video controls><source srcset="file:///etc/passwd 2x"></video></body>', "invalid_media_src"),
+                ("source_js", '<body><video controls><source src="javascript:alert(1)"></video></body>', "disallowed_url_scheme"),
+                ("track_data", '<body><video controls><track src="data:text/vtt,WEBVTT"></video></body>', "disallowed_data_uri"),
+            ):
+                with self.subTest(media_bad=label):
+                    r = check_canvas_html_allowlist(bad_html, label)
+                    self.assertFalse(r.ok)
+                    self.assertIn(exp_code, r.error_codes)
+
+            for slabel, shtml, scode in (
+                ("font_weight", '<body><p style="font-weight: 700;">vet</p></body>', "disallowed_strict_css_property"),
+                ("anchor_rel", '<body><a href="https://rocva.nl" rel="noopener">x</a></body>', "disallowed_strict_html_attr"),
+                ("iframe_sandbox", '<body><iframe src="https://rocva.nl" sandbox="allow-scripts"></iframe></body>', "disallowed_strict_iframe_sandbox"),
+                ("th_no_scope", '<body><table><tr><th>Kop</th></tr></table></body>', "missing_th_scope"),
+            ):
+                with self.subTest(strict_bad=slabel):
+                    sr = check_strict_r4_canvas_html(shtml, slabel)
+                    self.assertFalse(sr.ok)
+                    self.assertIn(scode, sr.error_codes)
+
+            # 6. Round 4 synthetic IMSCC valid + Trap #1 iframe separation + all 6 R4 mutations
+            base_zip = create_synthetic_imscc(tmp / "base.imscc")
+            assert_zero_westpoort(base_zip)
+            base_rep = inspect_imscc(base_zip)
+            self.assertTrue(base_rep.ok)
+            self.assertEqual(base_rep.bundled_lessons, [])
+            self.assertEqual(base_rep.bundled_media, [])
+
+            r4_zip = create_synthetic_r4_imscc(tmp / "r4_valid.imscc")
+            assert_zero_westpoort(r4_zip)
+            r4_rep = inspect_imscc(
+                r4_zip,
+                expected_games={"web_resources/games/n1-w1-phishing.html"},
+                expected_lessons={"web_resources/lessons/n1-w1-les.html"},
+                expected_media=expected_imscc_media([1]),
+            )
+            self.assertTrue(r4_rep.ok, f"Valid R4 IMSCC failed:\n{r4_rep.format_errors()}")
+            # Trap #1 verification: iframe_srcs has ONLY assignment game iframe; wiki_iframe_srcs has lesson iframe
+            self.assertEqual(len(r4_rep.iframe_srcs), 1)
+            self.assertIn("/games/n1-w1-phishing.html", r4_rep.iframe_srcs[0][1])
+            self.assertEqual(len(r4_rep.wiki_iframe_srcs), 1)
+            self.assertIn("/lessons/n1-w1-les.html", r4_rep.wiki_iframe_srcs[0][1])
+            self.assertEqual(len(r4_rep.all_iframe_srcs), 2)
+            self.assertEqual(len(r4_rep.video_tags), 1)
+
+            # Inventory mismatch checks
+            miss_l = inspect_imscc(r4_zip, expected_lessons=expected_imscc_lessons(1))
+            self.assertIn("missing_expected_lesson", miss_l.error_codes)
+            extra_l = inspect_imscc(r4_zip, expected_lessons=set())
+            self.assertIn("unexpected_bundled_lesson", extra_l.error_codes)
+            miss_m = inspect_imscc(r4_zip, expected_media=expected_imscc_media())
+            self.assertIn("missing_expected_media", miss_m.error_codes)
+
+            r4_mut_codes = {
+                "external_cdn_in_lesson": "external_asset_in_lesson",
+                "lesson_as_attachment": "lesson_as_attachment",
+                "broken_media_filebase_link": "broken_filebase_link",
+                "disallowed_video_attr": "disallowed_html_attr",
+                "invalid_vtt_header": "invalid_vtt_file",
+            }
+            self.assertEqual(
+                set(SYNTHETIC_R4_IMSCC_MUTATIONS),
+                set(r4_mut_codes.keys()) | {"westpoort_in_wiki"},
+            )
+            for mut, exp_code in r4_mut_codes.items():
+                with self.subTest(r4_mutation=mut):
+                    mzip = create_synthetic_r4_imscc(tmp / f"r4_{mut}.imscc", mutation=mut)
+                    mrep = inspect_imscc(mzip)
+                    self.assertFalse(mrep.ok, f"R4 mutation {mut!r} unexpectedly passed")
+                    self.assertIn(exp_code, mrep.error_codes)
+
+            wp_zip = create_synthetic_r4_imscc(tmp / "r4_wp.imscc", mutation="westpoort_in_wiki")
+            # Trap #2: inspect_imscc does NOT auto-reject westpoort; assert_zero_westpoort DOES!
+            self.assertTrue(inspect_imscc(wp_zip).ok)
+            with self.assertRaises(AssertionError):
+                assert_zero_westpoort(wp_zip)
+
+        self.assertEqual(len(expected_imscc_lessons(None)), 20)
+        self.assertEqual(len(expected_imscc_lessons(2)), 5)
+        self.assertEqual(len(expected_imscc_media(None)), 15)
+        self.assertEqual(len(expected_imscc_media([1, 2])), 6)
+        with self.assertRaises(ValueError):
+            expected_imscc_lessons(True)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            expected_imscc_media([0])
+
 
 class TestHarnessPlaywrightBrowserProbes(unittest.TestCase):
     """Live headless Chromium positive & negative self-tests for every browser helper."""
@@ -1690,6 +2072,578 @@ class TestHarnessPlaywrightBrowserProbes(unittest.TestCase):
                         fps_clone[lvl] = collect_level_fingerprint(ps.page, lvl, 1)
                 with self.assertRaises(AssertionError):
                     assert_four_level_differentiation(1, fps_clone)
+
+    def test_probe_3d_stage_and_video_studio_pass_and_fail(self) -> None:
+        good_3d_html = """<!DOCTYPE html>
+        <html lang="nl"><head><meta charset="UTF-8"><title>3D Stage SelfTest</title>
+        <style>
+          body { margin: 0; background: #F4F5F7; color: #1B1918; font-family: system-ui, sans-serif; }
+          [data-model3d-stage] { position: relative; width: 640px; min-height: 360px; margin: 16px; border: 1px solid #DCE2EA; background: #FFFFFF; }
+          [data-model3d-canvas] { display: block; width: 640px; height: 360px; }
+          [data-model3d-hotspots] { position: absolute; left: 0; top: 0; width: 640px; height: 360px; pointer-events: none; }
+          [data-hotspot-id] { position: absolute; width: 46px; height: 46px; pointer-events: auto; background: #C8102E; color: #FFF; border: 0; border-radius: 50%; }
+          button { min-width: 46px; min-height: 46px; }
+        </style></head><body><main>
+          <section data-model3d-stage data-model3d-renderer="webgl" data-model3d-yaw="0" data-model3d-pitch="0.2" data-model3d-zoom="1.0" data-model3d-active-step="1" tabindex="0">
+            <canvas data-model3d-canvas width="640" height="360" tabindex="0"></canvas>
+            <div data-model3d-hotspots>
+              <button type="button" data-hotspot-id="h1" style="left:20px;top:20px;">1</button>
+              <button type="button" data-hotspot-id="h2" style="left:140px;top:60px;">2</button>
+              <button type="button" data-hotspot-id="h3" style="left:260px;top:120px;">3</button>
+              <button type="button" data-hotspot-id="h4" style="left:380px;top:80px;">4</button>
+              <button type="button" data-hotspot-id="h5" style="left:500px;top:200px;">5</button>
+            </div>
+            <button type="button" data-model3d-zoom="in">Zoom +</button>
+            <div data-model3d-callout>Stap 1: Controleer de afzender.</div>
+          </section>
+          <div>
+            <button type="button" data-model3d-step="1">Stap 1</button>
+            <button type="button" data-model3d-step="2">Stap 2</button>
+            <button type="button" data-model3d-step="3">Stap 3</button>
+            <button type="button" data-model3d-step="4">Stap 4</button>
+            <button type="button" data-model3d-step="5">Stap 5</button>
+          </div>
+          <script>
+            const stage = document.querySelector('[data-model3d-stage]');
+            const canvas = document.querySelector('[data-model3d-canvas]');
+            const callout = document.querySelector('[data-model3d-callout]');
+            const steps = [
+              'Stap 1: Controleer de afzender.',
+              'Stap 2: Inspecteer de link zonder te klikken.',
+              'Stap 3: Let op kunstmatige spoed.',
+              'Stap 4: Verifieer via officieel kanaal.',
+              'Stap 5: Meld bij Fraudehelpdesk.',
+            ];
+            let yaw = 0, pitch = 0.2, zoom = 1.0, active = 1;
+            const force2d = location.search.includes('renderer=2d');
+            const gl = force2d ? null : (canvas.getContext('webgl', { preserveDrawingBuffer: true }) || canvas.getContext('experimental-webgl', { preserveDrawingBuffer: true }));
+            const ctx2d = gl ? null : canvas.getContext('2d');
+            stage.setAttribute('data-model3d-renderer', gl ? 'webgl' : 'canvas2d');
+
+            function render() {
+              stage.setAttribute('data-model3d-yaw', yaw.toFixed(3));
+              stage.setAttribute('data-model3d-pitch', pitch.toFixed(3));
+              stage.setAttribute('data-model3d-zoom', zoom.toFixed(3));
+              stage.setAttribute('data-model3d-active-step', String(active));
+              callout.textContent = steps[active - 1];
+              if (gl) {
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                gl.enable(gl.SCISSOR_TEST);
+                gl.scissor(0, 0, canvas.width, canvas.height);
+                gl.clearColor(0.96, 0.96, 0.97, 1.0);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                const sx = Math.max(0, Math.min(480, Math.round(180 + yaw * 80 + active * 25)));
+                const sy = Math.max(0, Math.min(220, Math.round(90 + pitch * 50)));
+                gl.scissor(sx, sy, 140, 120);
+                gl.clearColor(0.93, 0.10, 0.23, 1.0);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                gl.scissor((sx + 70) % 500, (sy + 40) % 240, 100, 90);
+                gl.clearColor(0.11, 0.10, 0.09, 1.0);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                gl.disable(gl.SCISSOR_TEST);
+              } else if (ctx2d) {
+                ctx2d.fillStyle = '#F4F5F7';
+                ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+                const x = Math.max(10, Math.min(480, 180 + yaw * 80 + active * 25));
+                const y = Math.max(10, Math.min(220, 90 + pitch * 50));
+                ctx2d.fillStyle = '#ED1A3B';
+                ctx2d.fillRect(x, y, 140 * zoom, 120 * zoom);
+                ctx2d.fillStyle = '#1B1918';
+                ctx2d.fillRect((x + 80) % 520, (y + 40) % 240, 90, 80);
+              }
+            }
+            let dragging = false, lx = 0, ly = 0;
+            canvas.addEventListener('mousedown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
+            window.addEventListener('mousemove', (e) => {
+              if (!dragging) return;
+              yaw += (e.clientX - lx) * 0.01;
+              pitch += (e.clientY - ly) * 0.01;
+              lx = e.clientX; ly = e.clientY;
+              render();
+            });
+            window.addEventListener('mouseup', () => { dragging = false; });
+            document.querySelector('[data-model3d-zoom]').addEventListener('click', () => { zoom += 0.2; render(); });
+            document.querySelectorAll('[data-hotspot-id]').forEach((b, i) => b.addEventListener('click', () => { active = i + 1; yaw += 0.3; render(); }));
+            document.querySelectorAll('[data-model3d-step]').forEach((b, i) => b.addEventListener('click', () => { active = i + 1; yaw += 0.25; render(); }));
+            stage.addEventListener('keydown', (e) => {
+              if (e.key === 'ArrowRight') { yaw += 0.2; render(); }
+              else if (e.key === 'ArrowLeft') { yaw -= 0.2; render(); }
+              else if (e.key === '+') { zoom += 0.15; render(); }
+              else if (e.key === 'r' || e.key === 'R') { yaw = 0; pitch = 0.2; zoom = 1.0; render(); }
+              else if (['1','2','3','4','5'].includes(e.key)) { active = Number(e.key); render(); }
+            });
+            render();
+          </script>
+        </main></body></html>"""
+
+        bad_3d_html = """<!DOCTYPE html>
+        <html lang="nl"><head><meta charset="UTF-8"><title>Blank 3D</title></head><body><main>
+          <section data-model3d-stage data-model3d-renderer="webgl" data-model3d-yaw="0" data-model3d-pitch="0" data-model3d-zoom="1" data-model3d-active-step="1" style="position:relative;width:400px;height:200px;">
+            <canvas data-model3d-canvas width="400" height="200"></canvas>
+            <div data-model3d-hotspots>
+              <button type="button" data-hotspot-id="h1" style="position:absolute;left:900px;top:0;width:16px;height:16px;">1</button>
+            </div>
+            <div data-model3d-callout>Statisch</div>
+          </section>
+          <script>document.querySelector('canvas').getContext('2d');</script>
+        </main></body></html>"""
+
+        good_studio_html = """<!DOCTYPE html>
+        <html lang="nl"><head><meta charset="UTF-8"><title>Video Studio SelfTest</title>
+        <style>
+          body { margin: 0; background: #F4F5F7; color: #1B1918; font-family: system-ui, sans-serif; }
+          [data-video-canvas] { display: block; width: 640px; height: 360px; }
+          button, select { min-width: 46px; min-height: 46px; }
+        </style></head><body><main>
+          <section data-video-player>
+            <canvas data-video-canvas width="640" height="360"></canvas>
+            <div data-video-captions>Scène 1: Herken de valse afzender.</div>
+            <span data-voice-source-badge data-voice-source="captions-only">Ondertiteling actief</span>
+            <div>
+              <button type="button" data-video-play aria-pressed="false">Afspelen</button>
+              <button type="button" data-video-prev>Vorige</button>
+              <button type="button" data-video-next>Volgende</button>
+              <input type="range" data-video-scrubber min="0" max="100" value="0">
+              <select data-video-speed><option value="1">1x</option><option value="1.25">1.25x</option></select>
+              <button type="button" data-video-captions-toggle>Ondertiteling</button>
+              <button type="button" data-video-transcript-toggle aria-expanded="false">Transcript</button>
+            </div>
+            <div id="tr" hidden>Volledige uitgeschreven Nederlandse tekst over phishing.</div>
+          </section>
+          <script>
+            const c = document.querySelector('[data-video-canvas]');
+            const ctx = c.getContext('2d');
+            const cap = document.querySelector('[data-video-captions]');
+            const playBtn = document.querySelector('[data-video-play]');
+            const scrub = document.querySelector('[data-video-scrubber]');
+            const tr = document.getElementById('tr');
+            const scenes = [
+              { bg: '#F4F5F7', fg: '#ED1A3B', accent: '#1B1918', text: 'Scène 1: Herken de valse afzender.' },
+              { bg: '#FFFFFF', fg: '#1D4ED8', accent: '#ED1A3B', text: 'Scène 2: Controleer het domein.' },
+              { bg: '#FEF1F3', fg: '#0D8A52', accent: '#1B1918', text: 'Scène 3: Bel via het bekende nummer.' },
+              { bg: '#F4F5F7', fg: '#B45309', accent: '#1B1918', text: 'Scène 4: Meld fraude direct.' },
+            ];
+            let idx = 0, playing = false, tick = 0, timer = null;
+            function draw() {
+              const s = scenes[idx];
+              ctx.fillStyle = s.bg; ctx.fillRect(0, 0, c.width, c.height);
+              ctx.fillStyle = s.fg; ctx.fillRect(40 + (tick * 12) % 300, 60, 220, 140);
+              ctx.fillStyle = s.accent; ctx.fillRect(320, 180, 180, 100);
+              cap.textContent = s.text;
+            }
+            playBtn.addEventListener('click', () => {
+              playing = !playing;
+              playBtn.setAttribute('aria-pressed', String(playing));
+              playBtn.textContent = playing ? 'Pauzeer' : 'Afspelen';
+              if (playing) {
+                timer = setInterval(() => { tick += 1; scrub.value = String((tick * 5) % 100); draw(); }, 60);
+              } else if (timer) { clearInterval(timer); timer = null; }
+            });
+            document.querySelector('[data-video-next]').addEventListener('click', () => { idx = (idx + 1) % scenes.length; draw(); });
+            document.querySelector('[data-video-prev]').addEventListener('click', () => { idx = (idx + scenes.length - 1) % scenes.length; draw(); });
+            scrub.addEventListener('input', () => { tick = Number(scrub.value); draw(); });
+            document.querySelector('[data-video-captions-toggle]').addEventListener('click', () => { cap.hidden = !cap.hidden; });
+            document.querySelector('[data-video-transcript-toggle]').addEventListener('click', (e) => {
+              tr.hidden = !tr.hidden;
+              e.currentTarget.setAttribute('aria-expanded', String(!tr.hidden));
+            });
+            draw();
+          </script>
+        </main></body></html>"""
+
+        bad_studio_html = """<!DOCTYPE html>
+        <html lang="nl"><head><meta charset="UTF-8"><title>Blank Studio</title></head><body><main>
+          <section data-video-player>
+            <canvas data-video-canvas width="320" height="180"></canvas>
+            <div data-video-captions>Statisch</div>
+            <span data-voice-source-badge data-voice-source="captions-only">Tekst</span>
+            <button type="button" data-video-next>Volgende</button>
+          </section>
+          <p>Verboden merknaam: Westpoort</p>
+        </main></body></html>"""
+
+        preserve_false_raf_html = good_3d_html.replace(
+            "preserveDrawingBuffer: true", "preserveDrawingBuffer: false"
+        ).replace(
+            "            render();\n          </script>",
+            "            function _rafLoop() { render(); requestAnimationFrame(_rafLoop); }\n            _rafLoop();\n          </script>",
+        )
+
+        hidden_hotspot_3d_html = good_3d_html.replace(
+            '<button type="button" data-hotspot-id="h5" style="left:500px;top:200px;">5</button>',
+            '<button type="button" data-hotspot-id="h5" style="display:none;left:999px;top:999px;width:10px;height:10px;">5</button>',
+        )
+
+        missing_tabindex_3d_html = good_3d_html.replace(' tabindex="0"', "")
+
+        range_zoom_center_hs_3d_html = (
+            good_3d_html.replace(
+                '<button type="button" data-hotspot-id="h3" style="left:260px;top:120px;">3</button>',
+                '<button type="button" data-hotspot-id="h3" style="left:297px;top:157px;">3</button>',
+            )
+            .replace(
+                '<button type="button" data-model3d-zoom="in">Zoom +</button>',
+                '<input type="range" data-model3d-zoom min="0.5" max="2.0" step="0.1" value="1.0">',
+            )
+            .replace(
+                "document.querySelector('[data-model3d-zoom]').addEventListener('click', () => { zoom += 0.2; render(); });",
+                "const zr = document.querySelector('input[data-model3d-zoom]'); zr.addEventListener('input', () => { zoom = parseFloat(zr.value); render(); });",
+            )
+        )
+
+        button_speed_studio_html = (
+            good_studio_html.replace(
+                '<select data-video-speed><option value="1">1x</option><option value="1.25">1.25x</option></select>',
+                '<button type="button" data-video-speed>1x</button>',
+            )
+            .replace(
+                "document.querySelector('[data-video-captions-toggle]').addEventListener('click', () => { cap.hidden = !cap.hidden; });",
+                "document.querySelector('[data-video-captions-toggle]').addEventListener('click', () => { cap.style.opacity = cap.style.opacity === '0' ? '1' : '0'; });\n"
+                "            const spdBtn = document.querySelector('[data-video-speed]');\n"
+                "            const rates = ['1x', '1.25x', '1.5x']; let rIdx = 0;\n"
+                "            spdBtn.addEventListener('click', () => { rIdx = (rIdx + 1) % rates.length; spdBtn.textContent = rates[rIdx]; });",
+            )
+        )
+
+        inert_studio_html = """<!DOCTYPE html>
+        <html lang="nl"><head><meta charset="UTF-8"><title>Inert Studio</title></head><body><main>
+          <section data-video-player>
+            <canvas data-video-canvas width="320" height="180"></canvas>
+            <div data-video-captions>Statisch</div>
+            <span data-voice-source-badge data-voice-source="captions-only">Tekst</span>
+            <input type="range" data-video-scrubber min="0" max="100" value="0">
+            <button type="button" data-video-speed>1x</button>
+          </section>
+        </main></body></html>"""
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "good_3d.html").write_text(good_3d_html, encoding="utf-8")
+            (root / "bad_3d.html").write_text(bad_3d_html, encoding="utf-8")
+            (root / "preserve_false_raf_3d.html").write_text(preserve_false_raf_html, encoding="utf-8")
+            (root / "hidden_hotspot_3d.html").write_text(hidden_hotspot_3d_html, encoding="utf-8")
+            (root / "missing_tabindex_3d.html").write_text(missing_tabindex_3d_html, encoding="utf-8")
+            (root / "range_zoom_center_hs_3d.html").write_text(range_zoom_center_hs_3d_html, encoding="utf-8")
+            (root / "good_studio.html").write_text(good_studio_html, encoding="utf-8")
+            (root / "button_speed_studio.html").write_text(button_speed_studio_html, encoding="utf-8")
+            (root / "inert_studio.html").write_text(inert_studio_html, encoding="utf-8")
+            (root / "bad_studio.html").write_text(bad_studio_html, encoding="utf-8")
+
+            with StaticSiteServer(root) as srv:
+                # 1. Positive WebGL1 3D probe + assert_has_rich_graphics WebGL readback
+                with open_page(self.browser_session, srv.url("good_3d.html")) as ps:
+                    assert_has_rich_graphics(ps.page)
+                    assert_zero_westpoort(ps.page, "good_3d.html")
+                    p3d = probe_3d_stage(ps.page)
+                    self.assertTrue(p3d["found"])
+                    self.assertEqual(p3d["renderer"], "webgl")
+                    self.assertTrue(p3d["context_matches_renderer"])
+                    self.assertIs(p3d["preserve_drawing_buffer"], True)
+                    self.assertIn("webgl_readPixels", p3d["readback_method"])
+                    self.assertGreater(p3d["non_transparent_pixels"], 0)
+                    self.assertGreaterEqual(p3d["distinct_colors"], 3)
+                    self.assertEqual(p3d["hotspot_count"], 5)
+                    self.assertEqual(p3d["visible_hotspot_count"], 5)
+                    self.assertTrue(p3d["hotspots_are_buttons"])
+                    self.assertTrue(p3d["hotspots_min_44px"])
+                    self.assertTrue(p3d["hotspots_in_bounds"])
+                    self.assertTrue(p3d["drag_changed_camera"])
+                    self.assertTrue(p3d["drag_changed_pixels"])
+                    self.assertTrue(p3d["zoom_changed"])
+                    self.assertTrue(p3d["keyboard_changed_state"])
+                    self.assertTrue(p3d["keyboard_step_3_active"])
+                    self.assertTrue(p3d["reset_restored_camera"])
+                    self.assertTrue(p3d["hotspot_click_changed_step"])
+                    self.assertTrue(p3d["step_click_changed_callout"])
+                    self.assertTrue(p3d["step_click_changed_pixels"])
+                    ps.assert_no_runtime_errors()
+
+                # 2. Positive Canvas2D fallback via WebGL-disable stub & speech-disable stub
+                self.assertIn("HTMLCanvasElement", stub_webgl_unavailable_script())
+                self.assertIn("speechSynthesis", stub_speech_synthesis_unavailable_script())
+                with open_page(
+                    self.browser_session,
+                    srv.url("good_3d.html"),
+                    stub_webgl_unavailable=True,
+                    stub_no_speech=True,
+                ) as ps:
+                    env_check = ps.page.evaluate(
+                        """() => {
+                            const c = document.createElement('canvas');
+                            return {
+                                webgl: c.getContext('webgl'),
+                                has2d: Boolean(c.getContext('2d')),
+                                hasSpeechInWin: ('speechSynthesis' in window),
+                                speechType: typeof window.speechSynthesis,
+                            };
+                        }"""
+                    )
+                    self.assertIsNone(env_check["webgl"])
+                    self.assertTrue(env_check["has2d"])
+                    self.assertFalse(env_check["hasSpeechInWin"])
+                    self.assertEqual(env_check["speechType"], "undefined")
+
+                    p2d = probe_3d_stage(ps.page)
+                    self.assertEqual(p2d["renderer"], "canvas2d")
+                    self.assertTrue(p2d["context_matches_renderer"])
+                    self.assertIsNone(p2d["preserve_drawing_buffer"])
+                    self.assertEqual(p2d["visible_hotspot_count"], 5)
+                    self.assertIn("canvas2d_getImageData", p2d["readback_method"])
+                    self.assertGreaterEqual(p2d["distinct_colors"], 3)
+                    self.assertTrue(p2d["drag_changed_camera"])
+                    self.assertTrue(p2d["drag_changed_pixels"])
+                    ps.assert_no_runtime_errors()
+
+                # 3. Negative blank/mismatched/tiny-hotspot 3D stage
+                with open_page(self.browser_session, srv.url("bad_3d.html")) as ps:
+                    bad3d = probe_3d_stage(ps.page)
+                    self.assertFalse(bad3d["context_matches_renderer"])
+                    self.assertIs(bad3d["preserve_drawing_buffer"], False)
+                    self.assertEqual(bad3d["distinct_colors"], 0)
+                    self.assertFalse(bad3d["hotspots_min_44px"])
+                    self.assertFalse(bad3d["hotspots_in_bounds"])
+                    self.assertFalse(bad3d["drag_changed_camera"])
+                    self.assertFalse(bad3d["drag_changed_pixels"])
+
+                # 3B. Negative WebGL preserveDrawingBuffer:false + continuous rAF loop caught
+                with open_page(self.browser_session, srv.url("preserve_false_raf_3d.html")) as ps:
+                    pfalse = probe_3d_stage(
+                        ps.page, test_drag=False, test_keyboard=False, test_hotspots=False, test_steps=False, test_zoom=False
+                    )
+                    self.assertEqual(pfalse["renderer"], "webgl")
+                    self.assertIs(pfalse["preserve_drawing_buffer"], False)
+                    self.assertFalse(pfalse["context_matches_renderer"])
+
+                # 3C. Negative hidden 5th hotspot caught (visible_hotspot_count==4 -> min44 & in_bounds False)
+                with open_page(self.browser_session, srv.url("hidden_hotspot_3d.html")) as ps:
+                    phid = probe_3d_stage(
+                        ps.page, test_drag=False, test_keyboard=False, test_hotspots=False, test_steps=False, test_zoom=False
+                    )
+                    self.assertEqual(phid["hotspot_count"], 5)
+                    self.assertEqual(phid["visible_hotspot_count"], 4)
+                    self.assertFalse(phid["hotspots_min_44px"])
+                    self.assertFalse(phid["hotspots_in_bounds"])
+
+                # 3D. Negative unfocusable stage without tabindex: ZERO DOM mutation & keyboard fails
+                with open_page(self.browser_session, srv.url("missing_tabindex_3d.html")) as ps:
+                    ptab = probe_3d_stage(
+                        ps.page, test_drag=False, test_keyboard=True, test_hotspots=False, test_steps=False, test_zoom=True
+                    )
+                    dom_tab = ps.page.evaluate(
+                        """() => ({
+                            stage: document.querySelector('[data-model3d-stage]').hasAttribute('tabindex'),
+                            canvas: document.querySelector('[data-model3d-canvas]').hasAttribute('tabindex'),
+                        })"""
+                    )
+                    self.assertFalse(dom_tab["stage"], "probe_3d_stage must NEVER mutate stage tabindex")
+                    self.assertFalse(dom_tab["canvas"], "probe_3d_stage must NEVER mutate canvas tabindex")
+                    self.assertFalse(ptab["keyboard_changed_state"])
+                    self.assertFalse(ptab["keyboard_step_3_active"])
+
+                # 3E. Positive <input type=range data-model3d-zoom> (separate from stageEl attr) + center-hotspot drag avoidance
+                with open_page(self.browser_session, srv.url("range_zoom_center_hs_3d.html")) as ps:
+                    prng = probe_3d_stage(
+                        ps.page, test_drag=True, test_keyboard=False, test_hotspots=False, test_steps=False, test_zoom=True
+                    )
+                    self.assertTrue(prng["zoom_changed"], "<input type=range data-model3d-zoom> must work")
+                    self.assertTrue(prng["drag_changed_camera"], "Smart drag must avoid center hotspot")
+                    self.assertTrue(prng["drag_changed_pixels"])
+                    ps.assert_no_runtime_errors()
+
+                # 4. Positive Video Studio probe (<select> speed + cycle <button> speed + opacity caption toggle)
+                with open_page(self.browser_session, srv.url("good_studio.html")) as ps:
+                    vs = probe_video_studio(ps.page)
+                    self.assertTrue(vs["found"])
+                    self.assertTrue(vs["is_16_9"])
+                    self.assertGreaterEqual(vs["distinct_colors"], 3)
+                    self.assertEqual(vs["voice_source"], "captions-only")
+                    self.assertTrue(vs["play_toggled"])
+                    self.assertTrue(vs["play_changed_pixels"])
+                    self.assertTrue(vs["scene_next_changed_pixels"])
+                    self.assertTrue(vs["scene_next_changed_captions"])
+                    self.assertTrue(vs["scene_prev_worked"])
+                    self.assertTrue(vs["scrubber_changed"])
+                    self.assertTrue(vs["speed_changed"])
+                    self.assertTrue(vs["captions_toggled"])
+                    self.assertTrue(vs["transcript_toggled"])
+                    ps.assert_no_runtime_errors()
+
+                with open_page(self.browser_session, srv.url("button_speed_studio.html")) as ps:
+                    vs_btn = probe_video_studio(ps.page)
+                    self.assertTrue(vs_btn["speed_changed"], "<button data-video-speed> cycle button must pass")
+                    self.assertTrue(vs_btn["captions_toggled"], "opacity:0 caption toggle must be detected")
+                    self.assertTrue(vs_btn["scrubber_changed"])
+                    ps.assert_no_runtime_errors()
+
+                # 5. Negative blank / inert Video Studio + live Westpoort page detection
+                with open_page(self.browser_session, srv.url("inert_studio.html")) as ps:
+                    ivs = probe_video_studio(ps.page)
+                    self.assertFalse(ivs["scrubber_changed"], "Dead inert scrubber must return scrubber_changed=False")
+                    self.assertFalse(ivs["speed_changed"], "Dead inert speed button must return speed_changed=False")
+
+                with open_page(self.browser_session, srv.url("bad_studio.html")) as ps:
+                    bvs = probe_video_studio(ps.page)
+                    self.assertEqual(bvs["distinct_colors"], 0)
+                    self.assertFalse(bvs["scene_next_changed_pixels"])
+                    with self.assertRaises(AssertionError):
+                        assert_zero_westpoort(ps.page, "bad_studio.html")
+
+    def test_probe_video_playback_real_media_and_broken_video(self) -> None:
+        # Lazy imports strictly inside method body (zero top-level PyAV/PIL import; zero numpy)
+        import av
+        from PIL import Image, ImageDraw
+        import time
+
+        def _make_mp4(dest: Path, *, num_frames: int, fps: int = 10, with_aac: bool = False) -> None:
+            container = av.open(str(dest), mode="w", options={"movflags": "faststart"})
+            try:
+                vstream = container.add_stream("libx264", rate=fps)
+                vstream.width = 160
+                vstream.height = 90
+                vstream.pix_fmt = "yuv420p"
+                astream = None
+                if with_aac:
+                    astream = container.add_stream("aac", rate=44100)
+                    astream.layout = "mono"
+                # Deliberately non-interleaved (all video frames then all AAC audio frames)
+                for frame_idx in range(num_frames):
+                    img = Image.new("RGB", (160, 90), (244, 245, 247))
+                    draw = ImageDraw.Draw(img)
+                    draw.rectangle([0, 0, 160, 20], fill=(27, 25, 24))
+                    x0 = 10 + (frame_idx * 7) % 100
+                    draw.rectangle([x0, 28, x0 + 48, 72], fill=(237, 26, 59))
+                    frame = av.VideoFrame.from_image(img)
+                    frame.pts = frame_idx
+                    for packet in vstream.encode(frame):
+                        container.mux(packet)
+                for packet in vstream.encode():
+                    container.mux(packet)
+                if astream is not None:
+                    samples = 1024
+                    zero_buf = bytes(samples * 4)
+                    n_audio_frames = max(1, int((num_frames / fps) * 44100 / samples))
+                    for j in range(n_audio_frames):
+                        af = av.AudioFrame(format="fltp", layout="mono", samples=samples)
+                        af.sample_rate = 44100
+                        af.planes[0].update(zero_buf)
+                        af.pts = j * samples
+                        for packet in astream.encode(af):
+                            container.mux(packet)
+                    for packet in astream.encode():
+                        container.mux(packet)
+            finally:
+                container.close()
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            mp4_path = root / "sample.mp4"
+            short_mp4_path = root / "short.mp4"
+            _make_mp4(mp4_path, num_frames=20, fps=10, with_aac=True)
+            _make_mp4(short_mp4_path, num_frames=3, fps=10, with_aac=False)
+
+            self.assertTrue(inspect_mp4_faststart(mp4_path)["faststart"])
+            self.assertTrue(inspect_mp4_faststart(short_mp4_path)["faststart"])
+            (root / "sample.vtt").write_text(
+                "WEBVTT\n\n"
+                "00:00:00.000 --> 00:00:00.750\nEerst checken, dan klikken.\n\n"
+                "00:00:00.750 --> 00:00:02.000\nControleer altijd de afzender.\n",
+                encoding="utf-8",
+            )
+            (root / "corrupt.mp4").write_bytes(b"NOT A REAL MP4 VIDEO STREAM")
+            (root / "good_video.html").write_text(
+                """<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Video OK</title></head>
+                <body><main>
+                  <video id="v" controls playsinline preload="metadata" width="320" height="180">
+                    <source src="/sample.mp4" type="video/mp4">
+                    <track kind="subtitles" srclang="nl" label="Nederlands" src="/sample.vtt" default>
+                  </video>
+                </main></body></html>""",
+                encoding="utf-8",
+            )
+            (root / "short_video.html").write_text(
+                """<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Short Video</title></head>
+                <body><main>
+                  <video id="v" controls playsinline preload="metadata" width="320" height="180">
+                    <source src="/short.mp4" type="video/mp4">
+                  </video>
+                </main></body></html>""",
+                encoding="utf-8",
+            )
+            (root / "empty_video.html").write_text(
+                """<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Empty Video</title></head>
+                <body><main><video id="v" controls playsinline width="320" height="180"></video></main></body></html>""",
+                encoding="utf-8",
+            )
+            (root / "bad_video.html").write_text(
+                """<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Video Bad</title></head>
+                <body><main>
+                  <video id="v" controls playsinline preload="metadata" width="320" height="180">
+                    <source src="/corrupt.mp4" type="video/mp4">
+                  </video>
+                </main></body></html>""",
+                encoding="utf-8",
+            )
+
+            with StaticSiteServer(root) as srv:
+                # 1. Positive non-interleaved PyAV H.264+AAC +faststart MP4+VTT playback with 206 seeking
+                with open_page(self.browser_session, srv.url("good_video.html")) as ps:
+                    pv = probe_video_playback(ps.page, "#v", server=srv)
+                    self.assertTrue(pv["found"])
+                    self.assertIsNone(pv["media_error_code"])
+                    self.assertGreaterEqual(pv["ready_state"], 2)
+                    self.assertGreaterEqual(pv["duration"], 1.5)
+                    self.assertEqual(pv["video_width"], 160)
+                    self.assertEqual(pv["video_height"], 90)
+                    self.assertTrue(pv["frame_non_blank"])
+                    self.assertGreaterEqual(pv["frame_distinct_colors"], 2)
+                    self.assertTrue(pv["played"])
+                    self.assertTrue(pv["seeked"])
+                    self.assertTrue(pv["seeked_frame_non_blank"])
+                    self.assertGreaterEqual(pv["cue_count"], 1)
+                    self.assertTrue(pv["server_206_observed"])
+                    self.assertIn(206, pv["http_statuses"])
+                    ps.assert_no_runtime_errors()
+
+                # 2. Negative empty <video> immediately after prior MP4 request (NO clear_request_log): must NOT leak stale 206!
+                with open_page(self.browser_session, srv.url("empty_video.html")) as ps:
+                    pe = probe_video_playback(ps.page, "#v", timeout_ms=4000, server=srv)
+                    self.assertTrue(pe["found"])
+                    self.assertEqual(pe["current_src"], "")
+                    self.assertFalse(pe["played"])
+                    self.assertFalse(pe["frame_non_blank"])
+                    self.assertFalse(
+                        pe["server_206_observed"],
+                        f"Stale 206 leaked from server.request_log onto empty <video>: {pe}",
+                    )
+                    self.assertNotIn(206, pe["http_statuses"])
+
+                # 3. Positive short 0.30s PyAV MP4 probed with default play_ms=450 -> played=True & seeked=True
+                with open_page(self.browser_session, srv.url("short_video.html")) as ps:
+                    pshort = probe_video_playback(ps.page, "#v", play_ms=450, server=srv)
+                    self.assertTrue(pshort["found"])
+                    self.assertIsNone(pshort["media_error_code"])
+                    self.assertTrue(pshort["played"], f"Short 0.30s video must report played=True: {pshort}")
+                    self.assertTrue(pshort["frame_non_blank"])
+                    self.assertTrue(pshort["seeked"])
+                    ps.assert_no_runtime_errors()
+
+                # 4. Negative corrupt <video><source> fails cleanly & rapidly without waiting full timeout_ms
+                with open_page(self.browser_session, srv.url("bad_video.html")) as ps:
+                    t0 = time.monotonic()
+                    pb = probe_video_playback(ps.page, "#v", timeout_ms=6000, server=srv)
+                    elapsed = time.monotonic() - t0
+                    self.assertTrue(pb["found"])
+                    self.assertFalse(pb["played"])
+                    self.assertFalse(pb["frame_non_blank"])
+                    self.assertTrue(
+                        pb["media_error_code"] is not None or pb["ready_state"] < 2,
+                        f"Expected corrupt video to fail decode: {pb}",
+                    )
+                    self.assertLess(
+                        elapsed,
+                        4.0,
+                        f"Corrupt <source> hung until timeout_ms instead of fast detection ({elapsed:.2f}s)",
+                    )
 
 
 if __name__ == "__main__":
